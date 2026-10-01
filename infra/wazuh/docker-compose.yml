@@ -4,6 +4,8 @@ services:
     image: wazuh/wazuh-manager:4.14.8
     hostname: wazuh.manager
     restart: always
+    networks:
+      - app-net
     ulimits:
       memlock:
         soft: -1
@@ -47,6 +49,8 @@ services:
     image: wazuh/wazuh-indexer:4.14.8
     hostname: wazuh.indexer
     restart: always
+    networks:
+      - app-net
     ports:
       - "9200:9200"
     environment:
@@ -72,6 +76,8 @@ services:
     image: wazuh/wazuh-dashboard:4.14.8
     hostname: wazuh.dashboard
     restart: always
+    networks:
+      - app-net
     ports:
       - 443:5601
     environment:
@@ -111,3 +117,8 @@ volumes:
   wazuh-indexer-data:
   wazuh-dashboard-config:
   wazuh-dashboard-custom:
+
+networks:
+  app-net:
+    name: soc-app-net
+    external: true
