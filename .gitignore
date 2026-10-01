@@ -6,3 +6,4 @@ secrets/
 data/
 volumes/
 *.log
+infra/wazuh/config/wazuh_indexer_ssl_certs/
