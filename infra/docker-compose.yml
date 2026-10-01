@@ -1,0 +1,15 @@
+name: soc-ambassade
+
+services:
+  dvwa:
+    image: vulnerables/web-dvwa
+    container_name: dvwa
+    ports:
+      - "127.0.0.1:8081:80"   # local uniquement, jamais 0.0.0.0
+    networks:
+      - app-net
+    mem_limit: 512m
+
+networks:
+  app-net:
+    name: soc-app-net
