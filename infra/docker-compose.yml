@@ -30,6 +30,8 @@ services:
     profiles: ["attack"]
     networks:
       - edge-net
+    volumes:
+      - ../tests/attacks:/attacks:ro
     mem_limit: 768m
 
 networks:
