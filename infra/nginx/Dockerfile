@@ -12,6 +12,8 @@ COPY cache/wazuh-agent_4.14.8-1_amd64.deb /tmp/wazuh-agent.deb
 RUN WAZUH_MANAGER='wazuh.manager' dpkg -i /tmp/wazuh-agent.deb \
  && rm -f /tmp/wazuh-agent.deb
 
+RUN awk '!done && /<\/ossec_config>/{print "  <localfile>\n    <log_format>json</log_format>\n    <location>/var/log/nginx/access.json</location>\n  </localfile>"; done=1} {print}' /var/ossec/etc/ossec.conf > /tmp/ossec.conf.new && mv /tmp/ossec.conf.new /var/ossec/etc/ossec.conf
+
 COPY block-ip.sh /usr/local/bin/block-ip.sh
 RUN chmod +x /usr/local/bin/block-ip.sh
 
