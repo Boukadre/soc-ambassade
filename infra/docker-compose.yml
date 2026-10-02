@@ -17,7 +17,7 @@ services:
     mem_limit: 128m
 
   dvwa:
-    image: vulnerables/web-dvwa
+    image: soc-ambassade-dvwa:wazuh-agent
     container_name: dvwa
 
     networks:
