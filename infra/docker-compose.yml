@@ -59,6 +59,7 @@ services:
       - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
       - ./crowdsec/soc-nginx-json.yaml:/etc/crowdsec/parsers/s01-parse/soc-nginx-json.yaml:ro
       - ./crowdsec/whitelists.yaml:/etc/crowdsec/parsers/s02-enrich/whitelists.yaml:ro
+      - ./crowdsec/scenarios/http-sqli-probing.yaml:/etc/crowdsec/scenarios/http-sqli-probing.yaml:ro
     networks:
       - app-net
     mem_limit: 256m
