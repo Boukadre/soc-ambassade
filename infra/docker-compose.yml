@@ -5,7 +5,7 @@ services:
     image: soc-ambassade-nginx:wazuh-agent
     container_name: proxy
     ports:
-      - "127.0.0.1:8080:80"
+      - "0.0.0.0:8080:80"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/blocklist.conf:/etc/nginx/blocklist.conf
@@ -42,11 +42,12 @@ services:
       - "127.0.0.1:5678:5678"
     environment:
       - N8N_SECURE_COOKIE=false
+      - NODE_OPTIONS=--max-old-space-size=768
     volumes:
       - n8n_data:/home/node/.n8n
     networks:
       - app-net
-    mem_limit: 512m
+    mem_limit: 1024m
   crowdsec:
     image: crowdsecurity/crowdsec:latest
     container_name: crowdsec
@@ -60,6 +61,8 @@ services:
       - ./crowdsec/soc-nginx-json.yaml:/etc/crowdsec/parsers/s01-parse/soc-nginx-json.yaml:ro
       - ./crowdsec/whitelists.yaml:/etc/crowdsec/parsers/s02-enrich/whitelists.yaml:ro
       - ./crowdsec/scenarios/http-sqli-probing.yaml:/etc/crowdsec/scenarios/http-sqli-probing.yaml:ro
+      - ./crowdsec/http-n8n.yaml:/etc/crowdsec/notifications/http.yaml:ro
+      - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
     networks:
       - app-net
     mem_limit: 256m
