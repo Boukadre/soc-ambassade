@@ -2,7 +2,7 @@ name: soc-ambassade
 
 services:
   proxy:
-    image: nginx:1.27-alpine
+    image: soc-ambassade-nginx:wazuh-agent
     container_name: proxy
     ports:
       - "127.0.0.1:8080:80"
