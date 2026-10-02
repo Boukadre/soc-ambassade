@@ -47,6 +47,21 @@ services:
     networks:
       - app-net
     mem_limit: 512m
+  crowdsec:
+    image: crowdsecurity/crowdsec:latest
+    container_name: crowdsec
+    environment:
+      - COLLECTIONS=crowdsecurity/nginx
+    volumes:
+      - crowdsec_config:/etc/crowdsec
+      - crowdsec_data:/var/lib/crowdsec/data
+      - ../data/nginx-logs:/var/log/nginx:ro
+      - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - ./crowdsec/soc-nginx-json.yaml:/etc/crowdsec/parsers/s01-parse/soc-nginx-json.yaml:ro
+      - ./crowdsec/whitelists.yaml:/etc/crowdsec/parsers/s02-enrich/whitelists.yaml:ro
+    networks:
+      - app-net
+    mem_limit: 256m
 
 networks:
   edge-net:
@@ -55,3 +70,5 @@ networks:
     name: soc-app-net
 volumes:
   n8n_data:
+  crowdsec_config:
+  crowdsec_data:

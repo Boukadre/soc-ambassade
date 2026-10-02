@@ -1,0 +1,27 @@
+filter: "evt.Line.Labels.type == 'nginx'"
+onsuccess: next_stage
+name: soc/nginx-json
+description: "Parse custom JSON nginx access logs"
+statics:
+  - parsed: request
+    expression: "JsonExtract(evt.Line.Raw, 'uri')"
+  - parsed: http_path
+    expression: "JsonExtract(evt.Line.Raw, 'uri')"
+  - parsed: verb
+    expression: "JsonExtract(evt.Line.Raw, 'method')"
+  - parsed: http_user_agent
+    expression: "JsonExtract(evt.Line.Raw, 'ua')"
+  - meta: service
+    value: http
+  - meta: source_ip
+    expression: "JsonExtract(evt.Line.Raw, 'remote_addr')"
+  - meta: http_path
+    expression: "JsonExtract(evt.Line.Raw, 'uri')"
+  - meta: http_verb
+    expression: "JsonExtract(evt.Line.Raw, 'method')"
+  - meta: http_status
+    expression: "JsonExtract(evt.Line.Raw, 'status')"
+  - meta: log_type
+    value: http_access-log
+  - meta: user_agent
+    expression: "JsonExtract(evt.Line.Raw, 'ua')"
