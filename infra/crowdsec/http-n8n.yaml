@@ -1,0 +1,9 @@
+type: http
+name: http_default
+log_level: info
+format: |
+  {{.|toJson}}
+url: http://n8n:5678/webhook/crowdsec-alert
+method: POST
+headers:
+  Content-Type: application/json
