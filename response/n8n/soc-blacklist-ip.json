@@ -1,0 +1,125 @@
+{
+  "name": "SOC - Blacklist IP",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const ip = $input.item.json.body.data.remote_addr;\nconst ruleId = $input.item.json.body.rule.id;\nconst level = $input.item.json.body.rule.level;\n\nreturn {\n  json: {\n    attacker_ip: ip,\n    rule_id: ruleId,\n    level: level\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, 0],
+      "id": "5eecdcb3-0bf7-4c15-ad69-504b3c8c76fc",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://proxy:9000/",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"ip\": \"{{ $json.attacker_ip }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [464, -128],
+      "id": "8523799f-eaa1-4389-a3a5-bf4027744a2d",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "crowdsec-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, -256],
+      "id": "e6b1a30c-58aa-402a-9c23-9632403a4345",
+      "name": "Webhook CrowdSec",
+      "webhookId": "7fde57b2-9ca5-4b9e-be5d-7f6ad3ca81a6"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wazuh-alert",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "id": "cffe66b1-6596-4309-9ca6-a0b86a955a4c",
+      "name": "Webhook Wazuh",
+      "webhookId": "06a81d1c-a34d-4e65-8c1c-4bf70187a965"
+    },
+    {
+      "parameters": {
+        "jsCode": "const alert = $input.item.json.body[0];\nconst ip = alert.source && alert.source.ip ? alert.source.ip : null;\n\nreturn {\n  json: {\n    attacker_ip: ip,\n    rule_id: alert.scenario,\n    level: 10\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, -256],
+      "id": "9c4adf50-2e01-4d8d-8a43-ec7323c54d76",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Wazuh": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook CrowdSec": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d4a6f8ac-be84-4a32-8189-bf41eb70a5b8",
+  "meta": {
+    "instanceId": "34319ead6b66df05ad76844d375993d5cf2f04b1c05848f544892a0a49c9f3cb"
+  },
+  "nodeGroups": [],
+  "id": "NZhMsjddkSocLKaT",
+  "tags": []
+}

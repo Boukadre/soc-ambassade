@@ -1,0 +1,19 @@
+<group name="nginx,web,attack,">
+
+  <rule id="100100" level="5">
+    <decoded_as>json</decoded_as>
+    <field name="uri">login.php</field>
+    <field name="method">^POST$</field>
+    <description>Tentative de connexion sur login.php</description>
+  </rule>
+
+  <rule id="100101" level="10" frequency="3" timeframe="60">
+    <if_matched_sid>100100</if_matched_sid>
+    <same_field>remote_addr</same_field>
+    <description>Brute force détecté sur login.php (plusieurs tentatives en 60s depuis la même IP)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+</group>
