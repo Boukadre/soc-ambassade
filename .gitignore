@@ -10,3 +10,4 @@ infra/wazuh/config/wazuh_indexer_ssl_certs/
 infra/wazuh/config/wazuh_dashboard/wazuh.yml
 infra/dvwa/cache/
 infra/nginx/cache/
+*:Zone.Identifier
