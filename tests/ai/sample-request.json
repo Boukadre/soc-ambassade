@@ -1,0 +1,21 @@
+{
+  "model": "phi4-mini",
+  "stream": false,
+  "keep_alive": "30s",
+  "options": { "temperature": 0, "num_predict": 200 },
+  "format": {
+    "type": "object",
+    "properties": {
+      "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+      "decision": { "type": "string", "enum": ["block_ip", "isolate_server", "escalate_human"] },
+      "confidence": { "type": "number" },
+      "mitre_technique": { "type": "string" },
+      "justification": { "type": "string" }
+    },
+    "required": ["severity", "decision", "confidence", "mitre_technique", "justification"]
+  },
+  "messages": [
+    { "role": "system", "content": "Tu es un analyste SOC. Réponds uniquement avec le JSON demandé. N'utilise que les faits fournis. Si un fait manque, baisse la confiance." },
+    { "role": "user", "content": "Faits : scénario CrowdSec http-sqli-probing, IP source 172.19.0.3, 4 requêtes GET distinctes sur /vulnerabilities/sqli/ en 37 ms, statut HTTP 302, aucune commande système détectée sur le serveur par Wazuh. Décide." }
+  ]
+}
