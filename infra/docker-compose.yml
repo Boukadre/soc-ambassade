@@ -5,7 +5,7 @@ services:
     image: soc-ambassade-nginx:wazuh-agent
     container_name: proxy
     ports:
-      - "0.0.0.0:8080:80"
+      - "127.0.0.1:8080:80"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/blocklist.conf:/etc/nginx/blocklist.conf
