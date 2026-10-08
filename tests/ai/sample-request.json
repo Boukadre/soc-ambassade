@@ -1,21 +1,23 @@
 {
   "model": "phi4-mini",
   "stream": false,
-  "keep_alive": "30s",
-  "options": { "temperature": 0, "num_predict": 200 },
+  "keep_alive": "5m",
+  "options": { "temperature": 0, "num_predict": 300 },
   "format": {
     "type": "object",
     "properties": {
+      "justification": { "type": "string" },
+      "system_impact_proven": { "type": "boolean" },
       "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
       "decision": { "type": "string", "enum": ["block_ip", "isolate_server", "escalate_human"] },
-      "confidence": { "type": "number" },
-      "mitre_technique": { "type": "string" },
-      "justification": { "type": "string" }
+      "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+      "mitre_technique": { "type": "string", "enum": ["T1110.001", "T1190", "T1595.002", "T1059", "T1059.007", "T1505.003", "T1499", "T1498", "none"] },
+      "evidence": { "type": "array", "items": { "type": "string", "enum": ["F1", "F2", "F3", "F4"] } }
     },
-    "required": ["severity", "decision", "confidence", "mitre_technique", "justification"]
+    "required": ["justification", "system_impact_proven", "severity", "decision", "confidence", "mitre_technique", "evidence"]
   },
   "messages": [
-    { "role": "system", "content": "Tu es un analyste SOC. Réponds uniquement avec le JSON demandé. N'utilise que les faits fournis. Si un fait manque, baisse la confiance." },
-    { "role": "user", "content": "Faits : scénario CrowdSec http-sqli-probing, IP source 172.19.0.3, 4 requêtes GET distinctes sur /vulnerabilities/sqli/ en 37 ms, statut HTTP 302, aucune commande système détectée sur le serveur par Wazuh. Décide." }
+    { "role": "system", "content": "Tu es un analyste SOC. Réponds uniquement avec le JSON demandé, en n'utilisant que les faits F1 à F4. Commence par la justification, en une ou deux phrases. system_impact_proven vaut true uniquement si un fait indique une commande système exécutée, un fichier modifié ou un accès réussi ; sinon false. Gravité : low = scan sans impact ; medium = tentative d'exploitation sans impact système prouvé ; high = exploitation probable ; critical = impact système confirmé. isolate_server est interdit si system_impact_proven vaut false. Correspondance MITRE : force brute = T1110.001 ; injection SQL ou exploitation d'application web = T1190 ; scan ou sondage = T1595.002 ; injection de commande = T1059 ; XSS = T1059.007 ; web shell = T1505.003 ; déni de service = T1499 ou T1498. evidence liste uniquement les faits qui justifient la décision." },
+    { "role": "user", "content": "F1: le scénario CrowdSec http-sqli-probing s'est déclenché sur 4 requêtes distinctes contenant des motifs SQL. F2: IP source 172.19.0.3, 4 requêtes GET en 37 ms sur /vulnerabilities/sqli/. F3: le statut HTTP 302 est la redirection normale vers la page de login de l'application, sans signe de compromission. F4: Wazuh n'a détecté aucune commande système ni modification de fichier sur le serveur." }
   ]
 }
