@@ -67,6 +67,20 @@ services:
       - app-net
     mem_limit: 256m
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    environment:
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - app-net
+    mem_limit: 6g
+
 networks:
   edge-net:
     name: soc-edge-net
@@ -76,3 +90,4 @@ volumes:
   n8n_data:
   crowdsec_config:
   crowdsec_data:
+  ollama_models:
