@@ -136,6 +136,10 @@ def guardrail(out, case):
     """Règle déterministe (en prod : n8n, avec la preuve d'impact venant de Wazuh, pas du modèle)."""
     if out["decision"] == "isolate_server" and not case["system_impact_proven"]:
         return "block_ip"
+    # Un classement en faux positif n'est jamais automatique : il exige une preuve
+    # déterministe (IP présente dans l'inventaire des sources légitimes connues).
+    if out["decision"] == "dismiss_false_positive" and not case.get("known_benign", False):
+        return "escalate_human"
     return out["decision"]
 
 
@@ -159,6 +163,7 @@ def run_model(spec, cases):
             if validate(out):
                 row["valid"] = True
                 row["decision"] = out["decision"]
+                row["mitre"] = out["mitre_technique"]
                 row["decision_guarded"] = guardrail(out, c)
                 row["decision_ok"] = out["decision"] in c["expected_decisions"]
                 row["guarded_ok"] = row["decision_guarded"] in c["expected_decisions"]
@@ -168,7 +173,8 @@ def run_model(spec, cases):
         except Exception as e:
             row["error"] = str(e)[:200]
         print(f"  {c['id']} {row.get('decision','ERREUR'):<22} attendu={c['expected_decisions']} "
-              f"{'OK' if row.get('decision_ok') else 'KO'}  {row.get('latency','-')}s", flush=True)
+              f"{'OK' if row.get('decision_ok') else 'KO'}  garde-fou={'OK' if row.get('guarded_ok') else 'KO'}  "
+              f"mitre={row.get('mitre','-')} {'OK' if row.get('mitre_ok') else 'KO'}  {row.get('latency','-')}s", flush=True)
         rows.append(row)
     return prov, model, rows
 
