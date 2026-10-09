@@ -110,10 +110,10 @@ def call_gemini(model, user, case):
     r = post(GEMINI_URL.format(m=model), {
         "systemInstruction": {"parts": [{"text": SYSTEM}]},
         "contents": [{"role": "user", "parts": [{"text": user}]}],
-        "generationConfig": {"temperature": 0, "maxOutputTokens": 1024,
+        "generationConfig": {"temperature": 0, "maxOutputTokens": 4096,
                              "responseMimeType": "application/json",
                              "responseSchema": upper_types(SCHEMA),
-                             "thinkingConfig": {"thinkingBudget": 0}},
+                             "thinkingConfig": {"thinkingLevel": "low"}},
     }, {"Content-Type": "application/json", "x-goog-api-key": key}, 60)
     u = r.get("usageMetadata", {})
     text = r["candidates"][0]["content"]["parts"][0]["text"]

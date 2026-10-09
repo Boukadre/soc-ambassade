@@ -23,3 +23,8 @@ Pour la démonstration et les tests du labo, ces seuils ont été ajustés local
 (`capacity: 3`, `leakspeed: 30s`) via un fichier de surcouche monté dans le conteneur,
 sans modifier le scénario officiel du Hub CrowdSec. En production, les valeurs par
 défaut seraient conservées.
+
+## IA : réflexion non désactivable et cas ambigus
+
+- `gemini-3.8-flash` ne permet pas de désactiver la réflexion (niveaux low/medium/high). Même en `low`, un cas ambigu consomme environ 700 tokens de réflexion (≈ 0,0035 USD par alerte contre ≈ 0,001 USD). La limite de sortie est fixée à 4096 tokens pour éviter les coupures (`MAX_TOKENS`), et le plafond est de 30 appels par heure.
+- Sur un cas ambigu (requête isolée vers /setup.php, C15), le modèle choisit parfois `block_ip`, parfois `dismiss_false_positive`. Garde-fou : un classement en faux positif n'est jamais appliqué sans IP présente dans l'inventaire des sources légitimes connues.
