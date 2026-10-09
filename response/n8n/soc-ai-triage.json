@@ -127,6 +127,215 @@
         1560,
         0
       ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c3000001-0000-4000-8000-000000000001",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "block_ip",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "block_ip"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c3000001-0000-4000-8000-000000000002",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "escalate_human",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "escalate_human"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c3000001-0000-4000-8000-000000000003",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "dismiss_false_positive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "dismiss_false_positive"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c3000001-0000-4000-8000-000000000004",
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "isolate_server",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "isolate_server"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000001-0000-4000-8000-000000000101",
+      "name": "Aiguiller la décision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst review = (d.guardrails || []).length > 0;\nreturn [{ json: { ...d, action: 'block_confirmed', action_status: 'noop', human_review: review } }];\n"
+      },
+      "id": "a1000001-0000-4000-8000-000000000110",
+      "name": "Action : bloquer l'IP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        -210
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst review = true;\nreturn [{ json: { ...d, action: 'escalated_to_analyst', action_status: 'pending_review', human_review: review } }];\n"
+      },
+      "id": "a1000001-0000-4000-8000-000000000111",
+      "name": "Action : escalader à un analyste",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        -70
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst review = (d.guardrails || []).length > 0;\nreturn [{ json: { ...d, action: 'unblock_requested', action_status: 'simulated', human_review: review } }];\n"
+      },
+      "id": "a1000001-0000-4000-8000-000000000112",
+      "name": "Action : classer en faux positif",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        70
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst review = true;\nreturn [{ json: { ...d, action: 'isolation_required', action_status: 'simulated', human_review: review } }];\n"
+      },
+      "id": "a1000001-0000-4000-8000-000000000113",
+      "name": "Action : isoler le serveur",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        210
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst sd = $getWorkflowStaticData('global');\nsd.journal = sd.journal || [];\nsd.journal.unshift({ ts: new Date().toISOString(), ...d });\nsd.journal.length = Math.min(sd.journal.length, 200);\nreturn [{ json: { ...d, journal_size: sd.journal.length } }];\n"
+      },
+      "id": "a1000001-0000-4000-8000-000000000120",
+      "name": "Journal des décisions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "ai-decisions",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "id": "a1000001-0000-4000-8000-000000000130",
+      "name": "Webhook ai-decisions",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        420
+      ],
+      "webhookId": "ai-decisions-0001"
+    },
+    {
+      "parameters": {
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nconst j = sd.journal || [];\nreturn [{ json: { count: j.length, decisions: j.slice(0, 50) } }];\n"
+      },
+      "id": "a1000001-0000-4000-8000-000000000131",
+      "name": "Lire le journal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        420
+      ]
     }
   ],
   "connections": {
@@ -197,6 +406,104 @@
         [
           {
             "node": "Garde-fous",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Garde-fous": {
+      "main": [
+        [
+          {
+            "node": "Aiguiller la décision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aiguiller la décision": {
+      "main": [
+        [
+          {
+            "node": "Action : bloquer l'IP",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Action : escalader à un analyste",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Action : classer en faux positif",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Action : isoler le serveur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action : bloquer l'IP": {
+      "main": [
+        [
+          {
+            "node": "Journal des décisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action : escalader à un analyste": {
+      "main": [
+        [
+          {
+            "node": "Journal des décisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action : classer en faux positif": {
+      "main": [
+        [
+          {
+            "node": "Journal des décisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action : isoler le serveur": {
+      "main": [
+        [
+          {
+            "node": "Journal des décisions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook ai-decisions": {
+      "main": [
+        [
+          {
+            "node": "Lire le journal",
             "type": "main",
             "index": 0
           }
