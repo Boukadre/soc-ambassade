@@ -2,6 +2,8 @@ name: soc-ambassade
 
 services:
   proxy:
+    build:
+      context: ./nginx
     image: soc-ambassade-nginx:wazuh-agent
     container_name: proxy
     ports:
@@ -16,6 +18,9 @@ services:
     depends_on:
       - dvwa
     mem_limit: 128m
+    environment:
+      BLOCK_API_TOKEN: ${BLOCK_API_TOKEN:?BLOCK_API_TOKEN manquant}
+      NEVER_BLOCK: ${NEVER_BLOCK:-}
 
   dvwa:
     image: soc-ambassade-dvwa:wazuh-agent
