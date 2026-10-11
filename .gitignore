@@ -13,3 +13,4 @@ infra/nginx/cache/
 *:Zone.Identifier
 .env.*
 !.env.example
+infra/nginx/blocklist.conf
