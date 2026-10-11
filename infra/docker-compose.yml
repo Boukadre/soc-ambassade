@@ -6,6 +6,7 @@ services:
       context: ./nginx
     image: soc-ambassade-nginx:wazuh-agent
     container_name: proxy
+    hostname: proxy
     ports:
       - "127.0.0.1:8080:80"
     volumes:
@@ -23,9 +24,11 @@ services:
       NEVER_BLOCK: ${NEVER_BLOCK:-}
 
   dvwa:
+    build:
+      context: ./dvwa
     image: soc-ambassade-dvwa:wazuh-agent
     container_name: dvwa
-
+    hostname: dvwa
     networks:
       - app-net
     mem_limit: 512m
@@ -41,7 +44,7 @@ services:
     mem_limit: 768m
 
   n8n:
-    image: n8nio/n8n:latest
+    image: n8nio/n8n:2.41.6
     container_name: n8n
     ports:
       - "127.0.0.1:5678:5678"
@@ -53,14 +56,14 @@ services:
     networks:
       - app-net
     mem_limit: 1024m
+
   crowdsec:
-    image: crowdsecurity/crowdsec:latest
+    image: crowdsecurity/crowdsec:v1.8.1
     container_name: crowdsec
     environment:
       - COLLECTIONS=crowdsecurity/nginx
       - DISABLE_SCENARIOS=crowdsecurity/http-sqli-probing
       - DISABLE_PARSERS=crowdsecurity/whitelists
-
     volumes:
       - crowdsec_config:/etc/crowdsec
       - crowdsec_data:/var/lib/crowdsec/data
@@ -68,7 +71,7 @@ services:
       - ./crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
       - ./crowdsec/soc-nginx-json.yaml:/etc/crowdsec/parsers/s01-parse/soc-nginx-json.yaml:ro
       - ./crowdsec/scenarios/soc-http-sqli-probing.yaml:/etc/crowdsec/scenarios/soc-http-sqli-probing.yaml:ro
-      - ./crowdsec/soc-whitelists.yaml:/etc/crowdsec/parsers/s02-enrich/soc-whitelists.yaml
+      - ./crowdsec/soc-whitelists.yaml:/etc/crowdsec/parsers/s02-enrich/soc-whitelists.yaml:ro
       - ./crowdsec/http-n8n.yaml:/etc/crowdsec/notifications/http.yaml:ro
       - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro
     networks:
@@ -78,6 +81,7 @@ services:
   ollama:
     image: ollama/ollama:latest
     container_name: ollama
+    profiles: ["ai-eval"]   # docker compose --profile ai-eval up -d ollama
     ports:
       - "127.0.0.1:11434:11434"
     environment:
@@ -94,8 +98,15 @@ networks:
     name: soc-edge-net
   app-net:
     name: soc-app-net
+
 volumes:
   n8n_data:
+    external: true
+    name: soc-ambassade_n8n_data
   crowdsec_config:
+    external: true
+    name: soc-ambassade_crowdsec_config
   crowdsec_data:
+    external: true
+    name: soc-ambassade_crowdsec_data
   ollama_models:
