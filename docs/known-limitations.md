@@ -28,3 +28,5 @@ défaut seraient conservées.
 
 - `gemini-3.8-flash` ne permet pas de désactiver la réflexion (niveaux low/medium/high). Même en `low`, un cas ambigu consomme environ 700 tokens de réflexion (≈ 0,0035 USD par alerte contre ≈ 0,001 USD). La limite de sortie est fixée à 4096 tokens pour éviter les coupures (`MAX_TOKENS`), et le plafond est de 30 appels par heure.
 - Sur un cas ambigu (requête isolée vers /setup.php, C15), le modèle choisit parfois `block_ip`, parfois `dismiss_false_positive`. Garde-fou : un classement en faux positif n'est jamais appliqué sans IP présente dans l'inventaire des sources légitimes connues.
+## Identifiants par défaut
+- Indexer Wazuh : hashes par défaut (internal_users.yml). Labo en écoute sur 127.0.0.1 uniquement. À changer avant tout passage du dépôt en public.

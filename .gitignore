@@ -11,3 +11,5 @@ infra/wazuh/config/wazuh_dashboard/wazuh.yml
 infra/dvwa/cache/
 infra/nginx/cache/
 *:Zone.Identifier
+.env.*
+!.env.example
