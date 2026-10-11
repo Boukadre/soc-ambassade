@@ -27,7 +27,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        260,
+        520,
         0
       ]
     },
@@ -40,7 +40,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        520,
+        780,
         0
       ]
     },
@@ -74,7 +74,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        780,
+        1040,
         0
       ]
     },
@@ -87,7 +87,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1040,
+        1300,
         120
       ]
     },
@@ -109,7 +109,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1300,
+        1560,
         120
       ],
       "onError": "continueRegularOutput",
@@ -117,14 +117,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const DECISIONS = [\"block_ip\", \"isolate_server\", \"escalate_human\", \"dismiss_false_positive\"];\nconst SEVERITIES = [\"low\", \"medium\", \"high\", \"critical\"];\nconst CONFIDENCES = ['low', 'medium', 'high'];\nconst MITRE = [\"T1110.001\", \"T1190\", \"T1595.002\", \"T1595.003\", \"T1059\", \"T1059.007\", \"T1505.003\", \"T1499\", \"T1498\", \"none\"];\nconst PRICE_IN = 0.75, PRICE_OUT = 3.75;   // USD / million de tokens (gemini-3.8-flash)\nconst ctx = $('Plafond d\\'appels').first().json;\nconst inp = $input.first().json;\nconst base = { attacker_ip: ctx.attacker_ip, source: ctx.source,\n  known_benign: ctx.known_benign, system_impact_proven: ctx.system_impact_proven };\nconst fallback = (reason) => [{ json: { ...base, ai_ok: false, fallback_reason: reason,\n  decision: 'block_ip', guardrails: ['static_fallback'] } }];\n\nif (ctx.cap_exceeded) return fallback('rate_cap');\nif (inp.error || !inp.candidates || !inp.candidates[0]) return fallback('api_error');\nconst cand = inp.candidates[0];\nif (cand.finishReason !== 'STOP') return fallback('finish_' + cand.finishReason);\nlet out;\ntry { out = JSON.parse(cand.content.parts[0].text); } catch (e) { return fallback('bad_json'); }\nconst ok = out && typeof out.justification === 'string' && typeof out.system_impact_proven === 'boolean'\n  && SEVERITIES.includes(out.severity) && DECISIONS.includes(out.decision)\n  && CONFIDENCES.includes(out.confidence) && MITRE.includes(out.mitre_technique);\nif (!ok) return fallback('schema_invalid');\n\nlet decision = out.decision;\nconst guardrails = [];\nif (ctx.system_impact_proven && decision !== 'isolate_server') {\n  decision = 'isolate_server'; guardrails.push('impact_proven_forces_isolation');\n} else if (!ctx.system_impact_proven && decision === 'isolate_server') {\n  decision = 'block_ip'; guardrails.push('isolate_without_proof_downgraded');\n}\nif (decision === 'dismiss_false_positive' && !ctx.known_benign) {\n  decision = 'escalate_human'; guardrails.push('dismiss_without_inventory_escalated');\n}\nif (out.system_impact_proven && !ctx.system_impact_proven) guardrails.push('model_claimed_unproven_impact');\n\nconst u = inp.usageMetadata || {};\nconst tin = u.promptTokenCount || 0, tout = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);\nreturn [{ json: { ...base, ai_ok: true, decision, model_decision: out.decision, guardrails,\n  severity: out.severity, confidence: out.confidence, mitre_technique: out.mitre_technique,\n  justification: out.justification, evidence: out.evidence || [],\n  tokens_in: tin, tokens_out: tout,\n  cost_usd: +((tin * PRICE_IN + tout * PRICE_OUT) / 1e6).toFixed(6),\n  calls_this_hour: ctx.calls_this_hour } }];\n"
+        "jsCode": "const DECISIONS = [\"block_ip\", \"isolate_server\", \"escalate_human\", \"dismiss_false_positive\"];\nconst SEVERITIES = [\"low\", \"medium\", \"high\", \"critical\"];\nconst CONFIDENCES = ['low', 'medium', 'high'];\nconst MITRE = [\"T1110.001\", \"T1190\", \"T1595.002\", \"T1595.003\", \"T1059\", \"T1059.007\", \"T1505.003\", \"T1499\", \"T1498\", \"none\"];\nconst PRICE_IN = 0.75, PRICE_OUT = 3.75;   // USD / million de tokens (gemini-3.8-flash)\nconst ctx = $('Plafond d\\'appels').first().json;\nconst inp = $input.first().json;\nconst base = { attacker_ip: ctx.attacker_ip, source: ctx.source,\n  known_benign: ctx.known_benign, system_impact_proven: ctx.system_impact_proven,\n  facts_sent: ctx.user_text };\nconst fallback = (reason) => [{ json: { ...base, ai_ok: false, fallback_reason: reason,\n  decision: 'block_ip', guardrails: ['static_fallback'] } }];\n\nif (ctx.cap_exceeded) return fallback('rate_cap');\nif (inp.error || !inp.candidates || !inp.candidates[0]) return fallback('api_error');\nconst cand = inp.candidates[0];\nif (cand.finishReason !== 'STOP') return fallback('finish_' + cand.finishReason);\nlet out;\ntry { out = JSON.parse(cand.content.parts[0].text); } catch (e) { return fallback('bad_json'); }\nconst ok = out && typeof out.justification === 'string' && typeof out.system_impact_proven === 'boolean'\n  && SEVERITIES.includes(out.severity) && DECISIONS.includes(out.decision)\n  && CONFIDENCES.includes(out.confidence) && MITRE.includes(out.mitre_technique);\nif (!ok) return fallback('schema_invalid');\n\nlet decision = out.decision;\nconst guardrails = [];\nif (ctx.system_impact_proven && decision !== 'isolate_server') {\n  decision = 'isolate_server'; guardrails.push('impact_proven_forces_isolation');\n} else if (!ctx.system_impact_proven && decision === 'isolate_server') {\n  decision = 'block_ip'; guardrails.push('isolate_without_proof_downgraded');\n}\nif (decision === 'dismiss_false_positive' && !ctx.known_benign) {\n  decision = 'escalate_human'; guardrails.push('dismiss_without_inventory_escalated');\n}\nif (out.system_impact_proven && !ctx.system_impact_proven) guardrails.push('model_claimed_unproven_impact');\n\nconst u = inp.usageMetadata || {};\nconst tin = u.promptTokenCount || 0, tout = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0);\nreturn [{ json: { ...base, ai_ok: true, decision, model_decision: out.decision, guardrails,\n  severity: out.severity, confidence: out.confidence, mitre_technique: out.mitre_technique,\n  justification: out.justification, evidence: out.evidence || [],\n  tokens_in: tin, tokens_out: tout,\n  cost_usd: +((tin * PRICE_IN + tout * PRICE_OUT) / 1e6).toFixed(6),\n  calls_this_hour: ctx.calls_this_hour } }];\n"
       },
       "id": "a1000001-0000-4000-8000-000000000007",
       "name": "Garde-fous",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1560,
+        1820,
         0
       ]
     },
@@ -237,7 +237,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
       "position": [
-        1820,
+        2080,
         0
       ]
     },
@@ -250,7 +250,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2080,
+        2340,
         -210
       ]
     },
@@ -263,7 +263,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2080,
+        2340,
         -70
       ]
     },
@@ -276,7 +276,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2080,
+        2340,
         70
       ]
     },
@@ -289,7 +289,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2080,
+        2340,
         210
       ]
     },
@@ -302,7 +302,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2340,
+        2600,
         0
       ]
     },
@@ -336,6 +336,19 @@
         260,
         420
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const DEDUP_MINUTES = 10;\nconst item = $input.first().json;\nconst b = item.body || {};\nif (Array.isArray(b.facts)) return [{ json: { body: b } }];   // alerte déjà normalisée (tests manuels)\n\nconst source = b.source;\nconst raw = b.raw;\nif (!raw || !['wazuh', 'crowdsec'].includes(source)) throw new Error('source ou raw manquant');\nconst cut = (s, n) => String(s ?? '').slice(0, n);\nconst countBy = (arr) => { const m = {}; for (const x of arr) m[x] = (m[x] || 0) + 1; return Object.entries(m).sort((a, c) => c[1] - a[1]); };\nconst fmt = (pairs, max = 6) => pairs.slice(0, max).map(([k, n]) => (n > 1 ? `${k} ×${n}` : k)).join(' ; ');\nlet ip, rule_id;\nconst facts = [];\n\nif (source === 'wazuh') {\n  const alert = (raw.wazuh_ar && raw.wazuh_ar.parameters && raw.wazuh_ar.parameters.alert) || {};\n  const rule = alert.rule || raw.rule || {};\n  ip = (raw.data && raw.data.remote_addr) || (alert.data && (alert.data.remote_addr || alert.data.srcip));\n  rule_id = String(rule.id ?? (raw.rule && raw.rule.id) ?? '');\n  facts.push(`Wazuh règle ${rule_id} (niveau ${rule.level ?? '?'}) : ${cut(rule.description || 'description absente', 200)}.` +\n    (rule.frequency ? ` Seuil de corrélation : ${rule.frequency} événements.` : ''));\n  const m = rule.mitre;\n  if (m && m.id) facts.push(`MITRE de la règle : ${[].concat(m.id).join(', ')} (${[].concat(m.tactic || []).join(', ')} / ${[].concat(m.technique || []).join(', ')}).`);\n  const lines = [alert.previous_output, alert.full_log].filter(Boolean).join('\\n').split('\\n').filter(Boolean);\n  const evs = [];\n  for (const l of lines) { try { const e = JSON.parse(l); if (e && typeof e === 'object') evs.push(e); } catch (_) { evs.push({ raw: cut(l, 200) }); } }\n  if (!evs.length && alert.data) evs.push(alert.data);\n  const reqs = evs.map(e => (e.method ? `${e.method} ${cut(e.uri, 120)} → ${e.status}` : (e.raw || ''))).filter(Boolean);\n  const uas = evs.map(e => cut(e.ua, 150)).filter(Boolean);\n  if (reqs.length) facts.push(`Requêtes observées (${reqs.length}) : ${fmt(countBy(reqs))}.`);\n  if (uas.length) facts.push(`User-Agent observé(s) : ${fmt(countBy(uas), 3)}.`);\n  const agent = alert.agent || {};\n  facts.push(`Capteur : agent ${agent.name || 'inconnu'}.` +\n    ([].concat(rule.groups || []).includes('syscheck') ? '' : ' Cette alerte web ne fournit pas par elle-même de preuve d\\'exécution de code ni de fichier créé.'));\n} else {\n  const a = Array.isArray(raw) ? raw[0] : raw;\n  if (!a) throw new Error('alerte CrowdSec vide');\n  ip = (a.source && (a.source.ip || a.source.value)) || null;\n  rule_id = String(a.scenario || '');\n  const evs = (a.events || []).map(e => Object.fromEntries((e.meta || []).map(x => [x.key, x.value])));\n  const secs = Math.max(0, Math.round((Date.parse(a.stop_at) - Date.parse(a.start_at)) / 1000)) || 0;\n  facts.push(`CrowdSec scénario ${rule_id} : ${a.events_count ?? evs.length} événements en ${secs} s.`);\n  const reqs = evs.map(e => `${e.http_verb || '?'} ${cut(e.http_path, 120)}`);\n  if (reqs.length) facts.push(`Requêtes observées : ${fmt(countBy(reqs))}.`);\n  const sts = evs.map(e => e.http_status).filter(Boolean);\n  if (sts.length) facts.push(`Statuts HTTP : ${fmt(countBy(sts))}.`);\n  const uas = evs.map(e => cut(e.user_agent, 150)).filter(Boolean);\n  if (uas.length) facts.push(`User-Agent observé(s) : ${fmt(countBy(uas), 3)}.`);\n  const d = (a.decisions || [])[0] || {};\n  facts.push(`Décision CrowdSec : ${d.type || 'aucune'} ${d.duration || ''}. Cette alerte ne fournit pas par elle-même de preuve d'exécution de code ni de fichier créé.`);\n}\n\nif (!ip) throw new Error('IP attaquante introuvable');\n\nif (!b.force) {   // anti-doublon : même source + IP + règle dans la fenêtre => pas de nouvel appel IA\n  const sd = $getWorkflowStaticData('global');\n  sd.dedup = sd.dedup || {};\n  const now = Date.now();\n  for (const k of Object.keys(sd.dedup)) if (now - sd.dedup[k] > 3600000) delete sd.dedup[k];\n  const key = `${source}|${ip}|${rule_id}`;\n  if (sd.dedup[key] && now - sd.dedup[key] < DEDUP_MINUTES * 60000) return [];\n  sd.dedup[key] = now;\n}\nreturn [{ json: { body: { source, attacker_ip: ip, rule_id, facts: facts.map((f, i) => `F${i + 1}: ${f}`) } } }];\n"
+      },
+      "id": "0682c608-7608-4553-89f7-dd4e7f868ada",
+      "name": "Normaliser l'alerte",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
     }
   ],
   "connections": {
@@ -343,7 +356,7 @@
       "main": [
         [
           {
-            "node": "Préparer et anonymiser",
+            "node": "Normaliser l'alerte",
             "type": "main",
             "index": 0
           }
@@ -504,6 +517,17 @@
         [
           {
             "node": "Lire le journal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliser l'alerte": {
+      "main": [
+        [
+          {
+            "node": "Préparer et anonymiser",
             "type": "main",
             "index": 0
           }

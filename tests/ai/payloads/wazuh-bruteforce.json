@@ -1,0 +1,72 @@
+{
+ "source": "wazuh",
+ "force": true,
+ "raw": {
+  "rule": {
+   "id": "100101",
+   "level": 10
+  },
+  "data": {
+   "remote_addr": "172.19.0.3"
+  },
+  "wazuh_ar": {
+   "version": 1,
+   "origin": {
+    "name": "node01",
+    "module": "wazuh-execd"
+   },
+   "command": "add",
+   "parameters": {
+    "extra_args": [],
+    "alert": {
+     "timestamp": "2026-10-10T21:04:24.468+0000",
+     "rule": {
+      "level": 10,
+      "description": "Brute force détecté sur login.php (plusieurs tentatives en 60s depuis la même IP)",
+      "id": "100101",
+      "mitre": {
+       "id": [
+        "T1110.001"
+       ],
+       "tactic": [
+        "Credential Access"
+       ],
+       "technique": [
+        "Password Guessing"
+       ]
+      },
+      "frequency": 3,
+      "firedtimes": 1,
+      "mail": false,
+      "groups": [
+       "nginx",
+       "web",
+       "attack"
+      ]
+     },
+     "agent": {
+      "id": "011",
+      "name": "ac8bd23f7617",
+      "ip": "172.18.0.5"
+     },
+     "manager": {
+      "name": "wazuh.manager"
+     },
+     "previous_output": "{\"time\": \"2026-10-10T21:04:22+00:00\", \"remote_addr\": \"172.19.0.3\", \"xff\": \"\", \"method\": \"POST\", \"uri\": \"/login.php\", \"status\": 302, \"ua\": \"Mozilla/5.0 (Hydra)\", \"req_time\": 0.004}\n{\"time\": \"2026-10-10T21:04:22+00:00\", \"remote_addr\": \"172.19.0.3\", \"xff\": \"\", \"method\": \"POST\", \"uri\": \"/login.php\", \"status\": 302, \"ua\": \"Mozilla/5.0 (Hydra)\", \"req_time\": 0.003}",
+     "full_log": "{\"time\": \"2026-10-10T21:04:23+00:00\", \"remote_addr\": \"172.19.0.3\", \"xff\": \"\", \"method\": \"POST\", \"uri\": \"/login.php\", \"status\": 302, \"ua\": \"Mozilla/5.0 (Hydra)\", \"req_time\": 0.004}",
+     "decoder": {
+      "name": "json"
+     },
+     "data": {
+      "remote_addr": "172.19.0.3",
+      "method": "POST",
+      "uri": "/login.php",
+      "status": "302"
+     },
+     "location": "/var/log/nginx/access.json"
+    },
+    "program": "n8n-webhook"
+   }
+  }
+ }
+}

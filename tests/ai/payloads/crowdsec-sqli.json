@@ -1,0 +1,131 @@
+{
+ "source": "crowdsec",
+ "force": true,
+ "raw": [
+  {
+   "capacity": 3,
+   "decisions": [
+    {
+     "duration": "4h",
+     "origin": "crowdsec",
+     "scenario": "soc/http-sqli-probing",
+     "scope": "Ip",
+     "type": "ban",
+     "value": "172.19.0.3"
+    }
+   ],
+   "events": [
+    {
+     "meta": [
+      {
+       "key": "http_path",
+       "value": "/vulnerabilities/sqli/"
+      },
+      {
+       "key": "http_status",
+       "value": "200"
+      },
+      {
+       "key": "http_verb",
+       "value": "GET"
+      },
+      {
+       "key": "source_ip",
+       "value": "172.19.0.3"
+      },
+      {
+       "key": "user_agent",
+       "value": "curl/8.5.0"
+      }
+     ],
+     "timestamp": "2026-10-10T21:10:01.000Z"
+    },
+    {
+     "meta": [
+      {
+       "key": "http_path",
+       "value": "/vulnerabilities/sqli/"
+      },
+      {
+       "key": "http_status",
+       "value": "200"
+      },
+      {
+       "key": "http_verb",
+       "value": "GET"
+      },
+      {
+       "key": "source_ip",
+       "value": "172.19.0.3"
+      },
+      {
+       "key": "user_agent",
+       "value": "curl/8.5.0"
+      }
+     ],
+     "timestamp": "2026-10-10T21:10:01.000Z"
+    },
+    {
+     "meta": [
+      {
+       "key": "http_path",
+       "value": "/vulnerabilities/sqli/"
+      },
+      {
+       "key": "http_status",
+       "value": "200"
+      },
+      {
+       "key": "http_verb",
+       "value": "GET"
+      },
+      {
+       "key": "source_ip",
+       "value": "172.19.0.3"
+      },
+      {
+       "key": "user_agent",
+       "value": "curl/8.5.0"
+      }
+     ],
+     "timestamp": "2026-10-10T21:10:01.000Z"
+    },
+    {
+     "meta": [
+      {
+       "key": "http_path",
+       "value": "/vulnerabilities/sqli/"
+      },
+      {
+       "key": "http_status",
+       "value": "200"
+      },
+      {
+       "key": "http_verb",
+       "value": "GET"
+      },
+      {
+       "key": "source_ip",
+       "value": "172.19.0.3"
+      },
+      {
+       "key": "user_agent",
+       "value": "curl/8.5.0"
+      }
+     ],
+     "timestamp": "2026-10-10T21:10:01.000Z"
+    }
+   ],
+   "events_count": 4,
+   "kind": "crowdsec",
+   "scenario": "soc/http-sqli-probing",
+   "source": {
+    "ip": "172.19.0.3",
+    "scope": "Ip",
+    "value": "172.19.0.3"
+   },
+   "start_at": "2026-10-10T21:10:01Z",
+   "stop_at": "2026-10-10T21:10:04Z"
+  }
+ ]
+}

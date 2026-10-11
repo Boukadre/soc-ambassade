@@ -7,7 +7,10 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [224, 0],
+      "position": [
+        224,
+        0
+      ],
       "id": "5eecdcb3-0bf7-4c15-ad69-504b3c8c76fc",
       "name": "Code in JavaScript"
     },
@@ -22,9 +25,13 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
-      "position": [464, -128],
+      "position": [
+        464,
+        -128
+      ],
       "id": "8523799f-eaa1-4389-a3a5-bf4027744a2d",
-      "name": "HTTP Request"
+      "name": "HTTP Request",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -34,7 +41,10 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [0, -256],
+      "position": [
+        0,
+        -256
+      ],
       "id": "e6b1a30c-58aa-402a-9c23-9632403a4345",
       "name": "Webhook CrowdSec",
       "webhookId": "7fde57b2-9ca5-4b9e-be5d-7f6ad3ca81a6"
@@ -47,7 +57,10 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [0, 0],
+      "position": [
+        0,
+        0
+      ],
       "id": "cffe66b1-6596-4309-9ca6-a0b86a955a4c",
       "name": "Webhook Wazuh",
       "webhookId": "06a81d1c-a34d-4e65-8c1c-4bf70187a965"
@@ -58,9 +71,54 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [224, -256],
+      "position": [
+        224,
+        -256
+      ],
       "id": "9c4adf50-2e01-4d8d-8a43-ec7323c54d76",
       "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://n8n:5678/webhook/ai-triage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: 'wazuh', raw: $json.body }) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "d084a817-a395-4cc7-a76d-d11dcf6b38b4",
+      "name": "IA Wazuh",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://n8n:5678/webhook/ai-triage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: 'crowdsec', raw: $json.body }) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "fc29d50a-63f7-4fa6-8ac3-7ffa3c57d7e3",
+      "name": "IA CrowdSec",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        -480
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
@@ -83,6 +141,11 @@
             "node": "Code in JavaScript",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "IA Wazuh",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -92,6 +155,11 @@
         [
           {
             "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IA CrowdSec",
             "type": "main",
             "index": 0
           }
