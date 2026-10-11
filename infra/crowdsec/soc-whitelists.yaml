@@ -1,4 +1,4 @@
-name: crowdsecurity/whitelists
+name: soc/whitelists
 description: "Whitelist neutralisee pour labo SOC (IP privees Docker doivent etre detectees)"
 whitelist:
   reason: "lab - no private IP whitelist"
