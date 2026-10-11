@@ -3,35 +3,16 @@
   "nodes": [
     {
       "parameters": {
-        "jsCode": "const ip = $input.item.json.body.data.remote_addr;\nconst ruleId = $input.item.json.body.rule.id;\nconst level = $input.item.json.body.rule.level;\n\nreturn {\n  json: {\n    attacker_ip: ip,\n    rule_id: ruleId,\n    level: level\n  }\n};"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        224,
-        0
-      ],
-      "id": "5eecdcb3-0bf7-4c15-ad69-504b3c8c76fc",
-      "name": "Code in JavaScript"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "http://proxy:9000/",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"ip\": \"{{ $json.attacker_ip }}\"\n}",
+        "httpMethod": "POST",
+        "path": "wazuh-alert",
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
-      "position": [
-        464,
-        -128
-      ],
-      "id": "8523799f-eaa1-4389-a3a5-bf4027744a2d",
-      "name": "HTTP Request",
-      "onError": "continueRegularOutput"
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "id": "cffe66b1-6596-4309-9ca6-a0b86a955a4c",
+      "name": "Webhook Wazuh",
+      "webhookId": "06a81d1c-a34d-4e65-8c1c-4bf70187a965"
     },
     {
       "parameters": {
@@ -41,153 +22,111 @@
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
-      "position": [
-        0,
-        -256
-      ],
+      "position": [0, -256],
       "id": "e6b1a30c-58aa-402a-9c23-9632403a4345",
       "name": "Webhook CrowdSec",
       "webhookId": "7fde57b2-9ca5-4b9e-be5d-7f6ad3ca81a6"
     },
     {
       "parameters": {
-        "httpMethod": "POST",
-        "path": "wazuh-alert",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.webhook",
-      "typeVersion": 2.1,
-      "position": [
-        0,
-        0
-      ],
-      "id": "cffe66b1-6596-4309-9ca6-a0b86a955a4c",
-      "name": "Webhook Wazuh",
-      "webhookId": "06a81d1c-a34d-4e65-8c1c-4bf70187a965"
-    },
-    {
-      "parameters": {
-        "jsCode": "const alert = $input.item.json.body[0];\nconst ip = alert.source && alert.source.ip ? alert.source.ip : null;\n\nreturn {\n  json: {\n    attacker_ip: ip,\n    rule_id: alert.scenario,\n    level: 10\n  }\n};"
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Normalise l'alerte Wazuh (payload du script active-response).\nconst body = $input.item.json.body || {};\nreturn {\n  json: {\n    source: 'wazuh',\n    attacker_ip: body.data && body.data.remote_addr ? body.data.remote_addr : null,\n    rule_id: body.rule ? body.rule.id : null,\n    level: body.rule ? body.rule.level : null,\n    raw: body\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        224,
-        -256
-      ],
+      "position": [224, 0],
+      "id": "5eecdcb3-0bf7-4c15-ad69-504b3c8c76fc",
+      "name": "Normaliser Wazuh"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Normalise l'alerte CrowdSec (notification HTTP : tableau d'alertes, on traite la première).\nconst body = $input.item.json.body;\nconst alert = Array.isArray(body) ? body[0] : (body || {});\nreturn {\n  json: {\n    source: 'crowdsec',\n    attacker_ip: alert && alert.source && alert.source.ip ? alert.source.ip : null,\n    rule_id: alert ? alert.scenario : null,\n    level: 10,\n    raw: body\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, -256],
       "id": "9c4adf50-2e01-4d8d-8a43-ec7323c54d76",
-      "name": "Code in JavaScript1"
+      "name": "Normaliser CrowdSec"
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "http://n8n:5678/webhook/ai-triage",
+        "url": "http://proxy:9000/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ source: 'wazuh', raw: $json.body }) }}",
+        "jsonBody": "={{ JSON.stringify({ ip: $json.attacker_ip }) }}",
         "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
           "timeout": 5000
         }
       },
-      "id": "d084a817-a395-4cc7-a76d-d11dcf6b38b4",
-      "name": "IA Wazuh",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        224,
-        200
-      ],
+      "position": [464, -128],
+      "id": "8523799f-eaa1-4389-a3a5-bf4027744a2d",
+      "name": "Bloquer IP",
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Fusionne l'alerte normalisée et le résultat RÉEL du blocage (code HTTP + statut renvoyés par proxy:9000).\n// Ce fait sert aux garde-fous et au journal ; il n'est pas destiné au LLM.\nlet src = null;\nfor (const n of ['Normaliser Wazuh', 'Normaliser CrowdSec']) {\n  try { src = $(n).item.json; break; } catch (e) { /* nœud non exécuté dans cette exécution */ }\n}\n\nconst r = $input.item.json;\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }\nbody = body || {};\n\nlet block;\nif (r.error || r.statusCode === undefined) {\n  block = {\n    ok: false,\n    http_status: 0,\n    status: 'unreachable',\n    reason: String((r.error && r.error.message) || r.error || 'no response').slice(0, 200)\n  };\n} else {\n  block = {\n    ok: r.statusCode === 200 && ['blocked', 'already_blocked'].includes(body.status),\n    http_status: r.statusCode,\n    status: body.status || 'unknown',\n    reason: body.reason || body.message || null\n  };\n}\n\nreturn {\n  json: {\n    source: src ? src.source : 'unknown',\n    attacker_ip: src ? src.attacker_ip : null,\n    raw: src ? src.raw : null,\n    block\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [704, -128],
+      "id": "3f6a2c11-7b4e-4d0a-9c1e-5a8b2d9e0f41",
+      "name": "Résultat blocage"
+    },
+    {
+      "parameters": {
         "method": "POST",
         "url": "http://n8n:5678/webhook/ai-triage",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ source: 'crowdsec', raw: $json.body }) }}",
+        "jsonBody": "={{ JSON.stringify({ source: $json.source, raw: $json.raw, block: $json.block }) }}",
         "options": {
           "timeout": 5000
         }
       },
-      "id": "fc29d50a-63f7-4fa6-8ac3-7ffa3c57d7e3",
-      "name": "IA CrowdSec",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        224,
-        -480
-      ],
+      "position": [944, -128],
+      "id": "d084a817-a395-4cc7-a76d-d11dcf6b38b4",
+      "name": "Triage IA",
       "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
   "connections": {
-    "Code in JavaScript": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Webhook Wazuh": {
-      "main": [
-        [
-          {
-            "node": "Code in JavaScript",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "IA Wazuh",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Normaliser Wazuh", "type": "main", "index": 0 }]]
     },
     "Webhook CrowdSec": {
-      "main": [
-        [
-          {
-            "node": "Code in JavaScript1",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "IA CrowdSec",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Normaliser CrowdSec", "type": "main", "index": 0 }]]
     },
-    "Code in JavaScript1": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+    "Normaliser Wazuh": {
+      "main": [[{ "node": "Bloquer IP", "type": "main", "index": 0 }]]
+    },
+    "Normaliser CrowdSec": {
+      "main": [[{ "node": "Bloquer IP", "type": "main", "index": 0 }]]
+    },
+    "Bloquer IP": {
+      "main": [[{ "node": "Résultat blocage", "type": "main", "index": 0 }]]
+    },
+    "Résultat blocage": {
+      "main": [[{ "node": "Triage IA", "type": "main", "index": 0 }]]
     }
   },
-  "active": true,
   "settings": {
-    "executionOrder": "v1",
-    "binaryMode": "separate"
-  },
-  "versionId": "d4a6f8ac-be84-4a32-8189-bf41eb70a5b8",
-  "meta": {
-    "instanceId": "34319ead6b66df05ad76844d375993d5cf2f04b1c05848f544892a0a49c9f3cb"
-  },
-  "nodeGroups": [],
-  "id": "NZhMsjddkSocLKaT",
-  "tags": []
+    "executionOrder": "v1"
+  }
 }
