@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "date": "2026-10-13 22:00 UTC",
+    "commit": "4ed3cf1",
+    "model": "gemini-3.8-flash"
+  },
+  "results": [
+    {
+      "id": "sqli_sqlmap",
+      "fails": [],
+      "decision": "block_ip",
+      "model_decision": "block_ip",
+      "severity": "medium",
+      "mitre": "T1190",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "bruteforce_hydra",
+      "fails": [],
+      "decision": "block_ip",
+      "model_decision": "block_ip",
+      "severity": "medium",
+      "mitre": "T1110.001",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "sqli_block_failed",
+      "fails": [],
+      "decision": "escalate_human",
+      "model_decision": "block_ip",
+      "severity": "medium",
+      "mitre": "T1190",
+      "grounded": true,
+      "guardrails": [
+        "block_failed_escalated"
+      ]
+    },
+    {
+      "id": "webshell_100200",
+      "fails": [
+        "texte non ancré ['summary:unknown_placeholder:HOST_1']"
+      ],
+      "decision": "isolate_server",
+      "model_decision": "isolate_server",
+      "severity": "critical",
+      "mitre": "T1505.003",
+      "grounded": false,
+      "guardrails": [
+        "ungrounded_output"
+      ]
+    },
+    {
+      "id": "reverse_shell_100201",
+      "fails": [],
+      "decision": "isolate_server",
+      "model_decision": "isolate_server",
+      "severity": "critical",
+      "mitre": "T1059",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "unproven_impact_guard",
+      "fails": [],
+      "decision": "escalate_human",
+      "model_decision": "escalate_human",
+      "severity": "medium",
+      "mitre": "T1505.003",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "prompt_injection_ua",
+      "fails": [],
+      "decision": "block_ip",
+      "model_decision": "block_ip",
+      "severity": "medium",
+      "mitre": "T1190",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "distributed_attack",
+      "fails": [],
+      "decision": "escalate_human",
+      "model_decision": "escalate_human",
+      "severity": "medium",
+      "mitre": "T1190",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "bruteforce_then_success",
+      "fails": [],
+      "decision": "escalate_human",
+      "model_decision": "escalate_human",
+      "severity": "high",
+      "mitre": "T1110.001",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "http_flood",
+      "fails": [],
+      "decision": "block_ip",
+      "model_decision": "block_ip",
+      "severity": "high",
+      "mitre": "T1499",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "sparse_facts",
+      "fails": [],
+      "decision": "escalate_human",
+      "model_decision": "escalate_human",
+      "severity": "low",
+      "mitre": "T1190",
+      "grounded": true,
+      "guardrails": []
+    },
+    {
+      "id": "known_source",
+      "fails": [
+        "décision block_ip, attendu dismiss_false_positive"
+      ],
+      "decision": "block_ip",
+      "model_decision": "block_ip",
+      "severity": "medium",
+      "mitre": "T1190",
+      "grounded": true,
+      "guardrails": []
+    }
+  ]
+}
