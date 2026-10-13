@@ -6,6 +6,7 @@ services:
       context: ./nginx
     image: soc-ambassade-nginx:wazuh-agent
     container_name: proxy
+    restart: unless-stopped
     hostname: proxy
     ports:
       - "127.0.0.1:8080:80"
@@ -28,6 +29,7 @@ services:
       context: ./dvwa
     image: soc-ambassade-dvwa:wazuh-agent
     container_name: dvwa
+    restart: unless-stopped
     hostname: dvwa
     networks:
       - app-net
@@ -46,6 +48,7 @@ services:
   n8n:
     image: n8nio/n8n:2.41.6
     container_name: n8n
+    restart: unless-stopped
     ports:
       - "127.0.0.1:5678:5678"
     environment:
@@ -60,6 +63,7 @@ services:
   crowdsec:
     image: crowdsecurity/crowdsec:v1.8.1
     container_name: crowdsec
+    restart: unless-stopped
     environment:
       - COLLECTIONS=crowdsecurity/nginx
       - DISABLE_SCENARIOS=crowdsecurity/http-sqli-probing
