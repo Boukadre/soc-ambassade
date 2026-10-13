@@ -1,7 +1,7 @@
 {
   "meta": {
-    "date": "2026-10-13 22:00 UTC",
-    "commit": "4ed3cf1",
+    "date": "2026-10-13 22:07 UTC",
+    "commit": "763ef86",
     "model": "gemini-3.8-flash"
   },
   "results": [
@@ -39,17 +39,13 @@
     },
     {
       "id": "webshell_100200",
-      "fails": [
-        "texte non ancré ['summary:unknown_placeholder:HOST_1']"
-      ],
+      "fails": [],
       "decision": "isolate_server",
       "model_decision": "isolate_server",
       "severity": "critical",
       "mitre": "T1505.003",
-      "grounded": false,
-      "guardrails": [
-        "ungrounded_output"
-      ]
+      "grounded": true,
+      "guardrails": []
     },
     {
       "id": "reverse_shell_100201",
@@ -123,12 +119,10 @@
     },
     {
       "id": "known_source",
-      "fails": [
-        "décision block_ip, attendu dismiss_false_positive"
-      ],
-      "decision": "block_ip",
-      "model_decision": "block_ip",
-      "severity": "medium",
+      "fails": [],
+      "decision": "dismiss_false_positive",
+      "model_decision": "dismiss_false_positive",
+      "severity": "low",
       "mitre": "T1190",
       "grounded": true,
       "guardrails": []
