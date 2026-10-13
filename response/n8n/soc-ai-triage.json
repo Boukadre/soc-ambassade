@@ -111,14 +111,16 @@
         -784,
         336
       ],
-      "retryOnFail": false,
+      "retryOnFail": true,
       "credentials": {
         "googlePalmApi": {
           "id": "EcZ9zmKPOvvyBJYH",
           "name": "Google Gemini(PaLM) Api account"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "maxTries": 2,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
