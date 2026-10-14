@@ -354,6 +354,61 @@
         -2080,
         224
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Construit l'alerte TheHive à partir de l'entrée du journal. Aucun secret ici : la clé est dans la credential n8n.\nconst d = $input.first().json;\nconst SEV = { low: 1, medium: 2, high: 3, critical: 4 };\nconst TACTIC = { 'T1110.001': 'credential-access', 'T1190': 'initial-access', 'T1595.002': 'reconnaissance', 'T1595.003': 'reconnaissance',\n  'T1059': 'execution', 'T1059.007': 'execution', 'T1505.003': 'persistence', 'T1499': 'impact', 'T1498': 'impact' };\nconst LABEL = { block_ip: 'IP bloquée', isolate_server: 'Serveur à isoler', escalate_human: 'Revue humaine requise', dismiss_false_positive: 'Faux positif probable' };\nconst clean = (s, n = 300) => String(s ?? '').replace(/[\\r\\n|]+/g, ' ').trim().slice(0, n);\nconst ip = String(d.attacker_ip || '');\nconst source = ['wazuh', 'crowdsec'].includes(d.source) ? d.source : 'unknown';\nconst rule = clean(d.rule_id || 'inconnue', 80);\nconst decision = String(d.decision || 'escalate_human');\nconst blockStatus = d.block_status || (d.block && d.block.status) || 'unknown';\n\nlet sev = SEV[d.severity] || 2;\nif (decision === 'isolate_server') sev = Math.max(sev, 3);\nif (decision === 'dismiss_false_positive') sev = 1;\n\nconst mitre = TACTIC[d.mitre_technique] ? d.mitre_technique : null;\nconst bucket = Math.floor(Date.now() / 600000);   // fenêtre de 10 min, alignée sur la dédup n8n\nconst sourceRef = `${ip}_${rule}_${bucket}`.replace(/[^A-Za-z0-9._-]/g, '_');\n\nconst steps = (Array.isArray(d.next_steps) ? d.next_steps : []).map((s, i) =>\n  `${i + 1}. **${clean(s.label || s.action, 120)}**${s.reason ? ' : ' + clean(s.reason, 200) : ''}`);\nconst guard = (Array.isArray(d.guardrails) && d.guardrails.length) ? d.guardrails.map(g => clean(g, 60)).join(', ') : 'aucun';\nconst analysis = d.ai_ok ? 'IA (Gemini) + garde-fous' : `repli statique (${clean(d.fallback_reason || 'inconnu', 40)})`;\nconst corrected = d.model_decision && d.model_decision !== decision ? ` (corrigée par les garde-fous, le modèle proposait ${clean(d.model_decision, 40)})` : '';\n\nconst facts = String(d.facts_sent || '').replace(/ATTACKER_IP/g, ip).replace(/`/g, \"'\").slice(0, 1800);\nconst description = [\n  `**Résumé** : ${clean(d.summary || 'Aucun résumé disponible.', 800)}`,\n  '',\n  '| Champ | Valeur |', '|---|---|',\n  `| Capteur | ${source} (règle ${rule}) |`,\n  `| IP source | ${clean(ip, 45)} |`,\n  `| Décision | ${LABEL[decision] || clean(decision, 40)}${corrected} |`,\n  `| Blocage automatique | ${clean(blockStatus, 40)} |`,\n  `| Gravité / confiance | ${clean(d.severity || 'inconnue', 20)} / ${clean(d.confidence || 'inconnue', 20)} |`,\n  `| Technique MITRE ATT&CK | ${mitre || 'non déterminée'} |`,\n  `| Analyse | ${analysis} |`,\n  `| Garde-fous déclenchés | ${guard} |`,\n  '',\n  '**Prochaines étapes recommandées**',\n  ...(steps.length ? steps : ['Aucune étape disponible : revue manuelle.']),\n  '',\n  ...(facts ? ['', '**Faits observés** (ceux envoyés à l\\'IA, adresses anonymisées sauf l\\'IP source)', '```', facts, '```'] : []),\n  '',\n  '_Alerte créée automatiquement par le workflow n8n « SOC - AI triage »._'\n].join('\\n');\n\nconst tags = ['soc-ambassade', `source:${source}`, `rule:${rule}`, `decision:${decision}`, `block:${clean(blockStatus, 30)}`, d.ai_ok ? 'ai:ok' : 'ai:fallback'];\nif (mitre) tags.push(`mitre:${mitre}`);\nif (ip.startsWith('10.99.')) tags.push('lab-test');   // trafic de test (eval.py, essais manuels) : filtrable et supprimable en lot\n\nconst thehive_alert = {\n  type: 'soc-ambassade', source, sourceRef,\n  title: `[${clean((d.severity || 'medium').toUpperCase(), 10)}] ${LABEL[decision] || decision} - ${source}/${rule} - ${ip}`.slice(0, 200),\n  description, severity: sev, tlp: 2, tags,\n  observables: [{ dataType: 'ip', data: ip, message: 'IP source de l\\'attaque', tlp: 2, ioc: true }]\n};\nif (mitre) thehive_alert.procedures = [{ patternId: mitre, tactic: TACTIC[mitre], occurDate: Date.now(), description: `Détecté par ${source} (règle ${rule})` }];\n\nreturn [{ json: { entry: d, thehive_alert } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        224
+      ],
+      "id": "86019cd0-79de-4a88-97f5-62bb00eda558",
+      "name": "Préparer alerte TheHive"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://thehive:9000/thehive/api/v1/alert",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.thehive_alert) }}",
+        "options": {
+          "timeout": 10000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        752,
+        224
+      ],
+      "id": "f7e698d7-8a79-4a26-b66f-b2e9e2e6466c",
+      "name": "Créer alerte TheHive",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Interprète la réponse de TheHive et la rattache à la décision journalisée. Une panne TheHive ne casse jamais le triage.\nconst prep = $('Préparer alerte TheHive').first().json;\nconst r = $input.first().json || {};\nconst msgOf = (x) => {\n  if (x == null) return '';\n  if (typeof x !== 'object') return String(x).slice(0, 200);\n  return String(x.message || x.type || x.code || JSON.stringify(x)).slice(0, 200);\n};\nlet thehive;\nif (r.statusCode !== undefined) {\n  const b = r.body && typeof r.body === 'object' ? r.body : {};\n  if (r.statusCode === 200 || r.statusCode === 201) thehive = { ok: true, status: 'created', alert_id: b._id || null };\n  else if (r.statusCode === 400 && /already exists/i.test(msgOf(b))) thehive = { ok: true, status: 'duplicate', alert_id: null };\n  else thehive = { ok: false, status: 'http_' + r.statusCode, error: msgOf(b) };\n} else {\n  const m = msgOf(r.error || r);\n  if (/already exists/i.test(m)) thehive = { ok: true, status: 'duplicate', alert_id: null };\n  else if (/ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|timeout/i.test(m)) thehive = { ok: false, status: 'unreachable', error: m };\n  else thehive = { ok: false, status: 'error', error: m || 'erreur inconnue' };\n}\nconst e = prep.entry;\nconst sd = $getWorkflowStaticData('global');\nconst j = (sd.journal || []).find(x => !x.thehive && x.attacker_ip === e.attacker_ip && x.source === e.source);\nif (j) j.thehive = thehive;\nreturn [{ json: { ...e, thehive } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        224
+      ],
+      "id": "1bd56aae-85cf-4a92-a87e-3f88831f80f4",
+      "name": "Résultat TheHive"
     }
   ],
   "pinData": {},
@@ -534,6 +589,39 @@
         [
           {
             "node": "Préparer et anonymiser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Journal des décisions": {
+      "main": [
+        [
+          {
+            "node": "Préparer alerte TheHive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer alerte TheHive": {
+      "main": [
+        [
+          {
+            "node": "Créer alerte TheHive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer alerte TheHive": {
+      "main": [
+        [
+          {
+            "node": "Résultat TheHive",
             "type": "main",
             "index": 0
           }
