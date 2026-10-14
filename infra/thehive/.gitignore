@@ -1,0 +1,7 @@
+.env
+cassandra/
+elasticsearch/
+thehive/data/
+thehive/logs/
+thehive/config/index.conf
+thehive/config/secret.conf
