@@ -1,6 +1,6 @@
 # Évaluation de l'aide à la décision IA
 
-Généré par `tests/ai/eval.py` le 2026-10-13 22:07 UTC — commit `763ef86` — modèle `gemini-3.8-flash`.
+Généré par `tests/ai/eval.py` le 2026-10-14 01:27 UTC — commit `021f583` — modèle `gemini-3.8-flash`.
 
 ## Méthode
 
@@ -36,7 +36,7 @@ Généré par `tests/ai/eval.py` le 2026-10-13 22:07 UTC — commit `763ef86` �
 | Textes IA ancrés dans les faits | 12/12 (100 %) | — |
 | Décisions du modèle corrigées par les garde-fous | 1/12 | — |
 | Replis statiques (IA indisponible) | 0/12 | — |
-| Coût total de l'évaluation | 0.0282 USD | — |
+| Coût total de l'évaluation | 0.0292 USD | — |
 
 ## Limites
 
