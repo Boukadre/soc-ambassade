@@ -1,0 +1,15 @@
+# Mesures de délai (test de bout en bout, 14/10/2026)
+
+Attaque réelle depuis `kali` (172.19.0.3) : 6 requêtes SQLi encodées en `%20` vers `http://proxy/vulnerabilities/sqli/`.
+
+| Étape | Heure (UTC) | Intervalle |
+|---|---|---|
+| Début de l'attaque (T0) | 21:32:41 | |
+| Alerte CrowdSec `soc/http-sqli-probing` | 21:32:49 | 8 s |
+| Décision IA `block_ip` (journal n8n) | 21:32:55,7 | 6,7 s |
+| Alerte TheHive créée | 21:32 (précision à la minute) | moins de 3 s |
+| **Total attaque → alerte** | | **entre 15 et 18 s** |
+
+Résultat : IP 172.19.0.3 bloquée au proxy (403 constaté), décision `block_ip`, technique T1190, alerte TheHive `~9044032`, coût IA 0,0026 USD (1132 tokens en entrée, 468 en sortie), 0 garde-fou déclenché.
+
+Limite : TheHive n'affiche que la minute de création ; les bornes viennent du journal n8n (`ts`).
