@@ -30,3 +30,15 @@ défaut seraient conservées.
 - Sur un cas ambigu (requête isolée vers /setup.php, C15), le modèle choisit parfois `block_ip`, parfois `dismiss_false_positive`. Garde-fou : un classement en faux positif n'est jamais appliqué sans IP présente dans l'inventaire des sources légitimes connues.
 ## Identifiants par défaut
 - Indexer Wazuh : hashes par défaut (internal_users.yml). Labo en écoute sur 127.0.0.1 uniquement. À changer avant tout passage du dépôt en public.
+
+- Cassandra (TheHive) : identifiants par défaut. Aucun port publié sur l'hôte (réseau Docker interne `thehive-net`). À changer avant tout passage du dépôt en public.
+
+## Détection : évasion par encodage des espaces
+
+- Les motifs de `sqli_probe_patterns.txt` sont écrits en URL-encodé (`%20union%20select%20`, `sleep%28`). Une requête qui encode l'espace en `+` (`id=1+UNION+SELECT+…`) ne correspond pas à ces motifs. Constaté le 14/10 : 6 requêtes SQLi envoyées avec `+`, 2 seulement versées dans le compteur du scénario, aucune alerte. Le même test avec des `%20` déclenche l'alerte. Piste de correction : normaliser `+` en `%20` avant le filtre, ou ajouter les formes décodées aux motifs.
+- Étiquette MITRE du scénario CrowdSec : `attack.T1595.002` (scan de vulnérabilités). Le triage IA rapporte `T1190` (exploitation d'une application exposée) via `MITRE_BY_RULE`. À harmoniser.
+
+## TheHive : licence et ressources
+
+- Licence Community (valable jusqu'au 14/10/2027), liée à une seule instance par un code de défi. Ne pas recréer les volumes (`infra/thehive/cassandra`, `down -v`) ni relancer `init.sh`, sous peine de perdre la licence.
+- Mémoire : TheHive utilise environ 88 % de sa limite de 2 GiB (mesure du 14/10). La stack entière occupe environ 4,7 GiB sur les 14 GiB de la machine.
