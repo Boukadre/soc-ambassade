@@ -42,3 +42,11 @@ défaut seraient conservées.
 
 - Licence Community (valable jusqu'au 14/10/2027), liée à une seule instance par un code de défi. Ne pas recréer les volumes (`infra/thehive/cassandra`, `down -v`) ni relancer `init.sh`, sous peine de perdre la licence.
 - Mémoire : TheHive utilise environ 88 % de sa limite de 2 GiB (mesure du 14/10). La stack entière occupe environ 4,7 GiB sur les 14 GiB de la machine.
+
+## Isolation réseau (isolator + socket proxy) — ajouté le 2026-10-17
+- Le socket proxy (`tecnativa/docker-socket-proxy`, épinglé par digest) autorise `NETWORKS` + `POST` : en plus de connect/disconnect, il permet aussi de créer ou supprimer des réseaux. `CONTAINERS`, `EXEC`, `IMAGES` et `VOLUMES` sont refusés, ce qui empêche de créer un conteneur privilégié depuis l'isolator.
+- Le montage `:ro` du socket Docker n'empêche pas les écritures via l'API : la protection repose sur le filtrage du proxy et sur la liste blanche de l'isolator (`ALLOWED_TARGETS=dvwa`).
+- HAProxy (dans le socket proxy) tourne en root sans chroot (avertissement au démarrage, comportement de l'image amont).
+- Pendant l'isolation, DVWA est inaccessible pour tous les clients (effet voulu : le proxy renvoie 502).
+- Les agents Wazuh perdent leur clé quand les conteneurs `dvwa` ou `proxy` sont recréés (`--build`) : réinscription nécessaire (`manage_agents -r`), avec de nouveaux ID (017/018 remplacés par 019/020 le 2026-10-17). Correction durable à faire.
+- Relancer Wazuh avec `--env-file .env` (fichier à la racine) : sans lui, le manager démarre avec des mots de passe vides.

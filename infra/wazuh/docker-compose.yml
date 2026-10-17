@@ -5,7 +5,10 @@ services:
     hostname: wazuh.manager
     restart: always
     networks:
-      - app-net
+      app-net: {}
+      quarantine-net:
+        aliases:
+          - wazuh.manager
     ulimits:
       memlock:
         soft: -1
@@ -121,4 +124,7 @@ volumes:
 networks:
   app-net:
     name: soc-app-net
+    external: true
+  quarantine-net:
+    name: soc-quarantine-net
     external: true

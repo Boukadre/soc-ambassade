@@ -97,11 +97,49 @@ services:
       - app-net
     mem_limit: 6g
 
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
+    container_name: socket-proxy
+    restart: unless-stopped
+    environment:
+      - NETWORKS=1
+      - POST=1
+      - CONTAINERS=0
+      - EXEC=0
+      - IMAGES=0
+      - VOLUMES=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker-api-net
+    mem_limit: 64m
+
+  isolator:
+    build: ./isolator
+    image: soc-ambassade-isolator:1.0.0
+    container_name: isolator
+    restart: unless-stopped
+    environment:
+      - ISOLATOR_API_TOKEN=${ISOLATOR_API_TOKEN:?ISOLATOR_API_TOKEN manquant dans infra/.env}
+      - ALLOWED_TARGETS=dvwa
+      - APP_NET=soc-app-net
+      - QUARANTINE_NET=soc-quarantine-net
+      - DOCKER_API=http://socket-proxy:2375
+    depends_on:
+      - socket-proxy
+    networks:
+      - app-net
+      - docker-api-net
+    mem_limit: 64m
+
 networks:
   edge-net:
     name: soc-edge-net
   app-net:
     name: soc-app-net
+  docker-api-net:
+    name: soc-docker-api-net
+    internal: true
 
 volumes:
   n8n_data:
