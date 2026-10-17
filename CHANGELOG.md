@@ -1,6 +1,15 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.4.0] - 2026-10-17
+### Added
+- Isolation réseau réelle du serveur compromis : réseau `soc-quarantine-net` (internal), API `isolator` (jeton, liste blanche, verrou, journal), accès Docker via socket proxy à privilèges minimaux (épinglé par digest).
+- n8n « SOC - AI triage » : le nœud « Action : isoler le serveur » appelle réellement l'isolator (`isolation_confirmed` / `isolation_failed`, objet `isolation` dans le journal et dans l'alerte TheHive).
+- Tests `tests/security/isolator-api.sh` (12 PASS) ; mesure alerte → isolation : 18 s.
+### Changed
+- Nginx : résolution DNS dynamique de dvwa (restauration sans reload).
+- Wazuh : manager branché sur la quarantaine ; agents réinscrits (019 dvwa, 020 proxy).
+
 ## [0.3.0] - 2026-10-15
 
 ### Added

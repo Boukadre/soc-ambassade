@@ -21,7 +21,7 @@ flowchart LR
   S --> D1[block_ip]
   S --> D2[escalate_human]
   S --> D3[dismiss_false_positive]
-  S --> D4[isolate_server<br/>simulé]
+  S --> D4[isolate_server<br/>quarantaine réelle via isolator]
   D1 & D2 & D3 & D4 --> J[Journal des décisions<br/>/webhook/ai-decisions]
 ```
 
@@ -53,7 +53,7 @@ Chaque entrée du journal contient `facts_sent` (texte exact envoyé au modèle,
 
 ## 4. Limites connues
 
-- L'isolement du serveur est **simulé** ; il sera réel en phase 3 (règles FIM `100200` / `100201` à écrire).
+- L'isolement du serveur est **réel** depuis la v0.4.0 : le nœud « Appel isolator » met dvwa en quarantaine réseau (`soc-quarantine-net`, seul Wazuh joignable) ; restauration par l'action `release`. Il n'est autorisé que sur impact prouvé par les règles Wazuh `100200` / `100201` (règles FIM encore à écrire, phase A2).
 - Gemini 3.8 Flash : la réflexion ne peut pas être désactivée ; les tokens de réflexion sont facturés comme sortie.
 - Dédup : une même attaque (source + IP + règle) dans les 10 minutes ne déclenche pas de nouvel appel IA.
 - Le journal vit dans les *static data* n8n (200 entrées, production uniquement) ; l'endpoint `/webhook/ai-decisions` n'est **pas authentifié** : ne pas l'exposer hors du réseau du labo.

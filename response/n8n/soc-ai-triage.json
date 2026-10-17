@@ -289,14 +289,14 @@
     },
     {
       "parameters": {
-        "jsCode": "const d = $input.first().json;\nconst review = true;\nreturn [{ json: { ...d, action: 'isolation_required', action_status: 'simulated', human_review: review } }];\n"
+        "jsCode": "// Interprète la réponse RÉELLE de l'API isolator (quarantaine réseau de dvwa).\nconst d = $('Aiguiller la décision').first().json;\nconst r = $input.first().json || {};\nlet body = r.body;\nif (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = { raw: body.slice(0, 200) }; } }\nbody = body || {};\nconst http = r.statusCode ?? null;\nconst status = body.status || (r.error ? 'unreachable' : 'unknown');\nconst ok = http === 200 && ['isolated', 'already_isolated'].includes(status);\nconst isolation = { ok, http, status, target: body.target || 'dvwa', ts: new Date().toISOString() };\nreturn [{ json: { ...d, action: ok ? 'isolation_confirmed' : 'isolation_failed', action_status: status, isolation, human_review: true } }];\n"
       },
       "id": "2bbf45ba-873d-454b-9304-523534561ab1",
       "name": "Action : isoler le serveur",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        0,
+        240,
         432
       ]
     },
@@ -409,6 +409,35 @@
       ],
       "id": "1bd56aae-85cf-4a92-a87e-3f88831f80f4",
       "name": "Résultat TheHive"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://isolator:9100",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ target: \"dvwa\", action: \"isolate\" }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 5000
+        }
+      },
+      "name": "Appel isolator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        432
+      ],
+      "onError": "continueRegularOutput",
+      "id": "isolator-http-0001"
     }
   ],
   "pinData": {},
@@ -522,7 +551,7 @@
         ],
         [
           {
-            "node": "Action : isoler le serveur",
+            "node": "Appel isolator",
             "type": "main",
             "index": 0
           }
@@ -622,6 +651,17 @@
         [
           {
             "node": "Résultat TheHive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Appel isolator": {
+      "main": [
+        [
+          {
+            "node": "Action : isoler le serveur",
             "type": "main",
             "index": 0
           }

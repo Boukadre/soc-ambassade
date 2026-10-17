@@ -13,3 +13,11 @@ Attaque réelle depuis `kali` (172.19.0.3) : 6 requêtes SQLi encodées en `%20`
 Résultat : IP 172.19.0.3 bloquée au proxy (403 constaté), décision `block_ip`, technique T1190, alerte TheHive `~9044032`, coût IA 0,0026 USD (1132 tokens en entrée, 468 en sortie), 0 garde-fou déclenché.
 
 Limite : TheHive n'affiche que la minute de création ; les bornes viennent du journal n8n (`ts`).
+
+## Isolation automatique du serveur (2026-10-17)
+| Étape | Horodatage (UTC) |
+|---|---|
+| Alerte d'impact prouvé envoyée (règle 100200, webshell, IP de test 10.99.77.50) | 12:25:48 |
+| Isolation effective de dvwa (journal isolator : connect quarantaine puis disconnect app) | 12:26:06 |
+| **Total alerte → serveur isolé** (triage Gemini compris) | **18 s** |
+Restauration manuelle (`release`) : service rétabli (HTTP 200) sans reload du proxy.

@@ -14,3 +14,4 @@ infra/nginx/cache/
 .env.*
 !.env.example
 infra/nginx/blocklist.conf
+__pycache__/
