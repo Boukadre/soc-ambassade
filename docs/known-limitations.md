@@ -50,3 +50,8 @@ défaut seraient conservées.
 - Pendant l'isolation, DVWA est inaccessible pour tous les clients (effet voulu : le proxy renvoie 502).
 - Les agents Wazuh perdent leur clé quand les conteneurs `dvwa` ou `proxy` sont recréés (`--build`) : réinscription nécessaire (`manage_agents -r`), avec de nouveaux ID (017/018 remplacés par 019/020 le 2026-10-17). Correction durable à faire.
 - Relancer Wazuh avec `--env-file .env` (fichier à la racine) : sans lui, le manager démarre avec des mots de passe vides.
+
+## Détection webshell FIM (règle 100200) — ajouté le 2026-10-17
+- L'alerte FIM n'a pas d'IP source : l'isolation vise le serveur, pas une IP. Le blocage de l'IP de l'uploadeur viendra par corrélation upload->webshell (étape A10).
+- `tests/ai/eval.py` déclenche désormais une isolation réelle de dvwa (cas webshell/reverse shell) : un `release` automatique a été ajouté en fin d'éval.
+- `agent.conf` partagé surveille `/var/www/html/hackable/uploads` en temps réel ; l'agent `proxy` reçoit la même config et ignore ce dossier (inexistant chez lui).

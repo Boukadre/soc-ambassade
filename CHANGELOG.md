@@ -1,6 +1,17 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.5.0] - 2026-10-17
+### Added
+- Détection d'upload de webshell : FIM temps réel (agent.conf partagé) + règle Wazuh 100200 (niveau 14, MITRE T1505.003).
+- Active Response : chemin direct 100200/100201 -> /webhook/ai-triage (isolation centrée serveur, sans IP source).
+- Déploiement reproductible : montages :ro de local_rules.xml, agent.conf et du script AR.
+### Changed
+- Triage IA : « Préparer et anonymiser » accepte une alerte d'impact sans IP ; « Préparer alerte TheHive » robuste à l'IP vide.
+- eval.py : libération automatique de dvwa après les cas d'impact.
+### Fixed
+- Alerte TheHive 400 (Invalid json) quand l'IP source est absente.
+
 ## [0.4.0] - 2026-10-17
 ### Added
 - Isolation réseau réelle du serveur compromis : réseau `soc-quarantine-net` (internal), API `isolator` (jeton, liste blanche, verrou, journal), accès Docker via socket proxy à privilèges minimaux (épinglé par digest).

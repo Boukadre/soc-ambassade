@@ -17,3 +17,15 @@
   </rule>
 
 </group>
+
+<group name="syscheck,soc_impact,attack,">
+  <rule id="100200" level="14">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">/var/www/html/hackable/uploads/.+\.(php|phtml|php3|php4|php5|php7|phar)$</field>
+    <description>Webshell : fichier PHP cree dans le repertoire d'upload web (impact systeme probable)</description>
+    <mitre>
+      <id>T1505.003</id>
+    </mitre>
+  </rule>
+</group>
+

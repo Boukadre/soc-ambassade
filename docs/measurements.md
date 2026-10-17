@@ -21,3 +21,11 @@ Limite : TheHive n'affiche que la minute de création ; les bornes viennent du j
 | Isolation effective de dvwa (journal isolator : connect quarantaine puis disconnect app) | 12:26:06 |
 | **Total alerte → serveur isolé** (triage Gemini compris) | **18 s** |
 Restauration manuelle (`release`) : service rétabli (HTTP 200) sans reload du proxy.
+
+## Détection + isolation sur webshell (FIM, 2026-10-17)
+| Étape | Horodatage (UTC) |
+|---|---|
+| Fichier PHP créé dans /var/www/html/hackable/uploads (agent dvwa) | 13:37:10 |
+| Isolation effective de dvwa (FIM 100200 -> AR -> triage IA -> isolator) | 13:37:19 |
+| **Total détection FIM -> serveur isolé** (triage Gemini compris, sans IP source) | **9 s** |
+Alerte TheHive créée (impact serveur sans observable IP). Restauration (`release`) : HTTP 200.

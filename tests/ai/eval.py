@@ -244,6 +244,16 @@ def main():
         fails, cats = check(c, e)
         results.append(dict(case=c, entry=e, fails=fails, cats=cats))
         print(f"[{i}/{len(cases)}] {'OK  ' if not fails else 'ECHEC'} {c['id']}" + ("" if not fails else " : " + " ; ".join(fails)))
+    # Cas d'impact (webshell/reverse shell) : isolation RÉELLE de dvwa -> on la libère (release isolator).
+    try:
+        subprocess.run(
+            ["docker", "exec", "isolator", "sh", "-c",
+             'curl -s -X POST -H "X-SOC-Token: $ISOLATOR_API_TOKEN" -H "Content-Type: application/json" --data "$1" http://127.0.0.1:9100/',
+             "sh", '{"target":"dvwa","action":"release"}'],
+            capture_output=True, timeout=30)
+        print("Nettoyage : dvwa libere (release isolator).")
+    except Exception as ex:
+        print("Nettoyage isolation impossible:", ex)
     meta = dict(date=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), commit=git("rev-parse", "--short", "HEAD"), model=model_name())
     md = report(results, meta)
     if not a.no_doc:
