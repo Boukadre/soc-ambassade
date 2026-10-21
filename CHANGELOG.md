@@ -1,6 +1,11 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.6.0] - 2026-10-21
+### Added
+- Détection XSS : scénario CrowdSec hub `crowdsecurity/http-xss-probbing` (5 payloads distincts), validé bout en bout (CrowdSec -> n8n -> triage IA -> TheHive -> blocage proxy), MITRE T1190.
+- Test reproductible `tests/attacks/02b-xss-probing.sh` (6 payloads, vérifie le 403 après blocage).
+
 ## [0.5.0] - 2026-10-17
 ### Added
 - Détection d'upload de webshell : FIM temps réel (agent.conf partagé) + règle Wazuh 100200 (niveau 14, MITRE T1505.003).

@@ -55,3 +55,9 @@ défaut seraient conservées.
 - L'alerte FIM n'a pas d'IP source : l'isolation vise le serveur, pas une IP. Le blocage de l'IP de l'uploadeur viendra par corrélation upload->webshell (étape A10).
 - `tests/ai/eval.py` déclenche désormais une isolation réelle de dvwa (cas webshell/reverse shell) : un `release` automatique a été ajouté en fin d'éval.
 - `agent.conf` partagé surveille `/var/www/html/hackable/uploads` en temps réel ; l'agent `proxy` reçoit la même config et ignore ce dossier (inexistant chez lui).
+
+## Détection XSS (scénario hub) — ajouté le 2026-10-21
+- Le scénario `crowdsecurity/http-xss-probbing` télécharge ses patterns depuis `hub-data.crowdsec.net` : le premier démarrage nécessite un accès réseau. Ensuite le fichier reste en cache local.
+- Le scénario exige 5 payloads **distincts** par IP (`distinct: http_args`) : un unique payload XSS n'est pas détecté. `blackhole: 5m` : une même IP ne redéclenche pas d'alerte pendant 5 minutes (impacte les tests rapprochés).
+- Le mapping MITRE du scénario hub est T1595.002 ; l'alerte TheHive est étiquetée T1190 par le triage IA. La technique visée par la charge (T1059.007) n'est pas portée par l'alerte.
+- L'IP de la passerelle Docker (ex. 172.18.0.1, l'hôte) est protégée par l'API de blocage (`protected_ip`) : une attaque lancée depuis l'hôte est escaladée à l'humain (`block:refused`), pas bloquée. Lancer les attaques depuis Kali.
