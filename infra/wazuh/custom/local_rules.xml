@@ -16,6 +16,16 @@
     </mitre>
   </rule>
 
+  <rule id="100102" level="4">
+    <decoded_as>json</decoded_as>
+    <field name="uri">vulnerabilities/upload</field>
+    <field name="method">^POST$</field>
+    <description>Requête POST vers l'endpoint d'upload de fichiers (WAF/proxy)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+
 </group>
 
 <group name="syscheck,soc_impact,attack,">

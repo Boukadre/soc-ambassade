@@ -1,6 +1,13 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.8.0] - 2026-10-21
+### Added
+- Corrélation WAF/proxy + FIM : règle Wazuh 100102 (POST vers l'endpoint d'upload vu par le proxy, T1190) ; à l'alerte 100200, le script Active Response retrouve l'IP de l'uploadeur (fenêtre 180 s) et suit le chemin « avec IP » : blocage de l'IP puis isolation du serveur.
+- TheHive : faits « Corrélation WAF/proxy » et « Fichier concerné » ; test `tests/attacks/07-upload-webshell-correlation.sh` (blocage + isolation en 7 s mesurées).
+### Changed
+- n8n « Normaliser l'alerte » : faits FIM propres (chemin du fichier) au lieu des lignes brutes du journal.
+
 ## [0.7.0] - 2026-10-21
 ### Added
 - Détection d'injection de commandes : scénario CrowdSec custom `soc/http-cmdi-probing` (décodage `QueryUnescape`), MITRE T1190 / T1059.004 ; test `tests/attacks/03b-cmdi-probing.sh`.

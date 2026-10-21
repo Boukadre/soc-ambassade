@@ -78,3 +78,16 @@ défaut seraient conservées.
 ## Configuration du manager Wazuh (volume wazuh_etc) — ajouté le 2026-10-21
 - L'image copie `wazuh_manager.conf` vers `/var/ossec/etc/ossec.conf` uniquement à l'initialisation du volume `wazuh_etc`. Un changement ultérieur doit aussi être appliqué sur la config vivante (`docker exec ... sed -i` puis `wazuh-control restart`) : un `docker restart` ne suffit pas.
 - Les clés de l'agent `dvwa` persistent (volume `dvwa_ossec_etc`). L'agent `proxy` garde la dette : clé perdue à la recréation du conteneur.
+
+## Corrélation upload -> webshell (règle 100102 + Active Response) — ajouté le 2026-10-21
+- Fenêtre de 180 s ; l'IP la plus récente est retenue. Plusieurs uploads concurrents de sources différentes peuvent être mal attribués : le nombre d'IP distinctes est indiqué dans les faits TheHive pour que l'analyste tranche.
+- `remote_addr` est l'IP vue par nginx : derrière un proxy, un CDN ou un NAT, c'est l'IP intermédiaire.
+- La corrélation lit `alerts.json` du manager (4 Mo en queue) : une rotation du journal juste avant l'alerte peut faire perdre l'upload.
+- Le journal nginx est écrit après la fin de la requête : le script attend jusqu'à 6 s (3 essais) que l'alerte 100102 arrive.
+- Le test crée le fichier PHP par `docker exec` (déclenche le FIM) : l'upload authentifié réel via DVWA n'a pas été rejoué.
+
+## Agent aveugle après un changement de réseau (isolation / libération) — ajouté le 2026-10-21
+- Quand l'isolator connecte ou déconnecte dvwa d'un réseau, la connexion TCP de l'agent Wazuh vers le manager devient morte. L'agent ne le détecte qu'après `time-reconnect` (60 s par défaut) : mesuré à 49 s après l'isolation (20:07:38 -> 20:08:27) et 60 s après la libération (20:20:27 -> 20:21:27).
+- Pendant ce délai, les événements de l'agent (FIM, commandes) ne parviennent pas au manager. Après une isolation, l'effet est accepté (le serveur est confiné) ; après une libération, la surveillance reprend avec ce délai.
+- Piste d'amélioration : réduire `notify_time` et `time-reconnect` dans la section `client` du `ossec.conf` de l'agent (non modifiable via `agent.conf` partagé).
+- Les tests qui enchaînent isolation, libération puis nouvelle détection (`06-...`, `07-...`) doivent attendre la reconnexion de l'agent (le test 07 le fait ; le 06 doit être espacé d'au moins 1 min d'un test précédent).

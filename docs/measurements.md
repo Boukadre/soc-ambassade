@@ -37,3 +37,6 @@ Alerte TheHive créée (impact serveur sans observable IP). Restauration (`relea
 | Alerte Wazuh 100201 (niveau 15) | 19:27:49 | 8 s |
 | Isolation réelle de dvwa par l'isolator (via n8n et triage IA) | 19:27:55 | 14 s |
 Rejeu automatisé (`tests/attacks/06-outbound-tcp-isolation.sh`) : isolation en 8 s. La fourchette dépend de la phase du sondage `ss` (toutes les 5 s) : 8 à 14 s.
+
+## Upload vu par le proxy puis webshell : blocage de l'IP + isolation (A10a) — 2026-10-21
+Test `tests/attacks/07-upload-webshell-correlation.sh` : de la création du fichier PHP à « IP bloquée au proxy et dvwa isolé » = 7 s (IP uploadeur retrouvée par corrélation 100102 -> 100200, fenêtre 180 s). Un premier essai manuel avait donné environ 20 s en incluant l'attente de l'alerte 100102 (journal nginx écrit après la requête).
