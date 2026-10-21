@@ -1,0 +1,22 @@
+type: leaky
+format: 2.0
+name: soc/http-cmdi-probing
+description: "Command injection probing : séparateur shell suivi d'une commande système (labo/démo)"
+filter: >-
+  evt.Meta.log_type in ['http_access-log', 'http_error-log'] &&
+  QueryUnescape(evt.Parsed.http_args) matches `(?i)(;|\|\||\||&&|\x60|\$\(|\n)[\s+]*(id|whoami|uname|cat|ls|pwd|nc|ncat|bash|sh|curl|wget|python3?|perl|php|ping|sleep|nslookup)([\s+/;|&<>"'.-]|$)`
+groupby: evt.Meta.source_ip
+capacity: 3
+leakspeed: 30s
+blackhole: 1m
+distinct: evt.Parsed.http_args
+labels:
+  remediation: true
+  classification:
+    - attack.T1190
+    - attack.T1059.004
+  behavior: "http:exploit"
+  label: "Command Injection Attempt"
+  spoofable: 0
+  service: http
+  confidence: 3

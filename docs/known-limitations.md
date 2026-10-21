@@ -61,3 +61,9 @@ défaut seraient conservées.
 - Le scénario exige 5 payloads **distincts** par IP (`distinct: http_args`) : un unique payload XSS n'est pas détecté. `blackhole: 5m` : une même IP ne redéclenche pas d'alerte pendant 5 minutes (impacte les tests rapprochés).
 - Le mapping MITRE du scénario hub est T1595.002 ; l'alerte TheHive est étiquetée T1190 par le triage IA. La technique visée par la charge (T1059.007) n'est pas portée par l'alerte.
 - L'IP de la passerelle Docker (ex. 172.18.0.1, l'hôte) est protégée par l'API de blocage (`protected_ip`) : une attaque lancée depuis l'hôte est escaladée à l'humain (`block:refused`), pas bloquée. Lancer les attaques depuis Kali.
+
+## Détection injection de commandes (soc/http-cmdi-probing) — ajouté le 2026-10-21
+- Le hub CrowdSec n'a pas de scénario d'injection de commandes (vérifié le 2026-10-21) : scénario custom, monté en `:ro`.
+- Détection sur la query string uniquement (`$request_uri`). Un payload dans le **corps** POST n'est pas journalisé par nginx, donc non détecté. Journaliser `$request_body` exposerait les mots de passe du login : la solution cible est le composant AppSec (WAF) de CrowdSec, hors périmètre actuel.
+- Regex : séparateur shell (`;` `|` `||` `&&` `` ` `` `$(` saut de ligne) suivi d'une commande de la liste (id, whoami, cat, ls, uname, nc, bash, sh, curl, wget, python, perl, php, ping, sleep, nslookup), après décodage `QueryUnescape` (le `+` est couvert). Les commandes hors liste ou obfusquées (`${IFS}`, variables, base64) ne sont pas détectées.
+- Seuil de labo : 3 payloads distincts en 30 s, blackhole 1 min.
