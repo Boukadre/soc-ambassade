@@ -91,3 +91,11 @@ défaut seraient conservées.
 - Pendant ce délai, les événements de l'agent (FIM, commandes) ne parviennent pas au manager. Après une isolation, l'effet est accepté (le serveur est confiné) ; après une libération, la surveillance reprend avec ce délai.
 - Piste d'amélioration : réduire `notify_time` et `time-reconnect` dans la section `client` du `ossec.conf` de l'agent (non modifiable via `agent.conf` partagé).
 - Les tests qui enchaînent isolation, libération puis nouvelle détection (`06-...`, `07-...`) doivent attendre la reconnexion de l'agent (le test 07 le fait ; le 06 doit être espacé d'au moins 1 min d'un test précédent).
+
+## Intégration CrowdSec -> Wazuh (plugin file) — ajouté le 2026-10-21
+- Sens unique CrowdSec -> Wazuh, comme l'intégration officielle. Le sens inverse (Wazuh -> blocage) passe par n8n et l'API de blocage du proxy.
+- Le plugin `file` tourne sous `nobody` (uid 65534) : `data/crowdsec-alerts` est en `777` en labo. Durcissement possible : `sudo chown 65534:65534 data/crowdsec-alerts && chmod 750` (l'agent Wazuh, root, peut lire).
+- Si le dossier est absent ou non inscriptible au démarrage, CrowdSec s'arrête (erreur fatale du plugin) et la détection HTTP est coupée (incident du 2026-10-21 de 20:34 à 20:38). Créer le dossier avec les bons droits avant `docker compose up`.
+- Une ligne JSON est limitée à 64 Ko côté Wazuh : une alerte avec très nombreux événements peut être tronquée et ne pas être décodée.
+- Les règles 100110/100111 n'ont pas d'Active Response (pas de doublon avec la voie n8n). La notification de test crée une alerte fictive 100110 (10.10.10.10).
+- `cscli notifications test` n'est pas fiable en test automatisé : `cscli` arrête le plugin juste après l'envoi, et la ligne n'est pas toujours écrite. Le test d'intégration `tests/security/crowdsec-wazuh-link.sh` utilise donc une vraie attaque.

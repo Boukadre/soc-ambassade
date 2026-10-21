@@ -1,6 +1,12 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.9.0] - 2026-10-21
+### Added
+- Intégration native CrowdSec -> Wazuh (sans n8n) : plugin de notification `file` (JSON encapsulé sous `crowdsec`), dossier partagé `data/crowdsec-alerts`, lu par l'agent `proxy` (`agent_config name="proxy"`), règles Wazuh 100110 (alerte WAF, niveau 8) et 100111 (attaque applicative SQLi, XSS, injection de commandes, niveau 10), MITRE T1190 ; test `tests/security/crowdsec-wazuh-link.sh`.
+### Changed
+- Agent `proxy` : volume persistant sur `/var/ossec/etc` (clé conservée à la recréation du conteneur, agent 022).
+
 ## [0.8.0] - 2026-10-21
 ### Added
 - Corrélation WAF/proxy + FIM : règle Wazuh 100102 (POST vers l'endpoint d'upload vu par le proxy, T1190) ; à l'alerte 100200, le script Active Response retrouve l'IP de l'uploadeur (fenêtre 180 s) et suit le chemin « avec IP » : blocage de l'IP puis isolation du serveur.

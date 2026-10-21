@@ -1,0 +1,14 @@
+type: file
+name: file_default
+log_level: info
+format: |
+  {{range . -}}
+  { "crowdsec": { "time": "{{.StopAt}}", "program": "crowdsec", "alert": {{ . | toJson }} } }
+  {{ end -}}
+log_path: "/var/log/crowdsec-alerts/crowdsec_alerts.json"
+rotate:
+  enabled: true
+  max_size: 10
+  max_files: 3
+  max_age: 5
+  compress: true

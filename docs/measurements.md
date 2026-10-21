@@ -40,3 +40,6 @@ Rejeu automatisé (`tests/attacks/06-outbound-tcp-isolation.sh`) : isolation en 
 
 ## Upload vu par le proxy puis webshell : blocage de l'IP + isolation (A10a) — 2026-10-21
 Test `tests/attacks/07-upload-webshell-correlation.sh` : de la création du fichier PHP à « IP bloquée au proxy et dvwa isolé » = 7 s (IP uploadeur retrouvée par corrélation 100102 -> 100200, fenêtre 180 s). Un premier essai manuel avait donné environ 20 s en incluant l'attente de l'alerte 100102 (journal nginx écrit après la requête).
+
+## Alerte CrowdSec (WAF) visible dans Wazuh (A10b) — 2026-10-21
+Test `tests/security/crowdsec-wazuh-link.sh` : de l'attaque (injection de commandes) à l'alerte Wazuh 100111 (plugin file -> agent proxy -> règle) = 8 s.

@@ -50,3 +50,22 @@
     </mitre>
   </rule>
 </group>
+
+<group name="crowdsec,waf,attack,">
+  <rule id="100110" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="crowdsec.program">^crowdsec$</field>
+    <description>CrowdSec (WAF) : alerte $(crowdsec.alert.scenario) depuis $(crowdsec.alert.source.ip)</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+  <rule id="100111" level="10">
+    <if_sid>100110</if_sid>
+    <field name="crowdsec.alert.scenario">sqli-probing|xss-probbing|cmdi-probing</field>
+    <description>CrowdSec (WAF) : attaque applicative $(crowdsec.alert.scenario) depuis $(crowdsec.alert.source.ip), IP bannie</description>
+    <mitre>
+      <id>T1190</id>
+    </mitre>
+  </rule>
+</group>

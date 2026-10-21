@@ -6,6 +6,7 @@ decisions:
    duration: 4h
 notifications:
   - http_default
+  - file_default
 on_success: break
 ---
 name: default_range_remediation
@@ -16,4 +17,5 @@ decisions:
    duration: 4h
 notifications:
   - http_default
+  - file_default
 on_success: break
