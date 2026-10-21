@@ -1,6 +1,12 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.9.1] - 2026-10-21
+### Added
+- Scripts `soc-up.sh` / `soc-stop.sh` : démarrage ordonné, attente des services et des agents Wazuh, arrêt propre ; cycle complet validé (arrêt 38 s, démarrage 1 min 37 s, test de régression PASS).
+### Changed
+- Politique de redémarrage Wazuh `always` -> `unless-stopped`.
+
 ## [0.9.0] - 2026-10-21
 ### Added
 - Intégration native CrowdSec -> Wazuh (sans n8n) : plugin de notification `file` (JSON encapsulé sous `crowdsec`), dossier partagé `data/crowdsec-alerts`, lu par l'agent `proxy` (`agent_config name="proxy"`), règles Wazuh 100110 (alerte WAF, niveau 8) et 100111 (attaque applicative SQLi, XSS, injection de commandes, niveau 10), MITRE T1190 ; test `tests/security/crowdsec-wazuh-link.sh`.
