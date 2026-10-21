@@ -99,3 +99,13 @@ défaut seraient conservées.
 - Une ligne JSON est limitée à 64 Ko côté Wazuh : une alerte avec très nombreux événements peut être tronquée et ne pas être décodée.
 - Les règles 100110/100111 n'ont pas d'Active Response (pas de doublon avec la voie n8n). La notification de test crée une alerte fictive 100110 (10.10.10.10).
 - `cscli notifications test` n'est pas fiable en test automatisé : `cscli` arrête le plugin juste après l'envoi, et la ligne n'est pas toujours écrite. Le test d'intégration `tests/security/crowdsec-wazuh-link.sh` utilise donc une vraie attaque.
+
+## Démarrage (soc-up.sh)
+- Les warnings « volume already exists but was not created by Docker Compose » (Wazuh) sont bénins : volumes créés sous un autre nom de projet Compose. Correction possible : `external: true` ou nom de projet fixé.
+- `soc-up.sh` attend l'état « running », pas « healthy » (TheHive peut rester en `starting` ~1 min de plus).
+- `data/crowdsec-alerts` est en chmod 777 (dette de durcissement : chown 65534 + 750).
+
+## Démarrage (soc-up.sh)
+- Les warnings « volume already exists but was not created by Docker Compose » (Wazuh) sont bénins : volumes créés sous un autre nom de projet Compose. Correction possible : `external: true` ou nom de projet fixé.
+- `soc-up.sh` attend l'état « running », pas « healthy » (TheHive peut rester en `starting` ~1 min de plus).
+- `data/crowdsec-alerts` est en chmod 777 (dette de durcissement : chown 65534 + 750).

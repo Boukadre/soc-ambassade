@@ -3,7 +3,7 @@ services:
   wazuh.manager:
     image: wazuh/wazuh-manager:4.14.8
     hostname: wazuh.manager
-    restart: always
+    restart: unless-stopped
     networks:
       app-net: {}
       quarantine-net:
@@ -54,7 +54,7 @@ services:
   wazuh.indexer:
     image: wazuh/wazuh-indexer:4.14.8
     hostname: wazuh.indexer
-    restart: always
+    restart: unless-stopped
     networks:
       - app-net
     ports:
@@ -81,7 +81,7 @@ services:
   wazuh.dashboard:
     image: wazuh/wazuh-dashboard:4.14.8
     hostname: wazuh.dashboard
-    restart: always
+    restart: unless-stopped
     networks:
       - app-net
     ports:

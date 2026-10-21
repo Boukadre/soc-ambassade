@@ -43,3 +43,11 @@ Test `tests/attacks/07-upload-webshell-correlation.sh` : de la création du fich
 
 ## Alerte CrowdSec (WAF) visible dans Wazuh (A10b) — 2026-10-21
 Test `tests/security/crowdsec-wazuh-link.sh` : de l'attaque (injection de commandes) à l'alerte Wazuh 100111 (plugin file -> agent proxy -> règle) = 8 s.
+
+## Cycle d'exploitation complet (A11) — 2026-10-21
+- `soc-stop.sh` : 38 s. `soc-up.sh` : 1 min 37 s (12 conteneurs, 2 agents Wazuh Active sans intervention).
+- Test de régression CrowdSec -> Wazuh après redémarrage complet : PASS en 8 s.
+
+## Cycle d'exploitation complet (A11) — 2026-10-21
+- `soc-stop.sh` : 38 s. `soc-up.sh` : 1 min 37 s (12 conteneurs, 2 agents Wazuh Active sans intervention).
+- Test de régression CrowdSec -> Wazuh après redémarrage complet : PASS en 8 s.
