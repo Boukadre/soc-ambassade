@@ -1,6 +1,14 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.7.0] - 2026-10-21
+### Added
+- Détection d'injection de commandes : scénario CrowdSec custom `soc/http-cmdi-probing` (décodage `QueryUnescape`), MITRE T1190 / T1059.004 ; test `tests/attacks/03b-cmdi-probing.sh`.
+- Règle Wazuh 100201 (niveau 15, T1059.004) : connexion TCP sortante inattendue depuis dvwa (commande `ss` poussée par `agent.conf`, bloc `agent_config name="dvwa"`), Active Response vers n8n puis isolation du serveur (8 à 14 s mesurées) ; test `tests/attacks/06-outbound-tcp-isolation.sh`.
+- Volume persistant `/var/ossec/etc` pour dvwa : la clé de l'agent survit à la recréation du conteneur.
+### Changed
+- Active Response n8n-webhook : règles `100200,100201`.
+
 ## [0.6.0] - 2026-10-21
 ### Added
 - Détection XSS : scénario CrowdSec hub `crowdsecurity/http-xss-probbing` (5 payloads distincts), validé bout en bout (CrowdSec -> n8n -> triage IA -> TheHive -> blocage proxy), MITRE T1190.

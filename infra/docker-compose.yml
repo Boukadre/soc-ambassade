@@ -31,6 +31,9 @@ services:
     container_name: dvwa
     restart: unless-stopped
     hostname: dvwa
+    volumes:
+      - dvwa_ossec_etc:/var/ossec/etc   # persiste client.keys (pas de réinscription à chaque recréation)
+      - ./dvwa/local_internal_options.conf:/var/ossec/etc/local_internal_options.conf:ro
     networks:
       - app-net
     mem_limit: 512m
@@ -152,4 +155,6 @@ volumes:
   crowdsec_data:
     external: true
     name: soc-ambassade_crowdsec_data
+  dvwa_ossec_etc:
+    name: soc-ambassade_dvwa_ossec_etc
   ollama_models:

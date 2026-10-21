@@ -67,3 +67,14 @@ défaut seraient conservées.
 - Détection sur la query string uniquement (`$request_uri`). Un payload dans le **corps** POST n'est pas journalisé par nginx, donc non détecté. Journaliser `$request_body` exposerait les mots de passe du login : la solution cible est le composant AppSec (WAF) de CrowdSec, hors périmètre actuel.
 - Regex : séparateur shell (`;` `|` `||` `&&` `` ` `` `$(` saut de ligne) suivi d'une commande de la liste (id, whoami, cat, ls, uname, nc, bash, sh, curl, wget, python, perl, php, ping, sleep, nslookup), après décodage `QueryUnescape` (le `+` est couvert). Les commandes hors liste ou obfusquées (`${IFS}`, variables, base64) ne sont pas détectées.
 - Seuil de labo : 3 payloads distincts en 30 s, blackhole 1 min.
+
+## Règle 100201 (connexion sortante inattendue) — ajouté le 2026-10-21
+- Le signal est une connexion TCP ESTABLISHED hors flux légitimes (80 entrant, manager 1514/1515, 127.0.0.1), **sans attribution au processus** : `ss -p` ne voit pas les processus des autres utilisateurs sans `CAP_SYS_PTRACE`, capacité refusée sur le conteneur vulnérable. C'est « connexion sortante inattendue », pas « shell prouvé ».
+- Sondage toutes les 5 s : une connexion plus courte peut passer inaperçue. UDP, DNS et ICMP ne sont pas couverts.
+- Un flux sortant légitime ajouté plus tard (mise à jour, API externe) donnerait un faux positif : adapter l'exclusion dans `infra/wazuh/custom/agent.conf`.
+- `logcollector.remote_commands=1` (monté depuis `infra/dvwa/local_internal_options.conf`) autorise les commandes poussées par le manager sur dvwa : le manager est considéré de confiance.
+- La règle a `ignore="60"` : une seule alerte par minute.
+
+## Configuration du manager Wazuh (volume wazuh_etc) — ajouté le 2026-10-21
+- L'image copie `wazuh_manager.conf` vers `/var/ossec/etc/ossec.conf` uniquement à l'initialisation du volume `wazuh_etc`. Un changement ultérieur doit aussi être appliqué sur la config vivante (`docker exec ... sed -i` puis `wazuh-control restart`) : un `docker restart` ne suffit pas.
+- Les clés de l'agent `dvwa` persistent (volume `dvwa_ossec_etc`). L'agent `proxy` garde la dette : clé perdue à la recréation du conteneur.

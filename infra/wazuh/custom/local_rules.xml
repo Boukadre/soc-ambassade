@@ -29,3 +29,14 @@
   </rule>
 </group>
 
+
+<group name="ossec,soc_impact,attack,">
+  <rule id="100201" level="15" ignore="60">
+    <if_sid>530</if_sid>
+    <match>ossec: output: 'dvwa-outbound-tcp'</match>
+    <description>Reverse shell probable : connexion TCP sortante inattendue depuis le serveur web (impact systeme probable)</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+</group>

@@ -29,3 +29,11 @@ Restauration manuelle (`release`) : service rétabli (HTTP 200) sans reload du p
 | Isolation effective de dvwa (FIM 100200 -> AR -> triage IA -> isolator) | 13:37:19 |
 | **Total détection FIM -> serveur isolé** (triage Gemini compris, sans IP source) | **9 s** |
 Alerte TheHive créée (impact serveur sans observable IP). Restauration (`release`) : HTTP 200.
+
+## Connexion sortante inattendue vers isolation du serveur (règle 100201) — 2026-10-21
+| Étape | Heure UTC | Écart cumulé |
+|---|---|---|
+| dvwa ouvre la connexion TCP vers Kali:4444 | 19:27:41 | 0 s |
+| Alerte Wazuh 100201 (niveau 15) | 19:27:49 | 8 s |
+| Isolation réelle de dvwa par l'isolator (via n8n et triage IA) | 19:27:55 | 14 s |
+Rejeu automatisé (`tests/attacks/06-outbound-tcp-isolation.sh`) : isolation en 8 s. La fourchette dépend de la phase du sondage `ss` (toutes les 5 s) : 8 à 14 s.
