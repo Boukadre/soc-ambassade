@@ -28,6 +28,24 @@
 
 </group>
 
+<group name="nginx,web,">
+  <rule id="100103" level="3">
+    <decoded_as>json</decoded_as>
+    <regex type="pcre2">"status":50[234],</regex>
+    <description>Erreur serveur (502/503/504) renvoyee par le proxy</description>
+  </rule>
+
+  <rule id="100204" level="14" frequency="5" timeframe="30">
+    <if_matched_sid>100103</if_matched_sid>
+    <same_field>remote_addr</same_field>
+    <description>Degradation de service : 5 erreurs serveur en 30 s provoquees par la meme IP (impact systeme probable)</description>
+    <mitre>
+      <id>T1499</id>
+    </mitre>
+    <group>soc_impact,attack,</group>
+  </rule>
+</group>
+
 <group name="syscheck,soc_impact,attack,">
   <rule id="100200" level="14">
     <if_sid>554</if_sid>

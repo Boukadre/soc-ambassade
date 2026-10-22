@@ -125,3 +125,10 @@ défaut seraient conservées.
 - Détection par IP source : un flood distribué (nombreuses IP sous le seuil) n'est pas détecté ; seuils calibrés pour le labo.
 - Le scénario du hub `http-xss-probbing` porte une faute dans son nom : la règle 100111 accepte les deux orthographes.
 - Les scripts 02b, 03b et 04 s'exécutent dans Kali (`docker exec kali bash /attacks/...`) ; 04b, 07 et 08 se lancent depuis l'hôte.
+
+## Impact d'un DoS (règle 100204)
+- Test par panne simulée (Apache arrêté dans dvwa) : il prouve la chaîne règle, Active Response, n8n, isolation, pas qu'un flood réel provoque un impact (un flood est bloqué en ~2 s avant tout impact, voir 04b).
+- La règle exige 5 erreurs 502/503/504 de la même IP en 30 s : une panne due à plusieurs IP à la fois ne déclenche pas l'isolation. Les 500 sont exclus (une injection SQL peut en provoquer).
+- Le champ `status` est un champ statique réservé de Wazuh : la règle 100103 filtre sur le texte brut du log (regex PCRE2).
+- Un redémarrage du manager Wazuh interrompt l'analyse des alertes pendant ~5 min : toujours exécuter `wazuh-analysisd -t` avant `wazuh-control restart`.
+- Les tests 07 et 08 recopient encore les fonctions de `tests/lib/soc-lab.sh` : à refactorer.

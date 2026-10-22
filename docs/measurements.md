@@ -57,3 +57,6 @@ Test `tests/attacks/08-upload-malware-eicar.sh` : 8 s entre le dépôt du fichie
 
 ## DoS applicatif : flood HTTP -> IP bloquée (A7) — 2026-10-22
 Test `tests/attacks/04b-ddos-flood.sh` : 2 s entre le début du flood (300 requêtes, 10 en parallèle) et la réponse 403 du proxy ; alerte Wazuh 100112 visible ~10 s après.
+
+## Impact d'un DoS : erreurs 5xx -> IP bloquée + serveur isolé (A7) — 2026-10-22
+Test `tests/attacks/04c-ddos-impact-5xx.sh` (panne simulée) : 12 s entre l'arrêt d'Apache et l'isolation de dvwa (6 erreurs 502 avant le blocage de l'IP).
