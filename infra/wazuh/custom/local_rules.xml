@@ -49,6 +49,14 @@
       <id>T1059.004</id>
     </mitre>
   </rule>
+
+  <rule id="100203" level="14">
+    <if_sid>530</if_sid>
+    <match>ossec: output: 'dvwa-clamav': FOUND</match>
+    <description>Malware detecte par ClamAV dans le repertoire d'upload du serveur web</description>
+    <mitre><id>T1105</id><id>T1505.003</id></mitre>
+    <group>malware,</group>
+  </rule>
 </group>
 
 <group name="crowdsec,waf,attack,">

@@ -20,7 +20,7 @@ echo "== TheHive";  docker compose -f infra/thehive/docker-compose.yml up -d
 echo "== Cœur";     docker compose -f infra/docker-compose.yml up -d
 
 echo "== Attente des services"
-for c in wazuh-wazuh.manager-1 thehive n8n proxy crowdsec dvwa isolator; do
+for c in wazuh-wazuh.manager-1 thehive n8n proxy crowdsec dvwa isolator clamav; do
   wait_running "$c" 180 && echo "  OK $c"
 done
 echo "== Agents Wazuh (peuvent mettre ~60 s à se reconnecter)"

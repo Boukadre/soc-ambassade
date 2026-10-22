@@ -109,3 +109,13 @@ défaut seraient conservées.
 - Les warnings « volume already exists but was not created by Docker Compose » (Wazuh) sont bénins : volumes créés sous un autre nom de projet Compose. Correction possible : `external: true` ou nom de projet fixé.
 - `soc-up.sh` attend l'état « running », pas « healthy » (TheHive peut rester en `starting` ~1 min de plus).
 - `data/crowdsec-alerts` est en chmod 777 (dette de durcissement : chown 65534 + 750).
+
+## Malware (ClamAV, règle 100203)
+- ClamAV occupe ~1,2 Go de RAM en continu (`mem_limit: 2g`) ; la base se met à jour une fois par jour (rechargement = pic de RAM).
+- Le scan est périodique (5 s) sur les fichiers nouveaux ou modifiés, pas à l'accès : un fichier peut exister quelques secondes avant détection.
+- Réponse = blocage de l'IP + isolation du serveur ; le fichier infecté n'est ni supprimé ni mis en quarantaine automatiquement (éradication manuelle).
+- L'état du scan est dans /tmp du conteneur dvwa : une recréation du conteneur relance un scan complet et peut réémettre des alertes.
+- Python 3.5 dans l'image DVWA : pas de f-strings ni de sortie accentuée dans le script de scan.
+- Comme le test 07 : la requête d'upload est vue par le proxy, le fichier est déposé côté serveur ; l'upload réel via DVWA authentifié n'est pas testé.
+- La liste des règles d'impact est dupliquée dans deux nœuds n8n (« Préparer et anonymiser » et « Normaliser l'alerte ») : à factoriser.
+- Le conteneur kali a `restart: no` : il faut le relancer (`--profile attack`) après un redémarrage de la machine.

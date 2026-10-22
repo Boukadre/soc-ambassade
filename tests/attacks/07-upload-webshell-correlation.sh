@@ -3,6 +3,7 @@
 # -> blocage de l'IP de l'uploadeur + isolation du serveur. MITRE ATT&CK : T1190 puis T1505.003
 # Labo isolé uniquement : bloque RÉELLEMENT l'IP de Kali et isole dvwa, puis restaure. À lancer depuis la racine du dépôt (hôte).
 set -u
+[ "$(docker inspect -f '{{.State.Running}}' kali 2>/dev/null)" = "true" ] || { echo "kali non démarré : docker compose -f infra/docker-compose.yml --profile attack up -d kali"; exit 2; }
 KALI_IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "soc-edge-net").IPAddress}}' kali)
 FILE=/var/www/html/hackable/uploads/webshell-corr-$(date +%s).php
 

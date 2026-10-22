@@ -56,7 +56,7 @@ RULE_ID=$(echo "$INPUT_JSON" | grep -oE '"id":"[0-9]+"' | head -1 | cut -d'"' -f
 LEVEL=$(echo "$INPUT_JSON" | grep -oE '"level":[0-9]+' | head -1 | cut -d':' -f2)
 
 CORR=""
-if [ -z "$ATTACKER_IP" ] && [ "$RULE_ID" = "100200" ]; then
+if [ -z "$ATTACKER_IP" ] && { [ "$RULE_ID" = "100200" ] || [ "$RULE_ID" = "100203" ]; }; then
   # le journal nginx est écrit après la fin de la requête : 100102 peut arriver juste après l'alerte FIM -> 3 essais
   for _ in 1 2 3; do
     CORR=$(find_uploader)
@@ -77,7 +77,7 @@ elif [ -n "$CORR" ]; then
     "$RULE_ID" "${LEVEL:-0}" "$1" "$1" "$2" "$3" "$4" "$WINDOW" "$INPUT_JSON")
   curl -s -X POST http://n8n:5678/webhook/wazuh-alert -H "Content-Type: application/json" -d "$PAYLOAD" >> "$LOG" 2>&1
   echo "$(date): wazuh-alert correlated uploader IP $1 (rule $RULE_ID, upload $2 s avant, $3 requete(s), $4 IP)" >> "$LOG"
-elif [ "$RULE_ID" = "100200" ] || [ "$RULE_ID" = "100201" ]; then
+elif [ "$RULE_ID" = "100200" ] || [ "$RULE_ID" = "100201" ] || [ "$RULE_ID" = "100203" ]; then
   FILE=$(echo "$INPUT_JSON" | grep -oE '"path":"[^"]+"' | head -1 | cut -d'"' -f4 | san)
   AGENT=$(echo "$INPUT_JSON" | grep -oE '"name":"[^"]+"' | head -1 | cut -d'"' -f4 | san)
   DESC=$(echo "$INPUT_JSON" | grep -oE '"description":"[^"]+"' | head -1 | cut -d'"' -f4 | san)

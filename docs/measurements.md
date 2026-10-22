@@ -51,3 +51,6 @@ Test `tests/security/crowdsec-wazuh-link.sh` : de l'attaque (injection de comman
 ## Cycle d'exploitation complet (A11) — 2026-10-21
 - `soc-stop.sh` : 38 s. `soc-up.sh` : 1 min 37 s (12 conteneurs, 2 agents Wazuh Active sans intervention).
 - Test de régression CrowdSec -> Wazuh après redémarrage complet : PASS en 8 s.
+
+## Malware : upload puis EICAR -> IP bloquée + serveur isolé (A6) — 2026-10-22
+Test `tests/attacks/08-upload-malware-eicar.sh` : 8 s entre le dépôt du fichier et l'isolation (scan 5 s, règle 100203, corrélation, blocage, isolation). Alerte 100203 seule visible dans Wazuh : 15 s (test manuel).

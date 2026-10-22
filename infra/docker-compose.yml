@@ -36,9 +36,22 @@ services:
     volumes:
       - dvwa_ossec_etc:/var/ossec/etc   # persiste client.keys (pas de réinscription à chaque recréation)
       - ./dvwa/local_internal_options.conf:/var/ossec/etc/local_internal_options.conf:ro
+      - ./dvwa/clamav-scan.py:/opt/soc/clamav-scan.py:ro
     networks:
       - app-net
     mem_limit: 512m
+
+  clamav:
+    image: clamav/clamav:stable@sha256:e19130cdebaeacc71fa46eab3ed6f69941f2f22aa5e08d55e9197f8edf43ce5e
+    container_name: clamav
+    restart: unless-stopped
+    environment:
+      - FRESHCLAM_CHECKS=1          # 1 mise à jour de signatures par jour (limite les rechargements RAM)
+    volumes:
+      - clamav_db:/var/lib/clamav   # base de signatures persistée
+    networks:
+      - app-net
+    mem_limit: 2g
 
   kali:
     build: ./kali
@@ -159,6 +172,7 @@ volumes:
   crowdsec_data:
     external: true
     name: soc-ambassade_crowdsec_data
+  clamav_db:
   dvwa_ossec_etc:
     name: soc-ambassade_dvwa_ossec_etc
   proxy_ossec_etc:

@@ -1,6 +1,14 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.10.0] - 2026-10-22
+### Added
+- Détection de malware par signature : conteneur ClamAV (clamd, image épinglée par digest, base persistée), script de scan `infra/dvwa/clamav-scan.py` lancé par l'agent Wazuh de dvwa (toutes les 5 s, nouveaux fichiers d'upload seulement), règle Wazuh 100203 (niveau 14, MITRE T1105 + T1505.003), ajoutée à l'Active Response : corrélation avec l'upload vu par le proxy, blocage de l'IP puis isolation du serveur ; test `tests/attacks/08-upload-malware-eicar.sh` (fichier EICAR assemblé à l'exécution).
+### Changed
+- Workflow `soc-ai-triage` : la règle 100203 compte comme impact système prouvé ; les règles d'impact ne sont plus dédoublonnées (un impact n'est jamais supprimé en silence).
+- Tests 07 et 08 : garde-fou si le conteneur kali n'est pas démarré.
+- `soc-up.sh` attend aussi ClamAV.
+
 ## [0.9.1] - 2026-10-21
 ### Added
 - Scripts `soc-up.sh` / `soc-stop.sh` : démarrage ordonné, attente des services et des agents Wazuh, arrêt propre ; cycle complet validé (arrêt 38 s, démarrage 1 min 37 s, test de régression PASS).
