@@ -1,6 +1,12 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.11.0] - 2026-10-22
+### Added
+- Détection de DoS applicatif : scénario CrowdSec `soc/http-flood` (seau de 100 requêtes, fuite de 10/s par IP, MITRE T1499.002), règle Wazuh 100112 (niveau 10) pour la visibilité dans le SIEM ; test `tests/attacks/04b-ddos-flood.sh` (contrôle de faux positif, flood borné via 04-ddos.sh, blocage de l'IP).
+### Changed
+- Règle Wazuh 100111 : accepte `xss-probbing` (nom réel du scénario du hub, avec la faute) et `xss-probing`.
+
 ## [0.10.0] - 2026-10-22
 ### Added
 - Détection de malware par signature : conteneur ClamAV (clamd, image épinglée par digest, base persistée), script de scan `infra/dvwa/clamav-scan.py` lancé par l'agent Wazuh de dvwa (toutes les 5 s, nouveaux fichiers d'upload seulement), règle Wazuh 100203 (niveau 14, MITRE T1105 + T1505.003), ajoutée à l'Active Response : corrélation avec l'upload vu par le proxy, blocage de l'IP puis isolation du serveur ; test `tests/attacks/08-upload-malware-eicar.sh` (fichier EICAR assemblé à l'exécution).

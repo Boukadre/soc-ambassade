@@ -94,6 +94,7 @@ services:
       - ./crowdsec/soc-nginx-json.yaml:/etc/crowdsec/parsers/s01-parse/soc-nginx-json.yaml:ro
       - ./crowdsec/scenarios/soc-http-sqli-probing.yaml:/etc/crowdsec/scenarios/soc-http-sqli-probing.yaml:ro
       - ./crowdsec/scenarios/soc-http-cmdi-probing.yaml:/etc/crowdsec/scenarios/soc-http-cmdi-probing.yaml:ro
+      - ./crowdsec/scenarios/soc-http-flood.yaml:/etc/crowdsec/scenarios/soc-http-flood.yaml:ro
       - ./crowdsec/soc-whitelists.yaml:/etc/crowdsec/parsers/s02-enrich/soc-whitelists.yaml:ro
       - ./crowdsec/http-n8n.yaml:/etc/crowdsec/notifications/http.yaml:ro
       - ./crowdsec/profiles.yaml:/etc/crowdsec/profiles.yaml:ro

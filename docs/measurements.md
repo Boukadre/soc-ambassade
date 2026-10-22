@@ -54,3 +54,6 @@ Test `tests/security/crowdsec-wazuh-link.sh` : de l'attaque (injection de comman
 
 ## Malware : upload puis EICAR -> IP bloquée + serveur isolé (A6) — 2026-10-22
 Test `tests/attacks/08-upload-malware-eicar.sh` : 8 s entre le dépôt du fichier et l'isolation (scan 5 s, règle 100203, corrélation, blocage, isolation). Alerte 100203 seule visible dans Wazuh : 15 s (test manuel).
+
+## DoS applicatif : flood HTTP -> IP bloquée (A7) — 2026-10-22
+Test `tests/attacks/04b-ddos-flood.sh` : 2 s entre le début du flood (300 requêtes, 10 en parallèle) et la réponse 403 du proxy ; alerte Wazuh 100112 visible ~10 s après.

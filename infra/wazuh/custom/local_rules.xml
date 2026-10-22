@@ -70,10 +70,18 @@
   </rule>
   <rule id="100111" level="10">
     <if_sid>100110</if_sid>
-    <field name="crowdsec.alert.scenario">sqli-probing|xss-probbing|cmdi-probing</field>
+    <field name="crowdsec.alert.scenario">sqli-probing|xss-probbing|xss-probing|cmdi-probing</field>
     <description>CrowdSec (WAF) : attaque applicative $(crowdsec.alert.scenario) depuis $(crowdsec.alert.source.ip), IP bannie</description>
     <mitre>
       <id>T1190</id>
+    </mitre>
+  </rule>
+  <rule id="100112" level="10">
+    <if_sid>100110</if_sid>
+    <field name="crowdsec.alert.scenario">http-flood</field>
+    <description>CrowdSec (WAF) : deni de service applicatif (HTTP flood) depuis $(crowdsec.alert.source.ip), IP bannie</description>
+    <mitre>
+      <id>T1499.002</id>
     </mitre>
   </rule>
 </group>

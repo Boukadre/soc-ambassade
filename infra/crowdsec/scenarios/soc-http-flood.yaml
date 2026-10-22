@@ -1,0 +1,18 @@
+type: leaky
+format: 2.0
+name: soc/http-flood
+description: "HTTP flood : trop de requetes depuis une meme IP (DoS applicatif) - seuils adaptes au labo/demo"
+filter: "evt.Meta.log_type in ['http_access-log', 'http_error-log'] && evt.Meta.service == 'http'"
+groupby: evt.Meta.source_ip
+capacity: 100
+leakspeed: 100ms
+blackhole: 1m
+labels:
+  remediation: true
+  classification:
+    - attack.T1499.002
+  behavior: "http:dos"
+  label: "HTTP Flood"
+  spoofable: 0
+  service: http
+  confidence: 3

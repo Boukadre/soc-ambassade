@@ -119,3 +119,9 @@ défaut seraient conservées.
 - Comme le test 07 : la requête d'upload est vue par le proxy, le fichier est déposé côté serveur ; l'upload réel via DVWA authentifié n'est pas testé.
 - La liste des règles d'impact est dupliquée dans deux nœuds n8n (« Préparer et anonymiser » et « Normaliser l'alerte ») : à factoriser.
 - Le conteneur kali a `restart: no` : il faut le relancer (`--profile attack`) après un redémarrage de la machine.
+
+## DoS applicatif (HTTP flood, règle 100112)
+- Détection réactive : le blocage de l'IP intervient ~2 s après le seuil (100 requêtes) ; la première vague passe (300 requêtes reçues en 302 avant le blocage dans le test).
+- Détection par IP source : un flood distribué (nombreuses IP sous le seuil) n'est pas détecté ; seuils calibrés pour le labo.
+- Le scénario du hub `http-xss-probbing` porte une faute dans son nom : la règle 100111 accepte les deux orthographes.
+- Les scripts 02b, 03b et 04 s'exécutent dans Kali (`docker exec kali bash /attacks/...`) ; 04b, 07 et 08 se lancent depuis l'hôte.
