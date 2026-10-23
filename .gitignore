@@ -15,3 +15,6 @@ infra/nginx/cache/
 !.env.example
 infra/nginx/blocklist.conf
 __pycache__/
+
+# Hachés des comptes indexer : copier depuis internal_users.yml.example
+infra/wazuh/config/wazuh_indexer/internal_users.yml

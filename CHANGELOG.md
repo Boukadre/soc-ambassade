@@ -1,6 +1,17 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.13.1] - 2026-10-24
+### Added
+- `scripts/soc-audit.sh` : audit en lecture seule (santé des services, dérive entre dépôt et live, contrôle des secrets).
+- `infra/wazuh/config/wazuh_indexer/internal_users.yml.example`.
+### Changed
+- Triage n8n : table MITRE alignée sur les règles Wazuh (T1059.004, T1105, T1499.002 ; ajout de 100102, 100110, 100111, 100112, 100205 et des scénarios CrowdSec).
+### Security
+- Rotation des mots de passe par défaut des comptes `admin` et `kibanaserver` de l'indexer (désormais refusés en 401) ; `internal_users.yml` n'est plus suivi par Git.
+### Removed
+- 12 workflows n8n en double (restent : SOC - Blacklist IP, soc-ai-triage).
+
 ## [0.13.0] - 2026-10-23
 ### Added
 - Règle Wazuh 100205 (T1499.002) : slowloris détecté par comptage des connexions ESTABLISHED par IP (`infra/nginx/conn-count.sh`, seuil 30, lecture de /proc/net/tcp).
