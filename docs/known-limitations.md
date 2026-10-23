@@ -132,3 +132,13 @@ défaut seraient conservées.
 - Le champ `status` est un champ statique réservé de Wazuh : la règle 100103 filtre sur le texte brut du log (regex PCRE2).
 - Un redémarrage du manager Wazuh interrompt l'analyse des alertes pendant ~5 min : toujours exécuter `wazuh-analysisd -t` avant `wazuh-control restart`.
 - Les tests 07 et 08 recopient encore les fonctions de `tests/lib/soc-lab.sh` : à refactorer.
+
+## Slowloris (règle 100205)
+- Le blocage d'IP (403) s'applique après lecture complète des en-têtes : il n'agit pas sur les connexions déjà ouvertes avec des en-têtes incomplets. Elles sont coupées par `client_header_timeout 10s`, pas par le blocage. `worker_shutdown_timeout` a été testé : aucun effet mesuré (l'ancien worker reste actif au-delà de 10 s), il a été retiré.
+- Une coupure immédiate des sockets demanderait un pare-feu réseau (iptables avec NET_ADMIN dans le proxy, ou bouncer pare-feu CrowdSec sur l'hôte) : écarté pour ne pas élever les privilèges du conteneur exposé.
+- `client_body_timeout 10s` peut couper un upload lent légitime.
+- Effet de bord observé : la fermeture de 200 connexions écrit environ 200 lignes 400 en 1 s et déclenche aussi le scénario CrowdSec `soc/http-flood` (ban redondant).
+- Détection par polling (5 s) et seuil fixe de 30 connexions par IP : un attaquant sous le seuil n'est pas vu.
+- Les blocages posés par n8n n'ont pas de durée de vie (la décision CrowdSec expire à 4 h, la ligne de blocklist.conf reste) : le déblocage est manuel.
+- Test réalisé depuis une seule IP source (Kali), pas de slowloris distribué.
+- Entrée MITRE de la règle 100205 absente de la table de n8n : à vérifier dans le cas TheHive.

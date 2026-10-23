@@ -60,3 +60,12 @@ Test `tests/attacks/04b-ddos-flood.sh` : 2 s entre le début du flood (300 requ�
 
 ## Impact d'un DoS : erreurs 5xx -> IP bloquée + serveur isolé (A7) — 2026-10-22
 Test `tests/attacks/04c-ddos-impact-5xx.sh` (panne simulée) : 12 s entre l'arrêt d'Apache et l'isolation de dvwa (6 erreurs 502 avant le blocage de l'IP).
+
+## Slowloris (règle 100205, T1499.002) - test 05b
+| Étape | Délai depuis le début de l'attaque |
+|---|---|
+| Détection (alerte Wazuh 100205) | environ 5 s (polling conn-count toutes les 5 s) |
+| IP bloquée (403 sur nouvelle requête) | 4 s (test 05b) |
+| Connexions de l'IP sous le seuil de 30 | 12 s (client_header_timeout 10 s) |
+| Impact sur dvwa | aucun : curl via le proxy en 8 à 36 ms pendant l'attaque |
+Mesures de diagnostic : sans client_header_timeout, les 200 connexions restent ouvertes pendant toute l'attaque (mêmes ports source relevés à T+3 s et T+27 s) ; avec 10 s, slowhttptest rapporte 183 connexions fermées à la seconde 11 (17 encore ouvertes à la dernière ligne).

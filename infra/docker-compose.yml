@@ -16,6 +16,8 @@ services:
       - ../data/nginx-logs:/var/log/nginx
       - ../data/crowdsec-alerts:/var/log/crowdsec-alerts:ro
       - proxy_ossec_etc:/var/ossec/etc   # persiste client.keys
+      - ./nginx/local_internal_options.conf:/var/ossec/etc/local_internal_options.conf:ro
+      - ./nginx/conn-count.sh:/opt/soc/conn-count.sh:ro
     networks:
       - edge-net
       - app-net

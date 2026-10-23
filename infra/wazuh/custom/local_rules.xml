@@ -103,3 +103,15 @@
     </mitre>
   </rule>
 </group>
+
+
+<group name="ossec,attack,">
+  <rule id="100205" level="12" ignore="60">
+    <if_sid>530</if_sid>
+    <match>ossec: output: 'proxy-conn-flood'</match>
+    <description>Slowloris probable : nombre anormal de connexions simultanees ouvertes depuis une meme IP vers le proxy</description>
+    <mitre>
+      <id>T1499.002</id>
+    </mitre>
+  </rule>
+</group>

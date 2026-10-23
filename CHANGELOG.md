@@ -1,6 +1,17 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.13.0] - 2026-10-23
+### Added
+- Règle Wazuh 100205 (T1499.002) : slowloris détecté par comptage des connexions ESTABLISHED par IP (`infra/nginx/conn-count.sh`, seuil 30, lecture de /proc/net/tcp).
+- Réponse automatique à 100205 : l'IP est extraite de `src=` dans le full_log, puis blocage via n8n et le block API du proxy.
+- Test `tests/attacks/05b-slowloris.sh` : détection, blocage en 4 s, connexions coupées en 12 s.
+- `scripts/soc-up.sh --attack` démarre aussi Kali.
+### Changed
+- nginx : `client_header_timeout 10s` et `client_body_timeout 10s` (borne la durée d'une connexion lente).
+### Fixed
+- `soc-up.sh` attend maintenant 3 agents Active (manager, dvwa, proxy) avant de rendre la main.
+
 ## [0.12.0] - 2026-10-22
 ### Added
 - Impact d'un DoS : règles Wazuh 100103 (erreur 502/503/504 renvoyée par le proxy) et 100204 (5 erreurs en 30 s provoquées par la même IP, niveau 14, MITRE T1499), ajoutées à l'Active Response et au workflow IA (impact système prouvé) : blocage de l'IP puis isolation du serveur ; test `tests/attacks/04c-ddos-impact-5xx.sh` (panne simulée d'Apache) ; bibliothèque `tests/lib/soc-lab.sh` (libération, déblocage, attente de l'agent).

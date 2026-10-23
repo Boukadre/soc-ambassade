@@ -19,6 +19,9 @@ echo "== Wazuh";    docker compose --env-file "$ROOT/.env" -f infra/wazuh/docker
 echo "== TheHive";  docker compose -f infra/thehive/docker-compose.yml up -d
 echo "== Cœur";     docker compose -f infra/docker-compose.yml up -d
 
+if [ "${1:-}" = "--attack" ]; then   # ./scripts/soc-up.sh --attack : démarre aussi Kali (profil attack)
+  echo "== Kali"; docker compose -f infra/docker-compose.yml --profile attack up -d kali
+fi
 echo "== Attente des services"
 for c in wazuh-wazuh.manager-1 thehive n8n proxy crowdsec dvwa isolator clamav; do
   wait_running "$c" 180 && echo "  OK $c"
@@ -26,7 +29,7 @@ done
 echo "== Agents Wazuh (peuvent mettre ~60 s à se reconnecter)"
 for i in $(seq 1 12); do
   n=$(docker exec wazuh-wazuh.manager-1 /var/ossec/bin/agent_control -l 2>/dev/null | grep -c 'Active' || true)
-  [ "$n" -ge 2 ] && break; sleep 10
+  [ "$n" -ge 3 ] && break; sleep 10   # 3 = manager + dvwa + proxy
 done
 docker exec wazuh-wazuh.manager-1 /var/ossec/bin/agent_control -l | grep -E 'ID:' || true
 echo "== État"; docker ps --format 'table {{.Names}}\t{{.Status}}' | grep -v supabase

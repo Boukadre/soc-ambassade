@@ -53,6 +53,10 @@ PYEOF
 ATTACKER_IP=$(echo "$INPUT_JSON" | grep -oE '"srcip":"[0-9.]+"' | cut -d'"' -f4)
 [ -z "$ATTACKER_IP" ] && ATTACKER_IP=$(echo "$INPUT_JSON" | grep -oE '"remote_addr":"[0-9.]+"' | cut -d'"' -f4)
 RULE_ID=$(echo "$INPUT_JSON" | grep -oE '"id":"[0-9]+"' | head -1 | cut -d'"' -f4)
+# 100205 (slowloris) : pas de srcip, l'IP est dans le full_log sous la forme src=<ip>
+if [ -z "$ATTACKER_IP" ] && [ "$RULE_ID" = "100205" ]; then
+  ATTACKER_IP=$(echo "$INPUT_JSON" | grep -oE 'src=[0-9.]+' | head -1 | cut -d= -f2)
+fi
 LEVEL=$(echo "$INPUT_JSON" | grep -oE '"level":[0-9]+' | head -1 | cut -d':' -f2)
 
 CORR=""
