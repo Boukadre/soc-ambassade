@@ -58,7 +58,7 @@ def wait_entry(ip, t0, timeout=90):
         try:
             for e in journal():
                 ts = datetime.fromisoformat(e["ts"].replace("Z", "+00:00")).timestamp()
-                if e.get("attacker_ip") == ip and ts >= t0 - 2:
+                if e.get("attacker_ip") == ip and ts >= t0 - 0.5:
                     return e
         except Exception:
             continue
@@ -101,7 +101,7 @@ def main():
                "impact": c["system_impact_proven"], "dismiss_ok": "dismiss_false_positive" in exp}
         rows.append(row)
         print(f"{c['id']} attendu={exp} A={row['A']} B={row['B']} C={row['C']} garde-fous={row['guardrails']} ai_ok={row['ai_ok']}", flush=True)
-        time.sleep(2)
+        time.sleep(4)
     if a.dry_run:
         return
     release_dvwa()

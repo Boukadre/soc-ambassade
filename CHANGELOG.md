@@ -1,6 +1,13 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.19.0] - 2026-10-24
+### Added
+- Évaluation A/B/C de la valeur ajoutée de l'IA (`tests/ai/ab_eval.py`, `ab_report.py`) : règles seules, modèle brut, workflow de production, sur 16 cas. Décisions conformes : 13, 15 et 16 ; alertes mal qualifiées : 18,8 %, 6,2 % et 0 % (cible du cours < 10 %).
+- Cas C16 (jumeau de C15, IP de la blocklist communautaire), base `rules:static` dans `run_eval.py`, rapport `docs/ai-ab-evaluation.md`.
+### Known issues
+- Voir `docs/known-limitations.md` (section Évaluation de l'IA).
+
 ## [0.18.0] - 2026-10-24
 ### Added
 - Enrichissement CTI avant le triage IA (slide 72) : nœuds `Enrichir CTI` et `Ajouter fait CTI` interrogent l'API locale CrowdSec (blocklist communautaire) et ajoutent un fait au prompt et à l'alerte TheHive. IP privée : « non applicable » ; source indisponible : signalé.

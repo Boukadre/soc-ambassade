@@ -176,3 +176,21 @@ défaut seraient conservées.
 - **Alertes d'impact sans IP** (100200, 100201) : la LAPI répond 500 à une IP vide ; l'erreur est tolérée (3 s) et aucun fait CTI n'est ajouté.
 - **Credential n8n manuel** : `CrowdSec CTI` doit être créé à la main après `gen-cti-bouncer.sh`.
 - **Journal des décisions** : une première exécution n'a pas laissé d'entrée au journal alors qu'une seconde l'a fait. Cause non élucidée ; hypothèse non prouvée : écritures concurrentes des données statiques n8n.
+
+## Évaluation de l'IA (A/B/C)
+- **16 cas, 3 portent l'écart** (C06, C12, C15) : aucune significativité statistique. 12 cas sur 16 sont identiques entre règles, modèle brut et production.
+- **Vérité terrain et prompt écrits par la même personne**, plusieurs cas acceptent deux décisions.
+- **Stabilité** : 3 observations sur 6 cas ambigus seulement. Un quatrième passage a été refusé par le plafond de 30 appels par heure.
+- **Un seul modèle** (Gemini 3.8 Flash). Le MITRE n'est pas comparé, il est imposé par table.
+- **CTI non isolée** : C16 contre C15 est un indice, pas une preuve (aucun passage avec la CTI coupée).
+- **`docs/ai-evaluation.md`** (12 cas, 17/10) et `run_eval.py` (autres prompts, 15 cas) décrivent d'anciennes évaluations, pas la production actuelle.
+- **Effets de bord** : C07 et C08 isolent réellement DVWA (libéré à la fin). Les alertes TheHive de test portent `rule:ab-eval` et `rule:cti-test-*` : à supprimer avant la démo.
+
+## Évaluation de l'IA (A/B/C)
+- **16 cas, 3 portent l'écart** (C06, C12, C15) : aucune significativité statistique. 12 cas sur 16 sont identiques entre règles, modèle brut et production.
+- **Vérité terrain et prompt écrits par la même personne**, plusieurs cas acceptent deux décisions.
+- **Stabilité** : 3 observations sur 6 cas ambigus seulement. Un quatrième passage a été refusé par le plafond de 30 appels par heure.
+- **Un seul modèle** (Gemini 3.8 Flash). Le MITRE n'est pas comparé, il est imposé par table.
+- **CTI non isolée** : C16 contre C15 est un indice, pas une preuve (aucun passage avec la CTI coupée).
+- **`docs/ai-evaluation.md`** (12 cas, 17/10) et `run_eval.py` (autres prompts, 15 cas) décrivent d'anciennes évaluations, pas la production actuelle.
+- **Effets de bord** : C07 et C08 isolent réellement DVWA (libéré à la fin). Les alertes TheHive de test portent `rule:ab-eval` et `rule:cti-test-*` : à supprimer avant la démo.
