@@ -5,6 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "wazuh-alert",
+        "authentication": "headerAuth",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
@@ -12,12 +13,19 @@
       "position": [0, 0],
       "id": "cffe66b1-6596-4309-9ca6-a0b86a955a4c",
       "name": "Webhook Wazuh",
-      "webhookId": "06a81d1c-a34d-4e65-8c1c-4bf70187a965"
+      "webhookId": "06a81d1c-a34d-4e65-8c1c-4bf70187a965",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eElnbnahQ2XGL7gh",
+          "name": "SOC webhook token"
+        }
+      }
     },
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "crowdsec-alert",
+        "authentication": "headerAuth",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
@@ -25,7 +33,13 @@
       "position": [0, -256],
       "id": "e6b1a30c-58aa-402a-9c23-9632403a4345",
       "name": "Webhook CrowdSec",
-      "webhookId": "7fde57b2-9ca5-4b9e-be5d-7f6ad3ca81a6"
+      "webhookId": "7fde57b2-9ca5-4b9e-be5d-7f6ad3ca81a6",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eElnbnahQ2XGL7gh",
+          "name": "SOC webhook token"
+        }
+      }
     },
     {
       "parameters": {
@@ -90,6 +104,8 @@
       "parameters": {
         "method": "POST",
         "url": "http://n8n:5678/webhook/ai-triage",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ source: $json.source, raw: $json.raw, block: $json.block }) }}",
@@ -102,28 +118,82 @@
       "position": [944, -128],
       "id": "d084a817-a395-4cc7-a76d-d11dcf6b38b4",
       "name": "Triage IA",
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eElnbnahQ2XGL7gh",
+          "name": "SOC webhook token"
+        }
+      }
     }
   ],
   "pinData": {},
   "connections": {
     "Webhook Wazuh": {
-      "main": [[{ "node": "Normaliser Wazuh", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Normaliser Wazuh",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Webhook CrowdSec": {
-      "main": [[{ "node": "Normaliser CrowdSec", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Normaliser CrowdSec",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Normaliser Wazuh": {
-      "main": [[{ "node": "Bloquer IP", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Bloquer IP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Normaliser CrowdSec": {
-      "main": [[{ "node": "Bloquer IP", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Bloquer IP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Bloquer IP": {
-      "main": [[{ "node": "Résultat blocage", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Résultat blocage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Résultat blocage": {
-      "main": [[{ "node": "Triage IA", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Triage IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {

@@ -65,7 +65,7 @@ Chaque entrée du journal contient `facts_sent` (texte exact envoyé au modèle,
 2. Dans « Appel Gemini », **re-sélectionner le credential Gemini** (il n'est jamais exporté).
 3. Publier les deux workflows.
 4. Script Wazuh : `docker cp infra/wazuh/active-response-n8n.sh wazuh-wazuh.manager-1:/var/ossec/active-response/bin/n8n-webhook.sh`, puis `chmod 750` et `chown root:wazuh`.
-5. Test : `curl -X POST http://127.0.0.1:5678/webhook/ai-triage -H "Content-Type: application/json" -d @tests/ai/payloads/wazuh-bruteforce.json`, puis `curl http://127.0.0.1:5678/webhook/ai-decisions`.
+5. Test : `curl -X POST http://127.0.0.1:5678/webhook/ai-triage -H "Content-Type: application/json" -H "X-SOC-Token: $(grep ^N8N_WEBHOOK_TOKEN= infra/.env | cut -d= -f2-)" -d @tests/ai/payloads/wazuh-bruteforce.json`, puis `curl http://127.0.0.1:5678/webhook/ai-decisions`.
 
 ## 6. Références MITRE ATT&CK
 

@@ -1,6 +1,16 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.17.0] - 2026-10-24
+### Security
+- Authentification par en-tête `X-SOC-Token` sur les 4 webhooks n8n. Avant : un appel sans jeton depuis un conteneur du réseau applicatif suffisait à faire bloquer une IP. Après : 403 sans jeton ou avec un mauvais jeton, 200 avec le bon.
+- Appelants migrés : script Active Response de Wazuh, plugin CrowdSec, nœud `Triage IA` et `tests/ai/eval.py`.
+### Added
+- `scripts/gen-webhook-token.sh` (appelé par `bootstrap.sh`) : jeton généré hors Git ; `infra/crowdsec/http-n8n.yaml.example`.
+- `tests/security/webhook-auth.sh` : 9 vérifications d'authentification.
+### Known issues
+- Voir `docs/known-limitations.md` (jeton unique, HTTP interne).
+
 ## [0.16.0] - 2026-10-24
 ### Added
 - Terminaison TLS sur le proxy (port 443 du conteneur, publié sur 8444), HTTP conservé ; certificat auto-signé généré par `scripts/gen-tls.sh` (appelé par `bootstrap.sh`, clé ignorée par Git).

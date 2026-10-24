@@ -18,4 +18,5 @@ if [ ! -f "$IU" ]; then
   echo "créé $IU (hachés PAR DÉFAUT : changer les mots de passe, voir infra/wazuh/README.md)"
 fi
 ./scripts/gen-tls.sh
+./scripts/gen-webhook-token.sh
 echo "bootstrap OK"

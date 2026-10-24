@@ -50,6 +50,7 @@ services:
       - ./custom/local_rules.xml:/var/ossec/etc/rules/local_rules.xml:ro
       - ./custom/agent.conf:/var/ossec/etc/shared/default/agent.conf:ro
       - ./active-response-n8n.sh:/var/ossec/active-response/bin/n8n-webhook.sh:ro
+      - ./n8n-token:/etc/soc/n8n-token:ro
 
   wazuh.indexer:
     image: wazuh/wazuh-indexer:4.14.8

@@ -100,9 +100,27 @@ CASES = [
 ]
 
 
+def _webhook_token():
+    """Jeton des webhooks n8n : variable N8N_WEBHOOK_TOKEN ou infra/.env (jamais affiché)."""
+    import os
+    if os.environ.get("N8N_WEBHOOK_TOKEN"):
+        return os.environ["N8N_WEBHOOK_TOKEN"]
+    try:
+        for l in open(os.path.join(os.path.dirname(__file__), "..", "..", "infra", ".env")):
+            if l.startswith("N8N_WEBHOOK_TOKEN="):
+                return l.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return ""
+
+
 def http(method, url, obj=None):
     data = json.dumps(obj).encode() if obj is not None else None
-    req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
+    hdr = {"Content-Type": "application/json"}
+    tok = _webhook_token()
+    if tok:
+        hdr["X-SOC-Token"] = tok
+    req = urllib.request.Request(url, data=data, method=method, headers=hdr)
     with urllib.request.urlopen(req, timeout=20) as r:
         body = r.read().decode() or "null"
     return json.loads(body)

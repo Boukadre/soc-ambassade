@@ -10,6 +10,7 @@ LOG=/var/ossec/logs/active-responses.log
 ALERTS=/var/ossec/logs/alerts/alerts.json
 PY=/var/ossec/framework/python/bin/python3
 WINDOW=180
+TOKEN=$(cat /etc/soc/n8n-token 2>/dev/null)
 san() { tr -d '"\\' | tr '\n' ' '; }
 
 # Dernier upload (règle 100102) dans la fenêtre -> "IP age_s nb_requetes nb_ip_distinctes"
@@ -73,13 +74,13 @@ if [ -n "$DRY_RUN" ]; then echo "RULE=$RULE_ID IP=${ATTACKER_IP:-none} CORR=${CO
 if [ -n "$ATTACKER_IP" ]; then
   PAYLOAD=$(printf '{"rule":{"id":"%s","level":%s},"data":{"remote_addr":"%s"},"wazuh_ar":%s}' \
     "$RULE_ID" "${LEVEL:-0}" "$ATTACKER_IP" "$INPUT_JSON")
-  curl -s -X POST http://n8n:5678/webhook/wazuh-alert -H "Content-Type: application/json" -d "$PAYLOAD" >> "$LOG" 2>&1
+  curl -s -X POST http://n8n:5678/webhook/wazuh-alert -H "Content-Type: application/json" -H "X-SOC-Token: $TOKEN" -d "$PAYLOAD" >> "$LOG" 2>&1
   echo "$(date): wazuh-alert IP $ATTACKER_IP (rule $RULE_ID)" >> "$LOG"
 elif [ -n "$CORR" ]; then
   set -- $CORR
   PAYLOAD=$(printf '{"rule":{"id":"%s","level":%s},"data":{"remote_addr":"%s"},"correlation":{"type":"upload_then_webshell","upload_ip":"%s","age_s":%s,"requests":%s,"distinct_ips":%s,"window_s":%s},"wazuh_ar":%s}' \
     "$RULE_ID" "${LEVEL:-0}" "$1" "$1" "$2" "$3" "$4" "$WINDOW" "$INPUT_JSON")
-  curl -s -X POST http://n8n:5678/webhook/wazuh-alert -H "Content-Type: application/json" -d "$PAYLOAD" >> "$LOG" 2>&1
+  curl -s -X POST http://n8n:5678/webhook/wazuh-alert -H "Content-Type: application/json" -H "X-SOC-Token: $TOKEN" -d "$PAYLOAD" >> "$LOG" 2>&1
   echo "$(date): wazuh-alert correlated uploader IP $1 (rule $RULE_ID, upload $2 s avant, $3 requete(s), $4 IP)" >> "$LOG"
 elif [ "$RULE_ID" = "100200" ] || [ "$RULE_ID" = "100201" ] || [ "$RULE_ID" = "100203" ]; then
   FILE=$(echo "$INPUT_JSON" | grep -oE '"path":"[^"]+"' | head -1 | cut -d'"' -f4 | san)
@@ -90,7 +91,7 @@ elif [ "$RULE_ID" = "100200" ] || [ "$RULE_ID" = "100201" ] || [ "$RULE_ID" = "1
   F3="F3: Impact systeme prouve par une regle Wazuh dediee ($RULE_ID) ; aucune IP source dans l'evenement."
   PAYLOAD=$(printf '{"source":"wazuh","force":true,"rule_id":"%s","attacker_ip":"","block":null,"facts":["%s","%s","%s"]}' \
     "$RULE_ID" "$F1" "$F2" "$F3")
-  curl -s -X POST http://n8n:5678/webhook/ai-triage -H "Content-Type: application/json" -d "$PAYLOAD" >> "$LOG" 2>&1
+  curl -s -X POST http://n8n:5678/webhook/ai-triage -H "Content-Type: application/json" -H "X-SOC-Token: $TOKEN" -d "$PAYLOAD" >> "$LOG" 2>&1
   echo "$(date): ai-triage impact rule $RULE_ID file ${FILE:-n/a}" >> "$LOG"
 else
   echo "$(date): pas d'IP et pas une regle d'impact ($RULE_ID), ignore" >> "$LOG"

@@ -5,6 +5,7 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "ai-triage",
+        "authentication": "headerAuth",
         "options": {}
       },
       "id": "1609012a-a5c6-4e24-8630-7dac356c75c1",
@@ -15,7 +16,13 @@
         -2336,
         224
       ],
-      "webhookId": "ai-triage-0001"
+      "webhookId": "ai-triage-0001",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eElnbnahQ2XGL7gh",
+          "name": "SOC webhook token"
+        }
+      }
     },
     {
       "parameters": {
@@ -316,6 +323,7 @@
     {
       "parameters": {
         "path": "ai-decisions",
+        "authentication": "headerAuth",
         "responseMode": "lastNode",
         "options": {}
       },
@@ -327,7 +335,13 @@
         -2336,
         640
       ],
-      "webhookId": "ai-decisions-0001"
+      "webhookId": "ai-decisions-0001",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eElnbnahQ2XGL7gh",
+          "name": "SOC webhook token"
+        }
+      }
     },
     {
       "parameters": {
@@ -676,7 +690,7 @@
   },
   "versionId": "553a0183-5346-48db-a4f7-2f05f28c433e",
   "meta": {
-    "instanceId": "34319ead6b66df05ad76844d375993d5cf2f04b1c05848f544892a0a49c9f3cb"
+    "instanceId": "redacted"
   },
   "nodeGroups": [],
   "id": "FXDSSutWBIlEB65W",

@@ -7,3 +7,4 @@ url: http://n8n:5678/webhook/crowdsec-alert
 method: POST
 headers:
   Content-Type: application/json
+  X-SOC-Token: __N8N_WEBHOOK_TOKEN__

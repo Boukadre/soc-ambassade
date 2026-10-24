@@ -20,3 +20,5 @@ __pycache__/
 infra/wazuh/config/wazuh_indexer/internal_users.yml
 tests/results/
 infra/nginx/tls/
+infra/wazuh/n8n-token
+infra/crowdsec/http-n8n.yaml

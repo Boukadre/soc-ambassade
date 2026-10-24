@@ -1,0 +1,131 @@
+{
+  "run": "20261024-033235",
+  "results": [
+    {
+      "id": "block-api",
+      "status": "PASS",
+      "code": "0",
+      "duration": 1,
+      "mitre": "-",
+      "scenario": "API de blocage",
+      "verdict": "PASS blocklist vide"
+    },
+    {
+      "id": "isolator-api",
+      "status": "PASS",
+      "code": "0",
+      "duration": 13,
+      "mitre": "-",
+      "scenario": "API d'isolation",
+      "verdict": "PASS restauration repetee"
+    },
+    {
+      "id": "https-proxy",
+      "status": "PASS",
+      "code": "0",
+      "duration": 1,
+      "mitre": "T1040",
+      "scenario": "Proxy TLS et en-têtes de sécurité",
+      "verdict": "PASS requête HTTPS dans le log"
+    },
+    {
+      "id": "crowdsec-link",
+      "status": "PASS",
+      "code": "0",
+      "duration": 9,
+      "mitre": "T1190",
+      "scenario": "Lien WAF (CrowdSec) vers SIEM (Wazuh)",
+      "verdict": "PASS : alerte CrowdSec visible dans Wazuh (règle 100111) en 8 s"
+    },
+    {
+      "id": "bruteforce",
+      "status": "PASS",
+      "code": "0",
+      "duration": 9,
+      "mitre": "T1110.001",
+      "scenario": "Brute force",
+      "verdict": "PASS : brute force détecté (100101), IP bloquée au bout de 6 tentatives (3 s)"
+    },
+    {
+      "id": "xss",
+      "status": "PASS",
+      "code": "0",
+      "duration": 8,
+      "mitre": "T1190",
+      "scenario": "XSS",
+      "verdict": "PASS : IP bloquée par le proxy (403)"
+    },
+    {
+      "id": "sqli",
+      "status": "PASS",
+      "code": "0",
+      "duration": 6,
+      "mitre": "T1190",
+      "scenario": "Injection SQL (évasions d'encodage)",
+      "verdict": "PASS : évasions SQLi détectées et IP 172.19.0.3 bloquée (403) en 3 s"
+    },
+    {
+      "id": "cmdi",
+      "status": "PASS",
+      "code": "0",
+      "duration": 9,
+      "mitre": "T1190",
+      "scenario": "Injection de commande",
+      "verdict": "PASS : IP bloquée par le proxy (403)"
+    },
+    {
+      "id": "webshell",
+      "status": "PASS",
+      "code": "0",
+      "duration": 33,
+      "mitre": "T1190,T1505.003",
+      "scenario": "Upload frauduleux + webshell",
+      "verdict": "PASS : IP 172.19.0.3 bloquée et dvwa isolé en 7 s"
+    },
+    {
+      "id": "malware",
+      "status": "PASS",
+      "code": "0",
+      "duration": 34,
+      "mitre": "T1105,T1505.003",
+      "scenario": "Malware (EICAR)",
+      "verdict": "PASS : malware détecté, IP 172.19.0.3 bloquée et dvwa isolé en 7 s"
+    },
+    {
+      "id": "outbound",
+      "status": "PASS",
+      "code": "0",
+      "duration": 11,
+      "mitre": "T1059.004",
+      "scenario": "Commande système (connexion sortante)",
+      "verdict": "PASS : dvwa isolé en 9 s"
+    },
+    {
+      "id": "flood",
+      "status": "PASS",
+      "code": "0",
+      "duration": 11,
+      "mitre": "T1499.002",
+      "scenario": "DDoS (flood HTTP)",
+      "verdict": "PASS : flood détecté (soc/http-flood), IP 172.19.0.3 bloquée (403) en 2 s"
+    },
+    {
+      "id": "dos-5xx",
+      "status": "PASS",
+      "code": "0",
+      "duration": 37,
+      "mitre": "T1499",
+      "scenario": "DDoS avec impact (5xx)",
+      "verdict": "PASS : dégradation de service détectée (5xx), IP 172.19.0.3 bloquée et dvwa isolé en 11 s"
+    },
+    {
+      "id": "slowloris",
+      "status": "PASS",
+      "code": "0",
+      "duration": 15,
+      "mitre": "T1499.002",
+      "scenario": "Slowloris",
+      "verdict": "PASS : slowloris détecté (100205) et IP bloquée en 5 s ; connexions sous le seuil après 11 s"
+    }
+  ]
+}

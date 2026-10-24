@@ -162,3 +162,10 @@ défaut seraient conservées.
 - **Trafic proxy → DVWA en HTTP** (réseau `soc-app-net`) : le TLS est terminé au proxy.
 - **HSTS et CSP volontairement absents** : HSTS est inadapté à un certificat auto-signé avec HTTP actif ; une CSP stricte casserait DVWA.
 - **Port 8443 de l'hôte pris par le dashboard Wazuh** : le TLS du proxy est donc publié sur 8444.
+
+## Authentification des webhooks n8n
+- **Jeton unique partagé** (`X-SOC-Token`) pour les 4 webhooks entrants : pas de séparation par appelant, pas de rotation automatique.
+- **Jeton en clair** dans `infra/.env`, `infra/wazuh/n8n-token` et `infra/crowdsec/http-n8n.yaml`, tous ignorés par Git, lisibles par l'utilisateur de l'hôte.
+- **Transport en HTTP** entre conteneurs (`soc-app-net`) : le jeton n'est pas chiffré en transit.
+- **`tests/ai/eval.py`** envoie le jeton mais n'a pas été relancé après le changement (il consomme des appels Gemini).
+- **Avant correctif** : un appel sans jeton depuis un conteneur de `soc-app-net` avait suffi à faire bloquer une IP (203.0.113.77, adresse de documentation).
