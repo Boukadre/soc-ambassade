@@ -1,6 +1,14 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.14.0] - 2026-10-24
+### Added
+- `tests/run-all.sh` : régression de bout en bout (13 scénarios, nettoyage entre chaque, rapport JSON et Markdown dans `docs/test-runs/`).
+- `tests/attacks/01b-bruteforce.sh` : test à verdict du brute force (rafale curl, mesure des tentatives avant blocage).
+- `settle_unblock` dans `tests/lib/soc-lab.sh`.
+### Known issues
+- Voir `docs/known-limitations.md` (100101 instable avec 4 requêtes, blackhole CrowdSec, blocages asynchrones).
+
 ## [0.13.1] - 2026-10-24
 ### Added
 - `scripts/soc-audit.sh` : audit en lecture seule (santé des services, dérive entre dépôt et live, contrôle des secrets).

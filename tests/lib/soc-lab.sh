@@ -23,3 +23,15 @@ wait_agent_reconnect() {
   done
   echo "[!] agent dvwa non reconnecté après 90 s"; return 1
 }
+# Nettoyage final : des blocages asynchrones (CrowdSec/Wazuh -> n8n -> API du proxy) peuvent arriver après un déblocage.
+# On débloque tant que la blocklist se remplit et on attend 10 s consécutives à 0 (60 s max).
+settle_unblock() {
+  local quiet=0 n
+  for _ in $(seq 1 60); do
+    n=$(docker exec proxy sh -c 'grep -c . /etc/nginx/blocklist.conf || true')
+    if [ "${n:-0}" = 0 ]; then quiet=$((quiet+1)); else unblock_kali; quiet=0; fi
+    [ "$quiet" -ge 10 ] && return 0
+    sleep 1
+  done
+  echo "[!] blocklist non vide après 60 s"; return 1
+}

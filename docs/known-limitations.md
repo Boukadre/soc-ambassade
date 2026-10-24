@@ -142,3 +142,10 @@ défaut seraient conservées.
 - Les blocages posés par n8n n'ont pas de durée de vie (la décision CrowdSec expire à 4 h, la ligne de blocklist.conf reste) : le déblocage est manuel.
 - Test réalisé depuis une seule IP source (Kali), pas de slowloris distribué.
 - Entrée MITRE de la règle 100205 absente de la table de n8n : à vérifier dans le cas TheHive.
+
+## Tests de régression (`tests/run-all.sh`)
+- **Règle 100101 (brute force) instable avec 4 requêtes** : sur l'historique Wazuh, 1 rafale de 4 requêtes sur 25 n'a produit aucune 100101, et 5 essais sur 10 en boucle de test. Cause non élucidée. Le test utilise donc une rafale de POST espacés (jusqu'à 40) et mesure les tentatives avant blocage.
+- **`01-bruteforce.sh` (hydra) inutilisable tel quel** : DVWA répond 302 sans « Login failed », hydra s'arrête après 4 tentatives et annonce un faux succès.
+- **Blackhole CrowdSec de 60 s** (`soc/http-cmdi-probing`) : une IP qui réessaie dans la minute ne produit pas de nouvelle alerte. En conditions normales la première alerte bloque l'IP. `run-all.sh` espace donc `crowdsec-link` et `cmdi`.
+- **Blocages asynchrones** : un blocage (CrowdSec/Wazuh → n8n → proxy) peut arriver après un déblocage. Le harnais utilise `settle_unblock`.
+- **Déduplication n8n (10 min)** : un test relancé pour la même règle dans les 10 min peut ne pas déclencher de blocage. `run-all.sh` refuse de démarrer avant 10 min.

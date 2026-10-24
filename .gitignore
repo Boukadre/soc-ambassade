@@ -18,3 +18,4 @@ __pycache__/
 
 # Hachés des comptes indexer : copier depuis internal_users.yml.example
 infra/wazuh/config/wazuh_indexer/internal_users.yml
+tests/results/
