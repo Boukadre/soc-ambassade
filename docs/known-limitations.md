@@ -194,3 +194,8 @@ défaut seraient conservées.
 - **CTI non isolée** : C16 contre C15 est un indice, pas une preuve (aucun passage avec la CTI coupée).
 - **`docs/ai-evaluation.md`** (12 cas, 17/10) et `run_eval.py` (autres prompts, 15 cas) décrivent d'anciennes évaluations, pas la production actuelle.
 - **Effets de bord** : C07 et C08 isolent réellement DVWA (libéré à la fin). Les alertes TheHive de test portent `rule:ab-eval` et `rule:cti-test-*` : à supprimer avant la démo.
+
+## Architecture animée
+- Les trajets sont décrits à la main dans `dashboard/paths.json` et contrôlés par `dashboard/verify_paths.py` (règles, workflows, Active Response, agents). L'ordre interne de n8n et les durées par lien ne sont pas mesurés : les durées d'étape de la scène sont estimées.
+- Brute force : deux appels d'Active Response en 2 s mais une seule entrée au journal (`already_blocked`). Cause non élucidée, même symptôme que la première exécution perdue de la CTI (hypothèse non prouvée : écritures concurrentes des données statiques n8n).
+- Le test bénin lève la règle 100100 (niveau 5) sur le POST de connexion : aucune réponse déclenchée, mais cette règle n'est pas comptée dans les faux positifs du tableau de bord.

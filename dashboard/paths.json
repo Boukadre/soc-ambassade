@@ -1,4 +1,5 @@
 {
+ "version": 2,
  "nodes": {
   "attacker": {
    "label": "Attaquant",
@@ -16,32 +17,44 @@
    "label": "CrowdSec",
    "zone": "detect"
   },
-  "agent": {
-   "label": "Agents Wazuh",
+  "agent_proxy": {
+   "label": "Agent Wazuh (proxy)",
+   "zone": "detect"
+  },
+  "agent_dvwa": {
+   "label": "Agent Wazuh (DVWA)",
    "zone": "detect"
   },
   "wazuh": {
    "label": "Wazuh",
    "zone": "detect"
   },
+  "ar": {
+   "label": "Active Response",
+   "zone": "detect"
+  },
   "clamav": {
    "label": "ClamAV",
    "zone": "detect"
   },
-  "n8n": {
-   "label": "n8n",
+  "n8n_block": {
+   "label": "n8n · Blocage IP",
+   "zone": "respond"
+  },
+  "n8n_triage": {
+   "label": "n8n · Triage IA",
    "zone": "respond"
   },
   "cti": {
-   "label": "CTI",
+   "label": "CTI CrowdSec",
    "zone": "respond"
   },
-  "ai": {
-   "label": "Triage IA",
-   "zone": "respond"
+  "gemini": {
+   "label": "Gemini (externe)",
+   "zone": "external"
   },
   "blocklist": {
-   "label": "Blocage IP",
+   "label": "API de blocage",
    "zone": "respond"
   },
   "isolator": {
@@ -60,56 +73,6 @@
  "categories": {
   "web": {
    "label": "Attaque applicative web",
-   "edges": [
-    [
-     "attacker",
-     "proxy"
-    ],
-    [
-     "proxy",
-     "dvwa"
-    ],
-    [
-     "proxy",
-     "crowdsec"
-    ],
-    [
-     "crowdsec",
-     "n8n"
-    ],
-    [
-     "proxy",
-     "agent"
-    ],
-    [
-     "agent",
-     "wazuh"
-    ],
-    [
-     "wazuh",
-     "n8n"
-    ],
-    [
-     "n8n",
-     "cti"
-    ],
-    [
-     "n8n",
-     "ai"
-    ],
-    [
-     "n8n",
-     "blocklist"
-    ],
-    [
-     "blocklist",
-     "proxy"
-    ],
-    [
-     "n8n",
-     "thehive"
-    ]
-   ],
    "scenarios": [
     {
      "id": "bruteforce",
@@ -118,16 +81,118 @@
       "100100",
       "100101"
      ],
-     "drop": [
-      [
-       "proxy",
-       "crowdsec"
-      ],
-      [
-       "crowdsec",
-       "n8n"
-      ]
-     ]
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "POST /login.php",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "relais",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "agent_proxy",
+       "kind": "detect",
+       "label": "lecture access.json",
+       "stage": 2
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "detect",
+       "label": "100100 ×3 puis 100101",
+       "stage": 3
+      },
+      {
+       "from": "wazuh",
+       "to": "ar",
+       "kind": "response",
+       "label": "Active Response 100101",
+       "stage": 4
+      },
+      {
+       "from": "ar",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "webhook (jeton)",
+       "stage": 5
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 6
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 7
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 7
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 8
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 9
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 10
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 11
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 12
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 13
+      }
+     ],
+     "measured": {
+      "text": "alerte → blocage 1 s · 2e appel d'AR 2 s plus tard, une seule entrée au journal",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     },
     {
      "id": "xss",
@@ -136,20 +201,132 @@
       "crowdsecurity/http-xss-probbing",
       "crowdsecurity/http-xss-probing"
      ],
-     "drop": [
-      [
-       "proxy",
-       "agent"
-      ],
-      [
-       "agent",
-       "wazuh"
-      ],
-      [
-       "wazuh",
-       "n8n"
-      ]
-     ]
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "requêtes HTTP",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "relais",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "crowdsec",
+       "kind": "detect",
+       "label": "lecture access.json",
+       "stage": 2
+      },
+      {
+       "from": "crowdsec",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "notification HTTP (jeton)",
+       "stage": 3
+      },
+      {
+       "from": "crowdsec",
+       "to": "agent_proxy",
+       "kind": "visibility",
+       "label": "fichier crowdsec_alerts.json",
+       "stage": 3
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "règle 100111 (copie SIEM)",
+       "stage": 4
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 4
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 5
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 5
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 6
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 7
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 8
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 9
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 10
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 11
+      },
+      {
+       "from": "dvwa",
+       "to": "agent_dvwa",
+       "kind": "visibility",
+       "label": "journaux Apache lus par l'agent",
+       "stage": 3
+      },
+      {
+       "from": "agent_dvwa",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "règle intégrée 31105 observée (aucune réponse)",
+       "stage": 4
+      }
+     ],
+     "measured": {
+      "text": "alerte → blocage 1 s · blocage → journal 5 s",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     },
     {
      "id": "sqli",
@@ -157,20 +334,132 @@
      "rules": [
       "soc/http-sqli-probing"
      ],
-     "drop": [
-      [
-       "proxy",
-       "agent"
-      ],
-      [
-       "agent",
-       "wazuh"
-      ],
-      [
-       "wazuh",
-       "n8n"
-      ]
-     ]
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "requêtes HTTP",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "relais",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "crowdsec",
+       "kind": "detect",
+       "label": "lecture access.json",
+       "stage": 2
+      },
+      {
+       "from": "crowdsec",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "notification HTTP (jeton)",
+       "stage": 3
+      },
+      {
+       "from": "crowdsec",
+       "to": "agent_proxy",
+       "kind": "visibility",
+       "label": "fichier crowdsec_alerts.json",
+       "stage": 3
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "règle 100111 (copie SIEM)",
+       "stage": 4
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 4
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 5
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 5
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 6
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 7
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 8
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 9
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 10
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 11
+      },
+      {
+       "from": "dvwa",
+       "to": "agent_dvwa",
+       "kind": "visibility",
+       "label": "journaux Apache lus par l'agent",
+       "stage": 3
+      },
+      {
+       "from": "agent_dvwa",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "règle intégrée 31103 observée (aucune réponse)",
+       "stage": 4
+      }
+     ],
+     "measured": {
+      "text": "alerte → blocage 1 s · blocage → journal 5 s",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     },
     {
      "id": "cmdi",
@@ -178,95 +467,466 @@
      "rules": [
       "soc/http-cmdi-probing"
      ],
-     "drop": [
-      [
-       "proxy",
-       "agent"
-      ],
-      [
-       "agent",
-       "wazuh"
-      ],
-      [
-       "wazuh",
-       "n8n"
-      ]
-     ]
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "requêtes HTTP",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "relais",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "crowdsec",
+       "kind": "detect",
+       "label": "lecture access.json",
+       "stage": 2
+      },
+      {
+       "from": "crowdsec",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "notification HTTP (jeton)",
+       "stage": 3
+      },
+      {
+       "from": "crowdsec",
+       "to": "agent_proxy",
+       "kind": "visibility",
+       "label": "fichier crowdsec_alerts.json",
+       "stage": 3
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "règle 100111 (copie SIEM)",
+       "stage": 4
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 4
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 5
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 5
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 6
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 7
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 8
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 9
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 10
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 11
+      }
+     ],
+     "measured": {
+      "text": "alerte → blocage 1 s · blocage → journal 5 s",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     }
    ]
   },
   "server": {
    "label": "Impact sur le serveur",
-   "edges": [
-    [
-     "attacker",
-     "proxy"
-    ],
-    [
-     "proxy",
-     "dvwa"
-    ],
-    [
-     "dvwa",
-     "agent"
-    ],
-    [
-     "clamav",
-     "agent"
-    ],
-    [
-     "agent",
-     "wazuh"
-    ],
-    [
-     "wazuh",
-     "n8n"
-    ],
-    [
-     "n8n",
-     "ai"
-    ],
-    [
-     "n8n",
-     "blocklist"
-    ],
-    [
-     "n8n",
-     "isolator"
-    ],
-    [
-     "isolator",
-     "quarantine"
-    ],
-    [
-     "quarantine",
-     "dvwa"
-    ],
-    [
-     "n8n",
-     "thehive"
-    ]
-   ],
    "scenarios": [
     {
      "id": "webshell",
-     "label": "Upload frauduleux + webshell",
+     "label": "Upload + webshell",
      "rules": [
       "100200"
      ],
-     "drop": [
-      [
-       "clamav",
-       "agent"
-      ]
-     ]
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "POST upload (fichier anodin : sert seulement à la corrélation)",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "upload",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "agent_proxy",
+       "kind": "detect",
+       "label": "lecture access.json",
+       "stage": 2
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "detect",
+       "label": "100102 (upload vu)",
+       "stage": 3
+      },
+      {
+       "from": "dvwa",
+       "to": "agent_dvwa",
+       "kind": "detect",
+       "label": "FIM temps réel (fichier créé directement par le test)",
+       "stage": 3
+      },
+      {
+       "from": "agent_dvwa",
+       "to": "wazuh",
+       "kind": "detect",
+       "label": "règle 100200",
+       "stage": 4
+      },
+      {
+       "from": "wazuh",
+       "to": "ar",
+       "kind": "response",
+       "label": "Active Response 100200",
+       "stage": 5
+      },
+      {
+       "from": "ar",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "lecture locale d'alerts.json : uploadeur des 180 s précédentes (si trouvé)",
+       "stage": 6
+      },
+      {
+       "from": "ar",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "webhook (jeton)",
+       "stage": 7
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 8
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 9
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 9
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 10
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 11
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 12
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 13
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 14
+      },
+      {
+       "from": "n8n_triage",
+       "to": "isolator",
+       "kind": "response",
+       "label": "API :9100 (jeton) · isolation imposée par la règle d'impact",
+       "stage": 15
+      },
+      {
+       "from": "isolator",
+       "to": "quarantine",
+       "kind": "response",
+       "label": "réseau de quarantaine",
+       "stage": 16
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 17
+      },
+      {
+       "from": "isolator",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "réponse API : serveur isolé",
+       "stage": 16
+      }
+     ],
+     "measured": {
+      "text": "alerte → blocage 0 s · blocage → isolation 5 s",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     },
     {
      "id": "malware",
-     "label": "Malware",
+     "label": "Malware (EICAR)",
      "rules": [
       "100203"
-     ]
+     ],
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "POST upload (fichier anodin : sert seulement à la corrélation)",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "upload",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "agent_proxy",
+       "kind": "detect",
+       "label": "lecture access.json",
+       "stage": 2
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "detect",
+       "label": "100102 (upload vu)",
+       "stage": 3
+      },
+      {
+       "from": "dvwa",
+       "to": "agent_dvwa",
+       "kind": "detect",
+       "label": "EICAR écrit dans DVWA par le test ; scan planifié (5 s)",
+       "stage": 3
+      },
+      {
+       "from": "agent_dvwa",
+       "to": "clamav",
+       "kind": "detect",
+       "label": "INSTREAM :3310 (5 s)",
+       "stage": 4
+      },
+      {
+       "from": "clamav",
+       "to": "agent_dvwa",
+       "kind": "detect",
+       "label": "verdict FOUND",
+       "stage": 5
+      },
+      {
+       "from": "agent_dvwa",
+       "to": "wazuh",
+       "kind": "detect",
+       "label": "règle 100203",
+       "stage": 6
+      },
+      {
+       "from": "wazuh",
+       "to": "ar",
+       "kind": "response",
+       "label": "Active Response 100203",
+       "stage": 7
+      },
+      {
+       "from": "ar",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "lecture locale d'alerts.json : uploadeur des 180 s précédentes (si trouvé)",
+       "stage": 8
+      },
+      {
+       "from": "ar",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "webhook (jeton)",
+       "stage": 9
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 10
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 11
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 11
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 12
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 13
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 14
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 15
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 16
+      },
+      {
+       "from": "n8n_triage",
+       "to": "isolator",
+       "kind": "response",
+       "label": "API :9100 (jeton) · isolation imposée par la règle d'impact",
+       "stage": 17
+      },
+      {
+       "from": "isolator",
+       "to": "quarantine",
+       "kind": "response",
+       "label": "réseau de quarantaine",
+       "stage": 18
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 19
+      },
+      {
+       "from": "isolator",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "réponse API : serveur isolé",
+       "stage": 18
+      },
+      {
+       "from": "agent_dvwa",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "FIM : fichier ajouté (règle 554, aucune réponse)",
+       "stage": 4
+      }
+     ],
+     "measured": {
+      "text": "alerte → blocage 1 s · blocage → isolation 5 s",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     },
     {
      "id": "outbound",
@@ -274,81 +934,109 @@
      "rules": [
       "100201"
      ],
-     "drop": [
-      [
-       "clamav",
-       "agent"
-      ],
-      [
-       "proxy",
-       "dvwa"
-      ],
-      [
-       "attacker",
-       "proxy"
-      ]
+     "origin": "dvwa",
+     "edges": [
+      {
+       "from": "dvwa",
+       "to": "attacker",
+       "kind": "traffic",
+       "label": "connexion sortante :4444 (provoquée par le test)",
+       "stage": 1
+      },
+      {
+       "from": "dvwa",
+       "to": "agent_dvwa",
+       "kind": "detect",
+       "label": "ss toutes les 5 s",
+       "stage": 2
+      },
+      {
+       "from": "agent_dvwa",
+       "to": "wazuh",
+       "kind": "detect",
+       "label": "règle 100201",
+       "stage": 3
+      },
+      {
+       "from": "wazuh",
+       "to": "ar",
+       "kind": "response",
+       "label": "Active Response 100201",
+       "stage": 4
+      },
+      {
+       "from": "ar",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (sans IP)",
+       "stage": 5
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "appel avec IP vide",
+       "stage": 6
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "erreur 500 tolérée, aucun fait CTI",
+       "stage": 7
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 8
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 9
+      },
+      {
+       "from": "n8n_triage",
+       "to": "isolator",
+       "kind": "response",
+       "label": "API :9100 (jeton) · isolation imposée par la règle d'impact",
+       "stage": 10
+      },
+      {
+       "from": "isolator",
+       "to": "quarantine",
+       "kind": "response",
+       "label": "réseau de quarantaine",
+       "stage": 11
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 12
+      },
+      {
+       "from": "isolator",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "réponse API : serveur isolé",
+       "stage": 11
+      }
      ],
-     "add": [
-      [
-       "dvwa",
-       "attacker"
-      ]
-     ]
+     "measured": {
+      "text": "alerte → isolation 5 s (pas de blocage : aucune IP)",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     }
    ]
   },
   "dos": {
    "label": "Déni de service",
-   "edges": [
-    [
-     "attacker",
-     "proxy"
-    ],
-    [
-     "proxy",
-     "crowdsec"
-    ],
-    [
-     "proxy",
-     "agent"
-    ],
-    [
-     "agent",
-     "wazuh"
-    ],
-    [
-     "crowdsec",
-     "n8n"
-    ],
-    [
-     "wazuh",
-     "n8n"
-    ],
-    [
-     "n8n",
-     "ai"
-    ],
-    [
-     "n8n",
-     "blocklist"
-    ],
-    [
-     "blocklist",
-     "proxy"
-    ],
-    [
-     "n8n",
-     "isolator"
-    ],
-    [
-     "isolator",
-     "quarantine"
-    ],
-    [
-     "n8n",
-     "thehive"
-    ]
-   ],
    "scenarios": [
     {
      "id": "flood",
@@ -357,28 +1045,258 @@
       "soc/http-flood",
       "100112"
      ],
-     "drop": [
-      [
-       "proxy",
-       "agent"
-      ],
-      [
-       "agent",
-       "wazuh"
-      ],
-      [
-       "wazuh",
-       "n8n"
-      ],
-      [
-       "n8n",
-       "isolator"
-      ],
-      [
-       "isolator",
-       "quarantine"
-      ]
-     ]
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "requêtes HTTP",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "relais",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "crowdsec",
+       "kind": "detect",
+       "label": "lecture access.json",
+       "stage": 2
+      },
+      {
+       "from": "crowdsec",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "notification HTTP (jeton)",
+       "stage": 3
+      },
+      {
+       "from": "crowdsec",
+       "to": "agent_proxy",
+       "kind": "visibility",
+       "label": "fichier crowdsec_alerts.json",
+       "stage": 3
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "règle 100112 (copie SIEM)",
+       "stage": 4
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 4
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 5
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 5
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 6
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 7
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 8
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 9
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 10
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 11
+      }
+     ],
+     "measured": {
+      "text": "alerte → blocage 1 s · blocage → journal 6 s",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
+    },
+    {
+     "id": "slowloris",
+     "label": "Slowloris",
+     "rules": [
+      "100205"
+     ],
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "connexions lentes",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "agent_proxy",
+       "kind": "detect",
+       "label": "conn-count.sh (5 s)",
+       "stage": 2
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "detect",
+       "label": "règle 100205",
+       "stage": 3
+      },
+      {
+       "from": "wazuh",
+       "to": "ar",
+       "kind": "response",
+       "label": "Active Response 100205",
+       "stage": 4
+      },
+      {
+       "from": "ar",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "webhook (jeton)",
+       "stage": 5
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 6
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 7
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 7
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 8
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 9
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 10
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 11
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 12
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 13
+      },
+      {
+       "from": "proxy",
+       "to": "crowdsec",
+       "kind": "detect",
+       "label": "rafale de 400/408 à la coupure des connexions",
+       "stage": 8
+      },
+      {
+       "from": "crowdsec",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "notification HTTP : blocage redondant (aucune entrée au journal ensuite : déduplication probable)",
+       "stage": 9
+      },
+      {
+       "from": "crowdsec",
+       "to": "agent_proxy",
+       "kind": "visibility",
+       "label": "fichier crowdsec_alerts.json",
+       "stage": 9
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "règle 100112 (copie SIEM)",
+       "stage": 10
+      }
+     ],
+     "measured": {
+      "text": "alerte → blocage 1 s · 2e blocage 6 s plus tard (alerte flood redondante)",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     },
     {
      "id": "dos-5xx",
@@ -387,61 +1305,187 @@
       "100204",
       "100103"
      ],
-     "drop": [
-      [
-       "proxy",
-       "crowdsec"
-      ],
-      [
-       "crowdsec",
-       "n8n"
-      ]
-     ]
-    },
-    {
-     "id": "slowloris",
-     "label": "Slowloris",
-     "rules": [
-      "100205"
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "requêtes HTTP",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "502 si Apache arrêté",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "agent_proxy",
+       "kind": "detect",
+       "label": "lecture access.json",
+       "stage": 2
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "detect",
+       "label": "100103 puis 100204",
+       "stage": 3
+      },
+      {
+       "from": "wazuh",
+       "to": "ar",
+       "kind": "response",
+       "label": "Active Response 100204",
+       "stage": 4
+      },
+      {
+       "from": "ar",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "webhook (jeton)",
+       "stage": 5
+      },
+      {
+       "from": "n8n_block",
+       "to": "blocklist",
+       "kind": "response",
+       "label": "API :9000 (jeton)",
+       "stage": 6
+      },
+      {
+       "from": "blocklist",
+       "to": "proxy",
+       "kind": "response",
+       "label": "rechargement nginx : 403",
+       "stage": 7
+      },
+      {
+       "from": "blocklist",
+       "to": "n8n_block",
+       "kind": "response",
+       "label": "résultat du blocage",
+       "stage": 7
+      },
+      {
+       "from": "n8n_block",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "webhook ai-triage (résultat du blocage inclus)",
+       "stage": 8
+      },
+      {
+       "from": "n8n_triage",
+       "to": "cti",
+       "kind": "detect",
+       "label": "API locale CrowdSec",
+       "stage": 9
+      },
+      {
+       "from": "cti",
+       "to": "n8n_triage",
+       "kind": "detect",
+       "label": "décision communautaire ou aucune",
+       "stage": 10
+      },
+      {
+       "from": "n8n_triage",
+       "to": "gemini",
+       "kind": "response",
+       "label": "faits anonymisés",
+       "stage": 11
+      },
+      {
+       "from": "gemini",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "décision JSON, puis garde-fous",
+       "stage": 12
+      },
+      {
+       "from": "n8n_triage",
+       "to": "isolator",
+       "kind": "response",
+       "label": "API :9100 (jeton) · isolation imposée par la règle d'impact",
+       "stage": 13
+      },
+      {
+       "from": "isolator",
+       "to": "quarantine",
+       "kind": "response",
+       "label": "réseau de quarantaine",
+       "stage": 14
+      },
+      {
+       "from": "n8n_triage",
+       "to": "thehive",
+       "kind": "response",
+       "label": "journal des décisions, puis alerte enrichie",
+       "stage": 15
+      },
+      {
+       "from": "isolator",
+       "to": "n8n_triage",
+       "kind": "response",
+       "label": "réponse API : serveur isolé",
+       "stage": 14
+      }
      ],
-     "drop": [
-      [
-       "proxy",
-       "crowdsec"
-      ],
-      [
-       "crowdsec",
-       "n8n"
-      ],
-      [
-       "n8n",
-       "isolator"
-      ],
-      [
-       "isolator",
-       "quarantine"
-      ]
-     ]
+     "measured": {
+      "text": "alerte → blocage 0 s · blocage → isolation 5 s",
+      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+     }
     }
    ]
   },
   "benign": {
    "label": "Trafic légitime",
-   "edges": [
-    [
-     "attacker",
-     "proxy"
-    ],
-    [
-     "proxy",
-     "dvwa"
-    ]
-   ],
    "scenarios": [
     {
      "id": "benign-traffic",
      "label": "Navigation normale",
-     "rules": []
+     "rules": [],
+     "origin": "attacker",
+     "edges": [
+      {
+       "from": "attacker",
+       "to": "proxy",
+       "kind": "traffic",
+       "label": "navigation normale",
+       "stage": 1
+      },
+      {
+       "from": "proxy",
+       "to": "dvwa",
+       "kind": "traffic",
+       "label": "relais",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "crowdsec",
+       "kind": "visibility",
+       "label": "lue, aucune alerte",
+       "stage": 2
+      },
+      {
+       "from": "proxy",
+       "to": "agent_proxy",
+       "kind": "visibility",
+       "label": "lu : le POST de connexion produit la règle 100100 (niveau 5), aucune réponse",
+       "stage": 2
+      },
+      {
+       "from": "agent_proxy",
+       "to": "wazuh",
+       "kind": "visibility",
+       "label": "règle 100100 (niveau 5)",
+       "stage": 3
+      }
+     ]
     }
    ]
   }
