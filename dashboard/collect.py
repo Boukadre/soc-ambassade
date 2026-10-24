@@ -37,9 +37,11 @@ def journal():
     keep = ("ts", "attacker_ip", "source", "rule_id", "decision", "model_decision", "severity", "confidence", "mitre_technique",
             "guardrails", "ai_ok", "grounded", "block_status", "summary", "cost_usd")
     out = []
-    for e in d[:60]:
+    for e in d[:200]:
         r = {k: e.get(k) for k in keep}
         r["cti"] = [l[:160] for l in str(e.get("facts_sent", "")).splitlines() if "CTI" in l][:1]
+        ua = [l for l in str(e.get("facts_sent", "")).splitlines() if "User-Agent" in l]
+        r["ua"] = ua[0].split(" : ", 1)[-1].split(" ; ")[0].rsplit(" ×", 1)[0].strip(" .")[:80] if ua else ""
         out.append(r)
     return out
 
@@ -69,18 +71,35 @@ def bans():
     return {"proxy_blocklist": block, "crowdsec_local": local}
 
 
-def services():
-    out = {}
-    for l in sh("docker", "ps", "--format", "{{.Names}}|{{.Status}}").splitlines():
+CORE = ["proxy", "dvwa", "crowdsec", "clamav", "n8n", "isolator", "socket-proxy", "thehive", "thehive-cassandra",
+        "thehive-elasticsearch", "wazuh-wazuh.manager-1", "wazuh-wazuh.indexer-1", "wazuh-wazuh.dashboard-1"]
+OPTIONAL = ["kali"]
+
+
+def docker_status():
+    st = {}
+    for l in sh("docker", "ps", "-a", "--format", "{{.Names}}|{{.Status}}").splitlines():
         n, s = l.split("|", 1)
-        if not n.startswith("supabase"):
-            out[n] = s
-    return out
+        st[n] = s
+    return st
+
+
+def services():
+    st = docker_status()
+    return {n: st.get(n, "absent") for n in CORE}
+
+
+def services_opt():
+    st = docker_status()
+    return {n: st[n] for n in OPTIONAL if n in st}
 
 
 def agents():
     t = sh("docker", "exec", "wazuh-wazuh.manager-1", "/var/ossec/bin/agent_control", "-l")
-    return {"active": t.count("Active"), "total": t.count("ID:")}
+    import re
+    lst = [{"id": m[0], "name": m[1].strip(), "status": m[2].strip()}
+           for m in re.findall(r"ID: (\d+), Name: ([^,]+), IP: [^,]+, (.+)", t)]
+    return {"active": t.count("Active"), "total": t.count("ID:"), "list": lst}
 
 
 def regression():
@@ -106,7 +125,7 @@ def collect():
     j = safe("journal", journal, [])
     dec = Counter(e["decision"] for e in j if e.get("decision"))
     return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "services": safe("services", services, {}), "agents": safe("agents", agents, {}),
+            "services": safe("services", services, {}), "services_optional": safe("services_optional", services_opt, {}), "agents": safe("agents", agents, {}),
             "bans": safe("bans", bans, {}), "regression": safe("regression", regression, None), "ab": safe("ab", ab, None),
             "journal": j, "decisions_by_type": dict(dec),
             "ai_fallbacks": sum(1 for e in j if e.get("ai_ok") is False), "ai_cost_usd": round(sum(e.get("cost_usd") or 0 for e in j), 4),
