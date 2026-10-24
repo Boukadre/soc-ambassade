@@ -154,3 +154,11 @@ défaut seraient conservées.
 - **Faux positif connu** : un texte légitime contenant « union » puis « select » dans cet ordre (ex. `trade+union+select+committee`) est compté. Borné par le seuil du scénario (3 requêtes distinctes). Resserrer davantage (ex. exiger `from`) risquerait de rater de vraies attaques : non mesuré.
 - **Évasions non couvertes (non testées)** : commentaires MySQL `/*!50000union*/`, `UNION` fragmenté par des caractères nuls, charset exotiques. La couverture mesurée est : `+`, `%2B`, `/**/`, double encodage, casse mixte, `%20`.
 - **Détection réactive** : la première requête passe avant le blocage, comme pour les autres scénarios.
+
+## HTTPS (proxy)
+- **Certificat auto-signé** (365 jours, `scripts/gen-tls.sh`, clé hors Git) : les navigateurs affichent un avertissement.
+- **HTTP conservé** (ports 80/8080) en parallèle, sans redirection : les scénarios de régression l'utilisent. Un client peut donc éviter TLS.
+- **Aucun scénario d'attaque rejoué en HTTPS** : seul `tests/security/https-proxy.sh` couvre le TLS. Le format de log étant identique, la détection devrait être la même, non prouvé.
+- **Trafic proxy → DVWA en HTTP** (réseau `soc-app-net`) : le TLS est terminé au proxy.
+- **HSTS et CSP volontairement absents** : HSTS est inadapté à un certificat auto-signé avec HTTP actif ; une CSP stricte casserait DVWA.
+- **Port 8443 de l'hôte pris par le dashboard Wazuh** : le TLS du proxy est donc publié sur 8444.

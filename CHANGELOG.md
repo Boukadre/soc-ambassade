@@ -1,6 +1,15 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.16.0] - 2026-10-24
+### Added
+- Terminaison TLS sur le proxy (port 443 du conteneur, publié sur 8444), HTTP conservé ; certificat auto-signé généré par `scripts/gen-tls.sh` (appelé par `bootstrap.sh`, clé ignorée par Git).
+- En-têtes `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` ; `server_tokens off` ; `X-Powered-By` masqué.
+- `SOC_BIND_ADDR` (compose) : adresse d'écoute du proxy, `127.0.0.1` par défaut.
+- `tests/security/https-proxy.sh`, intégré à `tests/run-all.sh` (14 tests).
+### Known issues
+- Voir `docs/known-limitations.md` (section HTTPS).
+
 ## [0.15.0] - 2026-10-24
 ### Fixed
 - `soc/http-sqli-probing` : contournements par encodage corrigés. Avant correctif, `cscli explain` ne comptait pas 4 variantes sur 7 (`+`, `%2B`, `/**/`, double encodage). Le filtre normalise désormais l'argument (double `QueryUnescape`) et applique une regex ancrée sur `union ... select`, en plus de la liste de motifs du hub.

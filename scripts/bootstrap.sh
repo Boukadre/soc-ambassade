@@ -17,4 +17,5 @@ if [ ! -f "$IU" ]; then
   cp "$IU.example" "$IU"
   echo "créé $IU (hachés PAR DÉFAUT : changer les mots de passe, voir infra/wazuh/README.md)"
 fi
+./scripts/gen-tls.sh
 echo "bootstrap OK"
