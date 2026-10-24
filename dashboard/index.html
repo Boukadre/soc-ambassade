@@ -103,6 +103,22 @@ header.top{position:relative;z-index:5;margin:0 0 20px;padding:12px 18px;border-
 .tech.cov{border-color:rgba(45,212,191,.45);box-shadow:0 0 18px rgba(45,212,191,.08)}
 .tech .id{font-family:ui-monospace,Menlo,monospace;font-weight:700}.tech .nm{color:var(--muted);font-size:12px;margin-bottom:8px}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin:6px 0}
+
+#toasts{position:fixed;right:18px;bottom:18px;z-index:20;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{min-width:280px;max-width:380px;padding:12px 16px;border-radius:14px;background:rgba(14,19,34,.82);border:1px solid rgba(212,175,106,.45);backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.5);animation:tin .35s ease both}
+.toast.out{animation:tout .35s ease both}
+.toast b{display:block;color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px}
+.toast span{font-size:13px}
+@keyframes tin{from{opacity:0;transform:translateX(30px)}}
+@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+tr.new td{background:rgba(212,175,106,.08)}tr.new td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+body.intro .fill{transform-origin:left;animation:grow 1s cubic-bezier(.2,.7,.2,1) .25s both}
+.logo{cursor:pointer}
+body.intro .card{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+body.intro .grid .card:nth-child(2){animation-delay:.12s}body.intro .grid .card:nth-child(3){animation-delay:.24s}body.intro .grid .card:nth-child(4){animation-delay:.36s}
+@media (prefers-reduced-motion:reduce){html:not(.motion) .toast,html:not(.motion) body.intro .card,html:not(.motion) body.intro .fill{animation:none}}
 </style>
 </head>
 <body>
@@ -279,6 +295,56 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 async function tick(){try{const r=await fetch('data.json?'+Date.now(),{cache:'no-store'});render(await r.json())}catch(e){const l=$('#live');l.textContent='Collecteur injoignable';l.className='pill bad'}}
 try{const s=localStorage.getItem('soc-tab');if(s==='mitre')tab(s)}catch(e){}
 tick();setInterval(tick,5000);setInterval(()=>{$('#clock').textContent=new Date().toLocaleTimeString('fr-FR')},1000);
+
+(function(){
+  const force=/[?&]motion=1/.test(location.search);if(force)document.documentElement.classList.add('motion');
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches&&!force;
+  const seen=new Set(),fresh=new Map();let first=true;
+  const key=e=>e.ts+'|'+e.attacker_ip+'|'+e.rule_id;
+  const host=document.createElement('div');host.id='toasts';document.body.append(host);
+  document.body.classList.add('intro');setTimeout(()=>document.body.classList.remove('intro'),1500);
+  function toast(e){
+    const c=document.createElement('div');c.className='toast';
+    const m=METH[String(e.rule_id)]||String(e.rule_id||'Alerte');
+    const d=(DEC[e.decision]||[e.decision||'—'])[0];
+    const b=document.createElement('b');b.textContent='Nouvelle décision';
+    const s=document.createElement('span');s.textContent=m+' · '+(e.attacker_ip||'impact serveur')+' → '+d;
+    c.append(b,s);host.append(c);
+    setTimeout(()=>{c.classList.add('out');setTimeout(()=>c.remove(),400)},7000);
+  }
+  function countUp(){
+    if(reduce)return;
+    document.querySelectorAll('#kpis .big').forEach(b=>{
+      const txt=b.textContent,m=txt.match(/\d+(\.\d+)?/);if(!m)return;
+      const to=parseFloat(m[0]),dec=m[1]?m[1].length-1:0,pre=txt.slice(0,m.index),post=txt.slice(m.index+m[0].length),t0=performance.now();
+      (function step(n){const k=Math.min(1,(n-t0)/1400),e=1-Math.pow(1-k,3);b.textContent=pre+(to*e).toFixed(dec)+post;if(k<1)requestAnimationFrame(step);else b.textContent=txt})(t0);
+    });
+  }
+  window.__countUp=countUp;
+  function live(d){
+    const J=d.journal||[],news=[];
+    J.forEach(e=>{const k=key(e);if(!seen.has(k)){seen.add(k);if(!first){news.push(e);fresh.set(k,Date.now())}}});
+    news.slice(0,3).forEach(toast);
+    if(news.length>3){const e={ts:'',attacker_ip:'',rule_id:'',decision:''};const c=document.createElement('div');c.className='toast';const s=document.createElement('span');s.textContent='+ '+(news.length-3)+' autre(s) décision(s)';c.append(s);host.append(c);setTimeout(()=>c.remove(),7000)}
+    const rows=$('#inc').children;
+    J.slice(PAGE*PER,PAGE*PER+PER).forEach((e,i)=>{const t=fresh.get(key(e));if(t&&Date.now()-t<20000&&rows[i])rows[i].classList.add('new')});
+    if(first){countUp();first=false}
+  }
+  const _render=render;
+  render=function(d){_render(d);try{live(d)}catch(x){console.error(x)}};
+  const pill=document.createElement('span');pill.className='pill';pill.id='lastatk';pill.textContent='Dernière attaque : —';
+  const clk=$('#clock');if(clk)clk.parentNode.insertBefore(pill,clk);
+  setInterval(()=>{
+    if(!D||!D.journal||!D.journal.length)return;
+    const ts=Math.max(...D.journal.map(e=>new Date(e.ts).getTime()).filter(x=>!isNaN(x)));
+    const s=Math.max(0,Math.round((Date.now()-ts)/1000));
+    const ago=s<60?s+' s':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':Math.floor(s/86400)+' j';
+    pill.textContent='Dernière attaque : il y a '+ago;pill.className='pill'+(s<300?' bad':'');
+  },1000);
+})();
+
+function replayIntro(){const b=document.body;b.classList.remove('intro');void b.offsetWidth;b.classList.add('intro');if(window.__countUp)window.__countUp();setTimeout(()=>b.classList.remove('intro'),2200)}
+(function(){const l=document.querySelector('.logo');if(l){l.title="Rejouer l'animation";l.onclick=replayIntro}})();
 </script>
 </body>
 </html>
