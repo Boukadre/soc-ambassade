@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.." || exit 2
 TESTS=(
   "block-api|host|tests/security/block-api.sh|-|API de blocage"
   "isolator-api|host|tests/security/isolator-api.sh|-|API d'isolation"
+  "benign-traffic|host|tests/security/benign-traffic.sh|-|Trafic légitime : aucun faux positif"
   "webhook-auth|host|tests/security/webhook-auth.sh|T1190|Authentification des webhooks n8n"
   "https-proxy|host|tests/security/https-proxy.sh|T1040|Proxy TLS et en-têtes de sécurité"
   "crowdsec-link|host|tests/security/crowdsec-wazuh-link.sh|T1190|Lien WAF (CrowdSec) vers SIEM (Wazuh)"
