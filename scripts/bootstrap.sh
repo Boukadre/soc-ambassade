@@ -19,4 +19,5 @@ if [ ! -f "$IU" ]; then
 fi
 ./scripts/gen-tls.sh
 ./scripts/gen-webhook-token.sh
+./scripts/gen-cti-bouncer.sh
 echo "bootstrap OK"

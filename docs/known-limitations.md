@@ -169,3 +169,10 @@ défaut seraient conservées.
 - **Transport en HTTP** entre conteneurs (`soc-app-net`) : le jeton n'est pas chiffré en transit.
 - **`tests/ai/eval.py`** envoie le jeton mais n'a pas été relancé après le changement (il consomme des appels Gemini).
 - **Avant correctif** : un appel sans jeton depuis un conteneur de `soc-app-net` avait suffi à faire bloquer une IP (203.0.113.77, adresse de documentation).
+
+## Enrichissement CTI
+- **Source unique** : la blocklist communautaire CrowdSec (interrogée en local). Ni AbuseIPDB ni VirusTotal, qui exigent une clé externe. Une IP absente de la liste n'est pas pour autant sûre.
+- **IP privées non couvertes** : l'attaquant du labo (172.19.0.x) reçoit « non applicable ». La démonstration de l'enrichissement utilise une IP publique de la blocklist, par payload JSON, sans aucun trafic vers elle.
+- **Alertes d'impact sans IP** (100200, 100201) : la LAPI répond 500 à une IP vide ; l'erreur est tolérée (3 s) et aucun fait CTI n'est ajouté.
+- **Credential n8n manuel** : `CrowdSec CTI` doit être créé à la main après `gen-cti-bouncer.sh`.
+- **Journal des décisions** : une première exécution n'a pas laissé d'entrée au journal alors qu'une seconde l'a fait. Cause non élucidée ; hypothèse non prouvée : écritures concurrentes des données statiques n8n.

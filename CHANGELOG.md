@@ -1,6 +1,16 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.18.0] - 2026-10-24
+### Added
+- Enrichissement CTI avant le triage IA (slide 72) : nœuds `Enrichir CTI` et `Ajouter fait CTI` interrogent l'API locale CrowdSec (blocklist communautaire) et ajoutent un fait au prompt et à l'alerte TheHive. IP privée : « non applicable » ; source indisponible : signalé.
+- `scripts/gen-cti-bouncer.sh` : clé de lecture dédiée (bouncer `soc-cti`) dans `infra/.env`. Le credential n8n `CrowdSec CTI` (Header Auth `X-Api-Key`) se crée à la main.
+- `tests/security/cti-enrichment.sh` (à la demande, 1 appel Gemini, hors `run-all`).
+### Changed
+- Triage : limite de faits envoyés à l'IA portée de 8 à 9.
+### Known issues
+- Voir `docs/known-limitations.md` (section CTI).
+
 ## [0.17.0] - 2026-10-24
 ### Security
 - Authentification par en-tête `X-SOC-Token` sur les 4 webhooks n8n. Avant : un appel sans jeton depuis un conteneur du réseau applicatif suffisait à faire bloquer une IP. Après : 403 sans jeton ou avec un mauvais jeton, 200 avec le bon.

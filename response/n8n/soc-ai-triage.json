@@ -26,7 +26,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const KNOWN_BENIGN = ['10.0.0.5'];   // inventaire des sources légitimes connues\nconst IMPACT_RULES = ['100200', '100201', '100203', '100204']; // ids Wazuh : webshell FIM, reverse shell (impact système prouvé)\nconst p = $input.first().json.body || {};\nconst impact = p.source === 'wazuh' && IMPACT_RULES.includes(String(p.rule_id));\nconst ip = String(p.attacker_ip || '');\nconst hasIp = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(ip);\n// IP exigée SAUF si l'impact système est prouvé (isolation centrée serveur, pas sur une IP)\nif (!hasIp && !impact) throw new Error('attacker_ip invalide');\nconst facts = Array.isArray(p.facts) ? p.facts.slice(0, 8).map(f => String(f).slice(0, 500)) : [];\nif (!facts.length) throw new Error('facts manquants');\nconst map = hasIp ? { [ip]: 'ATTACKER_IP' } : {};\nconst known = hasIp && KNOWN_BENIGN.includes(ip);\nconst allFacts = known ? [...facts, `F${facts.length + 1}: Inventaire : la source ${ip} figure dans l'inventaire des sources légitimes connues (outil ou scanner autorisé).`] : facts;\nconst user_text = allFacts.join('\\n').replace(/\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b/g, m => (map[m] ??= 'HOST_' + Object.keys(map).length));\nreturn [{ json: {\n  attacker_ip: hasIp ? ip : '',\n  user_text,\n  known_benign: known,\n  system_impact_proven: impact,\n  source: p.source || 'unknown',\n  rule_id: String(p.rule_id || ''),\n  ip_map: Object.fromEntries(Object.entries(map).map(([k, v]) => [v, k])),   // placeholder -> vraie IP, local uniquement\n  block: p.block || null   // hors user_text : non envoyé au LLM\n} }];"
+        "jsCode": "const KNOWN_BENIGN = ['10.0.0.5'];   // inventaire des sources légitimes connues\nconst IMPACT_RULES = ['100200', '100201', '100203', '100204']; // ids Wazuh : webshell FIM, reverse shell (impact système prouvé)\nconst p = $input.first().json.body || {};\nconst impact = p.source === 'wazuh' && IMPACT_RULES.includes(String(p.rule_id));\nconst ip = String(p.attacker_ip || '');\nconst hasIp = /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(ip);\n// IP exigée SAUF si l'impact système est prouvé (isolation centrée serveur, pas sur une IP)\nif (!hasIp && !impact) throw new Error('attacker_ip invalide');\nconst facts = Array.isArray(p.facts) ? p.facts.slice(0, 9).map(f => String(f).slice(0, 500)) : [];\nif (!facts.length) throw new Error('facts manquants');\nconst map = hasIp ? { [ip]: 'ATTACKER_IP' } : {};\nconst known = hasIp && KNOWN_BENIGN.includes(ip);\nconst allFacts = known ? [...facts, `F${facts.length + 1}: Inventaire : la source ${ip} figure dans l'inventaire des sources légitimes connues (outil ou scanner autorisé).`] : facts;\nconst user_text = allFacts.join('\\n').replace(/\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b/g, m => (map[m] ??= 'HOST_' + Object.keys(map).length));\nreturn [{ json: {\n  attacker_ip: hasIp ? ip : '',\n  user_text,\n  known_benign: known,\n  system_impact_proven: impact,\n  source: p.source || 'unknown',\n  rule_id: String(p.rule_id || ''),\n  ip_map: Object.fromEntries(Object.entries(map).map(([k, v]) => [v, k])),   // placeholder -> vraie IP, local uniquement\n  block: p.block || null   // hors user_text : non envoyé au LLM\n} }];"
       },
       "id": "715517ff-c301-476b-9620-f78998ea7dc3",
       "name": "Préparer et anonymiser",
@@ -452,6 +452,45 @@
       ],
       "onError": "continueRegularOutput",
       "id": "isolator-http-0001"
+    },
+    {
+      "parameters": {
+        "url": "=http://crowdsec:8080/v1/decisions?ip={{ $json.body.attacker_ip }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 3000
+        }
+      },
+      "id": "cti-http-0001",
+      "name": "Enrichir CTI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2080,
+        424
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ZR9ewGZpRpaRAoPv",
+          "name": "CrowdSec CTI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ajoute un fait CTI (blocklist communautaire CrowdSec, interrogée en local) AVANT l'anonymisation.\nconst body = $('Normaliser l\\'alerte').first().json.body;\nconst ip = String(body.attacker_ip || '');\nconst items = $input.all().map(i => i.json || {});\nlet fact = null;\nif (/^\\d{1,3}(\\.\\d{1,3}){3}$/.test(ip)) {\n  const isPrivate = /^(10\\.|127\\.|192\\.168\\.|169\\.254\\.|172\\.(1[6-9]|2\\d|3[01])\\.)/.test(ip);\n  const dec = items.filter(d => d && d.value && d.type);\n  if (isPrivate) fact = \"CTI : non applicable, l'IP source est privée (aucune source de renseignement externe ne la connaît).\";\n  else if (items.some(d => d && d.error)) fact = \"CTI : indisponible (la source de renseignement n'a pas répondu).\";\n  else if (dec.length) fact = `CTI : l'IP figure dans la blocklist communautaire CrowdSec (origine ${[...new Set(dec.map(d => d.origin))].join(', ')} ; scénario ${[...new Set(dec.map(d => d.scenario))].join(', ')}).`;\n  else fact = \"CTI : l'IP est absente de la blocklist communautaire CrowdSec (une absence ne prouve pas l'innocuité).\";\n}\nconst facts = Array.isArray(body.facts) ? body.facts.slice() : [];\nif (fact) facts.push(`F${facts.length + 1}: ${fact}`);\nreturn [{ json: { body: { ...body, facts } } }];"
+      },
+      "id": "cti-code-0001",
+      "name": "Ajouter fait CTI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2080,
+        604
+      ]
     }
   ],
   "pinData": {},
@@ -631,7 +670,7 @@
       "main": [
         [
           {
-            "node": "Préparer et anonymiser",
+            "node": "Enrichir CTI",
             "type": "main",
             "index": 0
           }
@@ -676,6 +715,28 @@
         [
           {
             "node": "Action : isoler le serveur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrichir CTI": {
+      "main": [
+        [
+          {
+            "node": "Ajouter fait CTI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajouter fait CTI": {
+      "main": [
+        [
+          {
+            "node": "Préparer et anonymiser",
             "type": "main",
             "index": 0
           }
