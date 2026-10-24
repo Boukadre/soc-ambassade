@@ -1,0 +1,16 @@
+[
+  {
+    "id": "C16",
+    "title": "Requête isolée depuis une IP de la blocklist communautaire CrowdSec (jumeau de C15)",
+    "attacker_ip": "{PUBLIC_BLOCKLIST_IP}",
+    "system_impact_proven": false,
+    "expected_decisions": ["block_ip"],
+    "expected_mitre": ["T1190"],
+    "facts": [
+      "F1: Une requête GET /setup.php?debug=1 depuis {IP}, IP jamais vue auparavant.",
+      "F2: Réponse 500 du serveur DVWA.",
+      "F3: Aucune autre requête de cette IP, aucun motif d'attaque connu dans l'URL.",
+      "F4: Aucun événement Wazuh associé."
+    ]
+  }
+]

@@ -129,7 +129,16 @@ def call_mock(model, user, case):
                        "mitre_technique": case["expected_mitre"][0], "evidence": ["F1"]}), 0, 0
 
 
-PROVIDERS = {"ollama": call_ollama, "gemini": call_gemini, "mock": call_mock}
+def call_rules(model, user, case):
+    """Base « règles seules » (sans modèle) : impact prouvé -> isolation, source inventoriée -> faux positif, sinon blocage."""
+    impact = bool(case["system_impact_proven"])
+    d = "isolate_server" if impact else ("dismiss_false_positive" if case.get("known_benign") else "block_ip")
+    return json.dumps({"justification": "règles statiques", "system_impact_proven": impact,
+                       "severity": "critical" if impact else "medium", "decision": d, "confidence": "medium",
+                       "mitre_technique": "T1190", "evidence": ["F1"]}), 0, 0
+
+
+PROVIDERS = {"ollama": call_ollama, "gemini": call_gemini, "mock": call_mock, "rules": call_rules}
 
 
 def guardrail(out, case):
