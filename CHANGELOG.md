@@ -1,6 +1,15 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.15.0] - 2026-10-24
+### Fixed
+- `soc/http-sqli-probing` : contournements par encodage corrigés. Avant correctif, `cscli explain` ne comptait pas 4 variantes sur 7 (`+`, `%2B`, `/**/`, double encodage). Le filtre normalise désormais l'argument (double `QueryUnescape`) et applique une regex ancrée sur `union ... select`, en plus de la liste de motifs du hub.
+- Classification MITRE du scénario harmonisée sur T1190 (ancien T1595.002).
+### Added
+- `tests/attacks/03c-sqli-probing.sh` : test à verdict des évasions SQLi contre le démon réel (blocage en 2 s), intégré à `tests/run-all.sh`.
+### Known issues
+- Voir `docs/known-limitations.md` (faux positif `trade union select`).
+
 ## [0.14.0] - 2026-10-24
 ### Added
 - `tests/run-all.sh` : régression de bout en bout (13 scénarios, nettoyage entre chaque, rapport JSON et Markdown dans `docs/test-runs/`).

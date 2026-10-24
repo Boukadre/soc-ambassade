@@ -149,3 +149,8 @@ défaut seraient conservées.
 - **Blackhole CrowdSec de 60 s** (`soc/http-cmdi-probing`) : une IP qui réessaie dans la minute ne produit pas de nouvelle alerte. En conditions normales la première alerte bloque l'IP. `run-all.sh` espace donc `crowdsec-link` et `cmdi`.
 - **Blocages asynchrones** : un blocage (CrowdSec/Wazuh → n8n → proxy) peut arriver après un déblocage. Le harnais utilise `settle_unblock`.
 - **Déduplication n8n (10 min)** : un test relancé pour la même règle dans les 10 min peut ne pas déclencher de blocage. `run-all.sh` refuse de démarrer avant 10 min.
+
+## Détection SQLi (`soc/http-sqli-probing`)
+- **Faux positif connu** : un texte légitime contenant « union » puis « select » dans cet ordre (ex. `trade+union+select+committee`) est compté. Borné par le seuil du scénario (3 requêtes distinctes). Resserrer davantage (ex. exiger `from`) risquerait de rater de vraies attaques : non mesuré.
+- **Évasions non couvertes (non testées)** : commentaires MySQL `/*!50000union*/`, `UNION` fragmenté par des caractères nuls, charset exotiques. La couverture mesurée est : `+`, `%2B`, `/**/`, double encodage, casse mixte, `%20`.
+- **Détection réactive** : la première requête passe avant le blocage, comme pour les autres scénarios.
