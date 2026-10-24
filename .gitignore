@@ -22,3 +22,4 @@ tests/results/
 infra/nginx/tls/
 infra/wazuh/n8n-token
 infra/crowdsec/http-n8n.yaml
+dashboard/data.json
