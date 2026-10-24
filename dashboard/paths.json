@@ -1,0 +1,454 @@
+{
+ "nodes": {
+  "attacker": {
+   "label": "Attaquant",
+   "zone": "edge"
+  },
+  "proxy": {
+   "label": "Proxy Nginx",
+   "zone": "edge"
+  },
+  "dvwa": {
+   "label": "DVWA",
+   "zone": "app"
+  },
+  "crowdsec": {
+   "label": "CrowdSec",
+   "zone": "detect"
+  },
+  "agent": {
+   "label": "Agents Wazuh",
+   "zone": "detect"
+  },
+  "wazuh": {
+   "label": "Wazuh",
+   "zone": "detect"
+  },
+  "clamav": {
+   "label": "ClamAV",
+   "zone": "detect"
+  },
+  "n8n": {
+   "label": "n8n",
+   "zone": "respond"
+  },
+  "cti": {
+   "label": "CTI",
+   "zone": "respond"
+  },
+  "ai": {
+   "label": "Triage IA",
+   "zone": "respond"
+  },
+  "blocklist": {
+   "label": "Blocage IP",
+   "zone": "respond"
+  },
+  "isolator": {
+   "label": "Isolateur",
+   "zone": "respond"
+  },
+  "quarantine": {
+   "label": "Quarantaine",
+   "zone": "respond"
+  },
+  "thehive": {
+   "label": "TheHive",
+   "zone": "respond"
+  }
+ },
+ "categories": {
+  "web": {
+   "label": "Attaque applicative web",
+   "edges": [
+    [
+     "attacker",
+     "proxy"
+    ],
+    [
+     "proxy",
+     "dvwa"
+    ],
+    [
+     "proxy",
+     "crowdsec"
+    ],
+    [
+     "crowdsec",
+     "n8n"
+    ],
+    [
+     "proxy",
+     "agent"
+    ],
+    [
+     "agent",
+     "wazuh"
+    ],
+    [
+     "wazuh",
+     "n8n"
+    ],
+    [
+     "n8n",
+     "cti"
+    ],
+    [
+     "n8n",
+     "ai"
+    ],
+    [
+     "n8n",
+     "blocklist"
+    ],
+    [
+     "blocklist",
+     "proxy"
+    ],
+    [
+     "n8n",
+     "thehive"
+    ]
+   ],
+   "scenarios": [
+    {
+     "id": "bruteforce",
+     "label": "Brute force",
+     "rules": [
+      "100100",
+      "100101"
+     ],
+     "drop": [
+      [
+       "proxy",
+       "crowdsec"
+      ],
+      [
+       "crowdsec",
+       "n8n"
+      ]
+     ]
+    },
+    {
+     "id": "xss",
+     "label": "XSS",
+     "rules": [
+      "crowdsecurity/http-xss-probbing",
+      "crowdsecurity/http-xss-probing"
+     ],
+     "drop": [
+      [
+       "proxy",
+       "agent"
+      ],
+      [
+       "agent",
+       "wazuh"
+      ],
+      [
+       "wazuh",
+       "n8n"
+      ]
+     ]
+    },
+    {
+     "id": "sqli",
+     "label": "Injection SQL",
+     "rules": [
+      "soc/http-sqli-probing"
+     ],
+     "drop": [
+      [
+       "proxy",
+       "agent"
+      ],
+      [
+       "agent",
+       "wazuh"
+      ],
+      [
+       "wazuh",
+       "n8n"
+      ]
+     ]
+    },
+    {
+     "id": "cmdi",
+     "label": "Injection de commande",
+     "rules": [
+      "soc/http-cmdi-probing"
+     ],
+     "drop": [
+      [
+       "proxy",
+       "agent"
+      ],
+      [
+       "agent",
+       "wazuh"
+      ],
+      [
+       "wazuh",
+       "n8n"
+      ]
+     ]
+    }
+   ]
+  },
+  "server": {
+   "label": "Impact sur le serveur",
+   "edges": [
+    [
+     "attacker",
+     "proxy"
+    ],
+    [
+     "proxy",
+     "dvwa"
+    ],
+    [
+     "dvwa",
+     "agent"
+    ],
+    [
+     "clamav",
+     "agent"
+    ],
+    [
+     "agent",
+     "wazuh"
+    ],
+    [
+     "wazuh",
+     "n8n"
+    ],
+    [
+     "n8n",
+     "ai"
+    ],
+    [
+     "n8n",
+     "blocklist"
+    ],
+    [
+     "n8n",
+     "isolator"
+    ],
+    [
+     "isolator",
+     "quarantine"
+    ],
+    [
+     "quarantine",
+     "dvwa"
+    ],
+    [
+     "n8n",
+     "thehive"
+    ]
+   ],
+   "scenarios": [
+    {
+     "id": "webshell",
+     "label": "Upload frauduleux + webshell",
+     "rules": [
+      "100200"
+     ],
+     "drop": [
+      [
+       "clamav",
+       "agent"
+      ]
+     ]
+    },
+    {
+     "id": "malware",
+     "label": "Malware",
+     "rules": [
+      "100203"
+     ]
+    },
+    {
+     "id": "outbound",
+     "label": "Reverse shell",
+     "rules": [
+      "100201"
+     ],
+     "drop": [
+      [
+       "clamav",
+       "agent"
+      ],
+      [
+       "proxy",
+       "dvwa"
+      ],
+      [
+       "attacker",
+       "proxy"
+      ]
+     ],
+     "add": [
+      [
+       "dvwa",
+       "attacker"
+      ]
+     ]
+    }
+   ]
+  },
+  "dos": {
+   "label": "Déni de service",
+   "edges": [
+    [
+     "attacker",
+     "proxy"
+    ],
+    [
+     "proxy",
+     "crowdsec"
+    ],
+    [
+     "proxy",
+     "agent"
+    ],
+    [
+     "agent",
+     "wazuh"
+    ],
+    [
+     "crowdsec",
+     "n8n"
+    ],
+    [
+     "wazuh",
+     "n8n"
+    ],
+    [
+     "n8n",
+     "ai"
+    ],
+    [
+     "n8n",
+     "blocklist"
+    ],
+    [
+     "blocklist",
+     "proxy"
+    ],
+    [
+     "n8n",
+     "isolator"
+    ],
+    [
+     "isolator",
+     "quarantine"
+    ],
+    [
+     "n8n",
+     "thehive"
+    ]
+   ],
+   "scenarios": [
+    {
+     "id": "flood",
+     "label": "Flood HTTP",
+     "rules": [
+      "soc/http-flood",
+      "100112"
+     ],
+     "drop": [
+      [
+       "proxy",
+       "agent"
+      ],
+      [
+       "agent",
+       "wazuh"
+      ],
+      [
+       "wazuh",
+       "n8n"
+      ],
+      [
+       "n8n",
+       "isolator"
+      ],
+      [
+       "isolator",
+       "quarantine"
+      ]
+     ]
+    },
+    {
+     "id": "dos-5xx",
+     "label": "DoS avec impact (5xx)",
+     "rules": [
+      "100204",
+      "100103"
+     ],
+     "drop": [
+      [
+       "proxy",
+       "crowdsec"
+      ],
+      [
+       "crowdsec",
+       "n8n"
+      ]
+     ]
+    },
+    {
+     "id": "slowloris",
+     "label": "Slowloris",
+     "rules": [
+      "100205"
+     ],
+     "drop": [
+      [
+       "proxy",
+       "crowdsec"
+      ],
+      [
+       "crowdsec",
+       "n8n"
+      ],
+      [
+       "n8n",
+       "isolator"
+      ],
+      [
+       "isolator",
+       "quarantine"
+      ]
+     ]
+    }
+   ]
+  },
+  "benign": {
+   "label": "Trafic légitime",
+   "edges": [
+    [
+     "attacker",
+     "proxy"
+    ],
+    [
+     "proxy",
+     "dvwa"
+    ]
+   ],
+   "scenarios": [
+    {
+     "id": "benign-traffic",
+     "label": "Navigation normale",
+     "rules": []
+    }
+   ]
+  }
+ },
+ "test_rules": [
+  "ab-eval",
+  "cti-test",
+  "manual"
+ ]
+}
