@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # Remet le labo « prêt à être attaqué » : blocklist vidée, bans locaux CrowdSec supprimés (jamais ceux de la communauté), DVWA libéré.
-# Usage : ./scripts/soc-reset.sh [IP|--fresh]
+# Usage : ./scripts/soc-reset.sh [IP|--keep]
 #   IP       libère uniquement cette IP (les autres attaquants restent bloqués)
-#   --fresh  redémarre aussi CrowdSec, pour tenter de vider son blackhole de 60 s (non vérifié)
+#   (défaut) reset global + redémarrage de CrowdSec (vide les blackholes : mesuré)
+#   --keep   reset global sans redémarrer CrowdSec
 set -u
 cd "$(dirname "$0")/.."
 . tests/lib/soc-lab.sh
-ONE=""; FRESH=0
+ONE=""; FRESH=1   # reset global : CrowdSec redémarré par défaut (blackhole mesuré : sans cela, la même attaque relancée aussitôt n'est pas bloquée)
 case "${1:-}" in
   '') ;;
   --fresh) FRESH=1 ;;
-  *) ONE=$1; printf '%s' "$ONE" | grep -qE '^([0-9]{1,3}\.){3}[0-9]{1,3}$' || { echo "usage : soc-reset.sh [IP|--fresh]"; exit 2; } ;;
+  --keep) FRESH=0 ;;
+  *) FRESH=0; ONE=$1; printf '%s' "$ONE" | grep -qE '^([0-9]{1,3}\.){3}[0-9]{1,3}$' || { echo "usage : soc-reset.sh [IP|--keep]"; exit 2; } ;;
 esac
 
 if [ -n "$ONE" ]; then
