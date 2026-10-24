@@ -20,6 +20,7 @@ B=$(docker exec proxy grep -cxF "$KALI_IP 1;" /etc/nginx/blocklist.conf 2>/dev/n
 D=$(( $(cnt 100110)-A110 + $(cnt 100111)-A111 + $(cnt 100112)-A112 + $(cnt 100101)-A101 ))
 CODE=$(docker exec kali curl -s -o /dev/null -m 5 -w '%{http_code}' http://proxy/login.php)
 echo "[*] $N requêtes légitimes depuis $KALI_IP ; alertes de détection : $D ; IP bloquée : ${B:-0}"
+echo "METRIC requests=$N"; echo "METRIC fp_alerts=$D"; echo "METRIC fp_blocked=${B:-0}"
 unblock_kali
 if [ "${B:-0}" = 0 ] && [ "$D" = 0 ] && [ "$CODE" != 403 ]; then echo "PASS : $N requêtes légitimes, 0 alerte, 0 blocage (faux positifs : 0/$N)"; exit 0; fi
 echo "FAIL : faux positif ($D alerte(s), blocage=${B:-0}, code final $CODE)"; exit 1

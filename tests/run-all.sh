@@ -63,7 +63,7 @@ between() {   # remet le labo dans un état neutre
 }
 trap 'echo; echo "interrompu : nettoyage"; between; exit 130' INT TERM
 
-printf 'id\tstatus\tcode\tduration\tmitre\tscenario\tverdict\n' > "$OUT/summary.tsv"
+printf 'id\tstatus\tcode\tduration\tmitre\tscenario\tverdict\tmetrics\n' > "$OUT/summary.tsv"
 FAILS=0
 for t in "${TESTS[@]}"; do
   IFS='|' read -r id where script mitre desc <<<"$t"
@@ -84,9 +84,12 @@ for t in "${TESTS[@]}"; do
   dur=$(( $(date +%s) - T0 ))
   [ "$id" = crowdsec-link ] && LINK_END=$(date +%s)
   verdict=$(grep -E '^(PASS|FAIL)' "$OUT/$id.log" | tail -1 | tr '\t|' '  ')
+  metrics=$(grep -E '^METRIC ' "$OUT/$id.log" | sed 's/^METRIC //' | tr '\n' ';')
+  resp=$(printf '%s' "$verdict" | grep -oE 'en [0-9]+ s' | head -1 | grep -oE '[0-9]+')
+  [ -n "$resp" ] && metrics="${metrics}resp_s=$resp;"
   if [ "$rc" = 0 ] && grep -q '^PASS' "$OUT/$id.log" && ! grep -q '^FAIL' "$OUT/$id.log"; then st=PASS; else st=FAIL; FAILS=$((FAILS+1)); fi
   printf '  %s (code %s, %s s) %s\n' "$st" "$rc" "$dur" "$verdict"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$st" "$rc" "$dur" "$mitre" "$desc" "$verdict" >> "$OUT/summary.tsv"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$st" "$rc" "$dur" "$mitre" "$desc" "$verdict" "$metrics" >> "$OUT/summary.tsv"
 done
 
 [ "$DRY" = 1 ] && { echo; echo "dry-run terminé (aucune attaque lancée)"; exit 0; }
@@ -95,7 +98,17 @@ date +%s > "$LAST"
 python3 - "$OUT/summary.tsv" "$TS" <<'PY'
 import csv, json, sys
 rows = list(csv.DictReader(open(sys.argv[1]), delimiter='\t')); ts = sys.argv[2]
-for r in rows: r['duration'] = int(r['duration'])
+for r in rows:
+    r['duration'] = int(r['duration'])
+    m = {}
+    for kv in (r.get('metrics') or '').split(';'):
+        if '=' in kv:
+            k, v = kv.split('=', 1)
+            try:
+                m[k] = float(v) if '.' in v else int(v)
+            except ValueError:
+                m[k] = v
+    r['metrics'] = m
 json.dump({'run': ts, 'results': rows}, open(f'docs/test-runs/run-{ts}.json', 'w'), ensure_ascii=False, indent=2)
 n = {s: sum(r['status'] == s for r in rows) for s in ('PASS', 'FAIL', 'SKIP')}
 md = [f'# Dernière régression : {ts}', '', f"PASS {n['PASS']} · FAIL {n['FAIL']} · SKIP {n['SKIP']}", '',

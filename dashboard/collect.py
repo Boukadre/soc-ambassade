@@ -108,9 +108,14 @@ def regression():
         return None
     d = json.load(open(files[-1]))
     rows = d["results"]
-    return {"run": d["run"], "pass": sum(r["status"] == "PASS" for r in rows), "fail": sum(r["status"] == "FAIL" for r in rows),
+    rs = [(r["id"], r["metrics"]["resp_s"]) for r in rows if r["status"] == "PASS" and r.get("metrics", {}).get("resp_s") is not None and r["id"] != "crowdsec-link"]
+    vals = sorted(v for _, v in rs)
+    resp = {"n": len(vals), "min": vals[0], "max": vals[-1], "median": vals[len(vals) // 2]} if vals else None
+    bm = next((r.get("metrics", {}) for r in rows if r["id"] == "benign-traffic"), {})
+    fp = {"requests": bm["requests"], "alerts": bm.get("fp_alerts", 0), "blocked": bm.get("fp_blocked", 0)} if "requests" in bm else None
+    return {"resp": resp, "fp": fp, "run": d["run"], "pass": sum(r["status"] == "PASS" for r in rows), "fail": sum(r["status"] == "FAIL" for r in rows),
             "skip": sum(r["status"] == "SKIP" for r in rows),
-            "tests": [{k: r[k] for k in ("id", "scenario", "mitre", "status", "duration")} for r in rows]}
+            "tests": [{**{k: r[k] for k in ("id", "scenario", "mitre", "status", "duration")}, "metrics": r.get("metrics", {})} for r in rows]}
 
 
 def ab():
