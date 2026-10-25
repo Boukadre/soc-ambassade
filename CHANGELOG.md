@@ -1,6 +1,15 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.24.0] - 2026-10-25
+### Added
+- Variante D du banc de mesure : Haiku 5.5 sur les 16 cas (`ab_eval.py --model haiku`, résultats `haiku_ab_*.json`), comparateur `ab_compare.py`, tableaux `docs/ai-haiku-ab-tables.md`.
+- Tableau de bord : source, date et effectif sous les cartes « faux positifs » et « alertes mal qualifiées ».
+### Changed
+- Le collecteur du tableau de bord relit le journal n8n toutes les 30 s au lieu de 5 s (moins d'exécutions n8n).
+### Known issues
+- C15 : Haiku choisit `block_ip` à chaque passage (3/3), le garde-fou ne le corrige pas. Voir `docs/known-limitations.md`.
+
 ## [0.23.0] - 2026-10-25
 ### Added
 - Repli IA : Haiku 5.5 prend le relais si Gemini échoue (nœuds `Décider repli`, `Gemini a échoué ?`, `Appel Haiku`, `Convertir Haiku`), mêmes garde-fous, `ai_model` et coût par modèle au journal.

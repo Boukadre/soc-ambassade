@@ -217,3 +217,10 @@ défaut seraient conservées.
 
 ## TheHive : mot de passe Cassandra par défaut
 - Constaté le 25/10 : le compte `cassandra` accepte le mot de passe par défaut (le healthcheck du compose l'utilise). Aucun port n'est publié sur l'hôte (`docker port` vide pour Cassandra et Elasticsearch) : le mot de passe n'est atteignable que depuis le réseau Docker de TheHive. Changement reporté : modifier ce mot de passe peut casser TheHive, dont les volumes ne doivent pas être recréés.
+
+## Comparaison Gemini / Haiku (banc de mesure, 25/10)
+- 16 cas, un passage complet chacun, plus 2 passages supplémentaires de Haiku sur C06 et C15. Décision brute identique sur 15 cas sur 16.
+- **C15 :** Haiku choisit `block_ip` à chaque passage (3/3), l'attendu est `escalate_human`, et le garde-fou de production ne le corrige pas (il ne traite que les `dismiss` sans inventaire). Sur ce cas, Haiku égale les règles seules. Le résultat de Gemini sur ce cas a varié entre passages.
+- Textes non ancrés (`grounded=false`) : 4/16 pour chaque modèle. Aucune preuve que Haiku hallucine moins. `grounded` est une vérification par motifs, pas un détecteur général d'hallucination.
+- Coût sur les mêmes faits : Gemini environ 0,0024 $ (calculé avec les prix du workflow), Haiku 0,0010 $ mesuré. Indicatif, un seul cas.
+- Un seul passage par cas, annotations écrites avant la mesure : aucune conclusion statistique. Haiku reste un repli, pas un remplaçant.
