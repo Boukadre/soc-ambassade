@@ -13,7 +13,8 @@ wait_running() {  # $1=conteneur $2=timeout(s)
 
 echo "== Prérequis"
 # Dossier écrit par CrowdSec (nobody:65534) et lu par l'agent Wazuh du proxy.
-mkdir -p data/crowdsec-alerts && chmod 777 data/crowdsec-alerts
+mkdir -p data/crowdsec-alerts
+[ "$(stat -c %u data/crowdsec-alerts)" = 65534 ] && [ "$(stat -c %a data/crowdsec-alerts)" = 755 ] || sudo sh -c 'chown 65534:65534 data/crowdsec-alerts && chmod 755 data/crowdsec-alerts'
 echo "== Réseaux";  ./scripts/create-networks.sh
 echo "== Wazuh";    docker compose --env-file "$ROOT/.env" -f infra/wazuh/docker-compose.yml up -d
 echo "== TheHive";  docker compose -f infra/thehive/docker-compose.yml up -d

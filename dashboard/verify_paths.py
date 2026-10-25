@@ -21,6 +21,9 @@ def reach(w, a, b):
             for t in o:
                 if t['node'] not in seen: seen.add(t['node']); st.append(t['node'])
     return b in seen
+nrm = next(n for n in TR['nodes'] if n['name'] == "Normaliser l'alerte")['parameters']['jsCode']
+IMPACT2 = set(re.findall(r"\d{6}", re.search(r"const IMPACT\s*=\s*\[([^\]]*)\]", nrm).group(1)))
+chk(IMPACT == IMPACT2, "n8n : listes d'impact identiques dans « Préparer et anonymiser » et « Normaliser l'alerte »")
 print('Active Response :', sorted(AR), '| règles d\'impact :', sorted(IMPACT))
 for w, a, b in [(BL,'Webhook Wazuh','Bloquer IP'),(BL,'Webhook CrowdSec','Bloquer IP'),(BL,'Bloquer IP','Résultat blocage'),(BL,'Résultat blocage','Triage IA'),
   (TR,'Webhook ai-triage','Enrichir CTI'),(TR,'Enrichir CTI','Appel Gemini'),(TR,'Appel Gemini','Garde-fous'),(TR,'Garde-fous','Appel isolator'),(TR,'Appel isolator','Journal des décisions'),(TR,'Journal des décisions','Créer alerte TheHive'),(TR,'Garde-fous','Créer alerte TheHive')]:

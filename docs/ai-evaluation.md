@@ -1,3 +1,5 @@
+> **ARCHIVE (17/10/2026)** : évaluation sur 12 cas, avant la CTI et avant les garde-fous actuels. La comparaison à jour (règles, modèle brut, production) est dans `docs/ai-ab-evaluation.md`. Relancer `tests/ai/eval.py` sans `--no-doc` réécrit ce fichier.
+
 # Évaluation de l'aide à la décision IA
 
 Généré par `tests/ai/eval.py` le 2026-10-17 13:21 UTC — commit `09afcdd` — modèle `gemini-3.8-flash`.

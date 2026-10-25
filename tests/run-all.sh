@@ -18,6 +18,7 @@ TESTS=(
   "bruteforce|host|tests/attacks/01b-bruteforce.sh|T1110.001|Brute force"
   "xss|kali|tests/attacks/02b-xss-probing.sh|T1190|XSS"
   "sqli|host|tests/attacks/03c-sqli-probing.sh|T1190|Injection SQL (évasions d'encodage)"
+  "sqli-https|host|tests/attacks/03d-sqli-https.sh|T1190|Injection SQL via HTTPS (terminaison TLS au proxy)"
   "cmdi|kali|tests/attacks/03b-cmdi-probing.sh|T1190|Injection de commande"
   "webshell|host|tests/attacks/07-upload-webshell-correlation.sh|T1190,T1505.003|Upload frauduleux + webshell"
   "malware|host|tests/attacks/08-upload-malware-eicar.sh|T1105,T1505.003|Malware (EICAR)"
