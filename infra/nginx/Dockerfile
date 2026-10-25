@@ -16,6 +16,8 @@ RUN awk '!done && /<\/ossec_config>/{print "  <localfile>\n    <log_format>json<
 
 COPY block-ip.sh /usr/local/bin/block-ip.sh
 RUN chmod +x /usr/local/bin/block-ip.sh
+COPY purge-blocklist.sh /usr/local/bin/purge-blocklist.sh
+RUN chmod +x /usr/local/bin/purge-blocklist.sh
 
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

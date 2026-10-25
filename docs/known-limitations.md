@@ -203,3 +203,8 @@ défaut seraient conservées.
 ## Détection XSS (scénario du hub `http-xss-probbing`)
 - Seau à fuite : capacité 5, fuite 1 événement/s, blackhole 5 min. Un attaquant qui envoie moins d'environ un payload distinct par seconde n'atteint jamais le seuil : **XSS lent non détecté par ce scénario**. Observé quand les 6 payloads du test sont partis à 1 s d'intervalle (aucune alerte).
 - Le test `02b` envoie donc ses payloads en parallèle. Le blackhole de 5 min reste un risque pour deux tests XSS rapprochés.
+
+## Expiration des blocages (TTL)
+- Défaut 900 s (`BLOCK_TTL_S`), purge toutes les 30 s dans le proxy : l'heure d'une IP est celle de sa première observation (précision ±30 s). Après un redémarrage du proxy, le compte à rebours repart de zéro (état dans `/tmp`).
+- La décision CrowdSec locale (4 h) n'est pas supprimée à l'expiration : le compteur « bans locaux » du tableau de bord peut rester supérieur à la blocklist du proxy.
+- `BLOCK_TTL_S` n'est pas encore passée par le compose : seule la valeur par défaut du script s'applique en production.
