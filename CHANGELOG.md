@@ -1,6 +1,16 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.23.0] - 2026-10-25
+### Added
+- Repli IA : Haiku 5.5 prend le relais si Gemini échoue (nœuds `Décider repli`, `Gemini a échoué ?`, `Appel Haiku`, `Convertir Haiku`), mêmes garde-fous, `ai_model` et coût par modèle au journal.
+- Expiration automatique des blocages (TTL 15 min, `purge-blocklist.sh`) et test `block-ttl`.
+- Test d'injection SQL en HTTPS (`03d`), contrôle de cohérence des listes d'impact et de la chaîne du repli dans `verify_paths.py`.
+### Changed
+- Tests 07/08 vers `tests/lib/soc-lab.sh` ; dossier `data/crowdsec-alerts` en 755.
+### Known issues
+- Voir `docs/known-limitations.md` (repli Haiku, TTL).
+
 ## [0.22.0] - 2026-10-25
 ### Added
 - Architecture animée pilotée par données (`dashboard/paths.json`, 11 scénarios, 4 catégories) et contrôle automatique `dashboard/verify_paths.py` (règles, workflows n8n, Active Response, agents), intégré à `tests/run-all.sh` (17 tests).
