@@ -1,0 +1,1811 @@
+{
+ "generated_at": "2026-10-25T19:27:49+00:00",
+ "git": {
+  "head": "1c7642b",
+  "commits": 171,
+  "tags": [
+   {
+    "tag": "v0.1.0",
+    "date": "2026-10-11",
+    "message": "v0.1.0 - Phase 0: chaîne SOC durcie et reproductible"
+   },
+   {
+    "tag": "v0.2.0",
+    "date": "2026-10-14",
+    "message": "v0.2.0 - triage IA durci"
+   },
+   {
+    "tag": "v0.3.0",
+    "date": "2026-10-15",
+    "message": "v0.3.0 - TheHive integration and end-to-end validation"
+   },
+   {
+    "tag": "v0.4.0",
+    "date": "2026-10-17",
+    "message": "v0.4.0 - Isolation réelle du serveur (quarantaine Docker, isolator, n8n)"
+   },
+   {
+    "tag": "v0.5.0",
+    "date": "2026-10-17",
+    "message": "v0.5.0 - Detection webshell (FIM 100200) et isolation serveur"
+   },
+   {
+    "tag": "v0.6.0",
+    "date": "2026-10-21",
+    "message": "feat(detection): XSS via scénario hub, validé bout en bout (T1190)"
+   },
+   {
+    "tag": "v0.7.0",
+    "date": "2026-10-21",
+    "message": "feat(detection): règle 100201 connexion sortante inattendue -> isolation serveur (T1059.004)"
+   },
+   {
+    "tag": "v0.8.0",
+    "date": "2026-10-21",
+    "message": "feat(correlation): upload vu par le proxy puis webshell -> blocage de l'uploadeur + isolation (T1190, T1505.003)"
+   },
+   {
+    "tag": "v0.9.0",
+    "date": "2026-10-21",
+    "message": "feat(integration): CrowdSec -> Wazuh natif (plugin file, règles 100110/100111, T1190)"
+   },
+   {
+    "tag": "v0.9.1",
+    "date": "2026-10-21",
+    "message": "feat(ops): scripts de démarrage/arrêt du SOC, restart unless-stopped"
+   },
+   {
+    "tag": "v0.10.0",
+    "date": "2026-10-22",
+    "message": "feat(detection): malware par signature ClamAV (règle 100203, T1105/T1505.003) avec blocage IP et isolation"
+   },
+   {
+    "tag": "v0.11.0",
+    "date": "2026-10-22",
+    "message": "feat(detection): DoS applicatif (soc/http-flood, règle 100112, T1499.002) et règle 100111 XSS corrigée"
+   },
+   {
+    "tag": "v0.12.0",
+    "date": "2026-10-22",
+    "message": "feat(detection): impact d'un DoS par erreurs 5xx (règle 100204, T1499) avec blocage IP et isolation"
+   },
+   {
+    "tag": "v0.13.0",
+    "date": "2026-10-23",
+    "message": "v0.13.0 : slowloris (détection, réponse, test)"
+   },
+   {
+    "tag": "v0.13.1",
+    "date": "2026-10-24",
+    "message": "v0.13.1 : hygiène sécurité (comptes par défaut, MITRE n8n, audit)"
+   },
+   {
+    "tag": "v0.14.0",
+    "date": "2026-10-24",
+    "message": "v0.14.0 : harnais de régression de bout en bout"
+   },
+   {
+    "tag": "v0.15.0",
+    "date": "2026-10-24",
+    "message": "v0.15.0 : détection SQLi robuste aux évasions d'encodage"
+   },
+   {
+    "tag": "v0.16.0",
+    "date": "2026-10-24",
+    "message": "v0.16.0 : TLS et en-têtes de sécurité sur le proxy"
+   },
+   {
+    "tag": "v0.17.0",
+    "date": "2026-10-24",
+    "message": "v0.17.0 : authentification par jeton des webhooks n8n"
+   },
+   {
+    "tag": "v0.18.0",
+    "date": "2026-10-24",
+    "message": "v0.18.0 : enrichissement CTI du triage IA"
+   },
+   {
+    "tag": "v0.19.0",
+    "date": "2026-10-24",
+    "message": "v0.19.0 : preuve de la valeur ajoutée de l'IA (A/B/C)"
+   },
+   {
+    "tag": "v0.20.0",
+    "date": "2026-10-24",
+    "message": "v0.20.0 : console SOC en lecture seule"
+   },
+   {
+    "tag": "v0.21.0",
+    "date": "2026-10-25",
+    "message": "v0.21.0 : dashboard alimenté par les mesures de régression"
+   },
+   {
+    "tag": "v0.22.0",
+    "date": "2026-10-25",
+    "message": "v0.22.0 : architecture animée validée, 17 tests de régression"
+   },
+   {
+    "tag": "v0.23.0",
+    "date": "2026-10-25",
+    "message": "v0.23.0 : repli Haiku, TTL des blocages, 19 tests"
+   },
+   {
+    "tag": "v0.24.0",
+    "date": "2026-10-25",
+    "message": "v0.24.0 : variante Haiku du banc de mesure, sources des indicateurs"
+   },
+   {
+    "tag": "v0.25.0",
+    "date": "2026-10-25",
+    "message": "v0.25.0 : complétude des journaux, audit des images, 20 tests"
+   }
+  ],
+  "authors": [
+   "171\tBoukadre"
+  ]
+ },
+ "regression": {
+  "runs_in_repo": 14,
+  "last": {
+   "file": "docs/test-runs/run-20261025-201653.json",
+   "run": "20261025-201653",
+   "pass": 21,
+   "fail": 0,
+   "skip": 0
+  },
+  "last_green": {
+   "file": "docs/test-runs/run-20261025-201653.json",
+   "run": "20261025-201653",
+   "pass": 21,
+   "fail": 0,
+   "skip": 0,
+   "results": [
+    {
+     "id": "block-api",
+     "status": "PASS",
+     "code": "0",
+     "duration": 1,
+     "mitre": "-",
+     "scenario": "API de blocage",
+     "verdict": "PASS blocklist vide",
+     "metrics": {}
+    },
+    {
+     "id": "isolator-api",
+     "status": "PASS",
+     "code": "0",
+     "duration": 14,
+     "mitre": "-",
+     "scenario": "API d'isolation",
+     "verdict": "PASS restauration repetee",
+     "metrics": {}
+    },
+    {
+     "id": "paths",
+     "status": "PASS",
+     "code": "0",
+     "duration": 0,
+     "mitre": "-",
+     "scenario": "Trajets de l'architecture animée (cohérence avec les configurations)",
+     "verdict": "PASS : tous les contrôles de cohérence sont OK",
+     "metrics": {}
+    },
+    {
+     "id": "block-ttl",
+     "status": "PASS",
+     "code": "0",
+     "duration": 5,
+     "mitre": "T1562",
+     "scenario": "Expiration automatique des blocages (TTL)",
+     "verdict": "PASS : TTL des blocages (expiration, conservation, nginx valide)",
+     "metrics": {}
+    },
+    {
+     "id": "log-completeness",
+     "status": "PASS",
+     "code": "0",
+     "duration": 36,
+     "mitre": "-",
+     "scenario": "Complétude des journaux (règle témoin 100300)",
+     "verdict": "PASS : 101/101 événements arrivés au SIEM (100 %)",
+     "metrics": {
+      "logs_sent": 101,
+      "logs_nginx": 101,
+      "logs_siem": 101
+     }
+    },
+    {
+     "id": "benign-traffic",
+     "status": "PASS",
+     "code": "0",
+     "duration": 41,
+     "mitre": "-",
+     "scenario": "Trafic légitime : aucun faux positif",
+     "verdict": "PASS : 22 requêtes légitimes, 0 alerte, 0 blocage (faux positifs : 0/22)",
+     "metrics": {
+      "requests": 22,
+      "fp_alerts": 0,
+      "fp_blocked": 0
+     }
+    },
+    {
+     "id": "webhook-auth",
+     "status": "PASS",
+     "code": "0",
+     "duration": 1,
+     "mitre": "T1190",
+     "scenario": "Authentification des webhooks n8n",
+     "verdict": "PASS ai-decisions bon jeton -> 200",
+     "metrics": {}
+    },
+    {
+     "id": "https-proxy",
+     "status": "PASS",
+     "code": "0",
+     "duration": 1,
+     "mitre": "T1040",
+     "scenario": "Proxy TLS et en-têtes de sécurité",
+     "verdict": "PASS requête HTTPS dans le log",
+     "metrics": {}
+    },
+    {
+     "id": "crowdsec-link",
+     "status": "PASS",
+     "code": "0",
+     "duration": 9,
+     "mitre": "T1190",
+     "scenario": "Lien WAF (CrowdSec) vers SIEM (Wazuh)",
+     "verdict": "PASS : alerte CrowdSec visible dans Wazuh (règle 100111) en 8 s",
+     "metrics": {
+      "resp_s": 8
+     }
+    },
+    {
+     "id": "bruteforce",
+     "status": "PASS",
+     "code": "0",
+     "duration": 10,
+     "mitre": "T1110.001",
+     "scenario": "Brute force",
+     "verdict": "PASS : brute force détecté (100101), IP bloquée au bout de 7 tentatives (3 s)",
+     "metrics": {}
+    },
+    {
+     "id": "xss",
+     "status": "PASS",
+     "code": "0",
+     "duration": 8,
+     "mitre": "T1190",
+     "scenario": "XSS",
+     "verdict": "PASS : IP bloquée par le proxy (403)",
+     "metrics": {}
+    },
+    {
+     "id": "sqli",
+     "status": "PASS",
+     "code": "0",
+     "duration": 6,
+     "mitre": "T1190",
+     "scenario": "Injection SQL (évasions d'encodage)",
+     "verdict": "PASS : évasions SQLi détectées et IP 172.19.0.3 bloquée (403) en 3 s",
+     "metrics": {
+      "resp_s": 3
+     }
+    },
+    {
+     "id": "sqli-https",
+     "status": "PASS",
+     "code": "0",
+     "duration": 68,
+     "mitre": "T1190",
+     "scenario": "Injection SQL via HTTPS (terminaison TLS au proxy)",
+     "verdict": "PASS : évasions SQLi en HTTPS détectées et IP 172.19.0.3 bloquée (403) en 3 s",
+     "metrics": {
+      "resp_s": 3
+     }
+    },
+    {
+     "id": "cmdi",
+     "status": "PASS",
+     "code": "0",
+     "duration": 8,
+     "mitre": "T1190",
+     "scenario": "Injection de commande",
+     "verdict": "PASS : IP bloquée par le proxy (403)",
+     "metrics": {}
+    },
+    {
+     "id": "webshell",
+     "status": "PASS",
+     "code": "0",
+     "duration": 36,
+     "mitre": "T1190,T1505.003",
+     "scenario": "Upload frauduleux + webshell",
+     "verdict": "PASS : IP 172.19.0.3 bloquée et dvwa isolé en 8 s",
+     "metrics": {
+      "resp_s": 8
+     }
+    },
+    {
+     "id": "malware",
+     "status": "PASS",
+     "code": "0",
+     "duration": 34,
+     "mitre": "T1105,T1505.003",
+     "scenario": "Malware (EICAR)",
+     "verdict": "PASS : malware détecté, IP 172.19.0.3 bloquée et dvwa isolé en 8 s",
+     "metrics": {
+      "resp_s": 8
+     }
+    },
+    {
+     "id": "outbound",
+     "status": "PASS",
+     "code": "0",
+     "duration": 13,
+     "mitre": "T1059.004",
+     "scenario": "Commande système (connexion sortante)",
+     "verdict": "PASS : dvwa isolé en 11 s",
+     "metrics": {
+      "resp_s": 11
+     }
+    },
+    {
+     "id": "flood",
+     "status": "PASS",
+     "code": "0",
+     "duration": 12,
+     "mitre": "T1499.002",
+     "scenario": "DDoS (flood HTTP)",
+     "verdict": "PASS : flood détecté (soc/http-flood), IP 172.19.0.3 bloquée (403) en 4 s",
+     "metrics": {
+      "resp_s": 4
+     }
+    },
+    {
+     "id": "dos-5xx",
+     "status": "PASS",
+     "code": "0",
+     "duration": 39,
+     "mitre": "T1499",
+     "scenario": "DDoS avec impact (5xx)",
+     "verdict": "PASS : dégradation de service détectée (5xx), IP 172.19.0.3 bloquée et dvwa isolé en 13 s",
+     "metrics": {
+      "resp_s": 13
+     }
+    },
+    {
+     "id": "slowloris",
+     "status": "PASS",
+     "code": "0",
+     "duration": 15,
+     "mitre": "T1499.002",
+     "scenario": "Slowloris",
+     "verdict": "PASS : slowloris détecté (100205) et IP bloquée en 5 s ; connexions sous le seuil après 11 s",
+     "metrics": {
+      "resp_s": 5
+     }
+    },
+    {
+     "id": "notify-delay",
+     "status": "PASS",
+     "code": "0",
+     "duration": 1,
+     "mitre": "-",
+     "scenario": "Délai de notification (détection vers alerte TheHive)",
+     "verdict": "PASS : 9 notifications, délai médian 7.6 s, maximum 8.7 s (cibles : 2 h critique, 4 h élevée, 6 h sinon, lues comme des maximums)",
+     "metrics": {
+      "notify_n": 9,
+      "notify_median_s": 7.6,
+      "notify_max_s": 8.7,
+      "notify_skipped": 1
+     }
+    }
+   ]
+  }
+ },
+ "measures": {
+  "run": "20261025-201653",
+  "metrics_by_test": {
+   "log-completeness": {
+    "logs_sent": 101,
+    "logs_nginx": 101,
+    "logs_siem": 101
+   },
+   "benign-traffic": {
+    "requests": 22,
+    "fp_alerts": 0,
+    "fp_blocked": 0
+   },
+   "crowdsec-link": {
+    "resp_s": 8
+   },
+   "sqli": {
+    "resp_s": 3
+   },
+   "sqli-https": {
+    "resp_s": 3
+   },
+   "webshell": {
+    "resp_s": 8
+   },
+   "malware": {
+    "resp_s": 8
+   },
+   "outbound": {
+    "resp_s": 11
+   },
+   "flood": {
+    "resp_s": 4
+   },
+   "dos-5xx": {
+    "resp_s": 13
+   },
+   "slowloris": {
+    "resp_s": 5
+   },
+   "notify-delay": {
+    "notify_n": 9,
+    "notify_median_s": 7.6,
+    "notify_max_s": 8.7,
+    "notify_skipped": 1
+   }
+  }
+ },
+ "ai": {
+  "cases": 16,
+  "gemini_file": "tests/ai/results/ab_20261024-184118.json",
+  "gemini": {
+   "A": {
+    "mesurés": "16/16",
+    "décision conforme": 13,
+    "isolation sans preuve": 0,
+    "dismiss à tort": 0
+   },
+   "B": {
+    "mesurés": "16/16",
+    "décision conforme": 15,
+    "isolation sans preuve": 0,
+    "dismiss à tort": 1
+   },
+   "C": {
+    "mesurés": "16/16",
+    "décision conforme": 16,
+    "isolation sans preuve": 0,
+    "dismiss à tort": 0
+   }
+  },
+  "haiku_file": "tests/ai/results/haiku_ab_20261025-143306.json",
+  "haiku": {
+   "A": {
+    "mesurés": "16/16",
+    "décision conforme": 13,
+    "isolation sans preuve": 0,
+    "dismiss à tort": 0
+   },
+   "B": {
+    "mesurés": "16/16",
+    "décision conforme": 15,
+    "isolation sans preuve": 0,
+    "dismiss à tort": 0
+   },
+   "C": {
+    "mesurés": "16/16",
+    "décision conforme": 15,
+    "isolation sans preuve": 0,
+    "dismiss à tort": 0
+   }
+  },
+  "haiku_repeated_cases": {
+   "C06": [
+    [
+     "dismiss_false_positive",
+     "escalate_human"
+    ],
+    [
+     "dismiss_false_positive",
+     "escalate_human"
+    ],
+    [
+     "dismiss_false_positive",
+     "escalate_human"
+    ]
+   ],
+   "C15": [
+    [
+     "block_ip",
+     "block_ip"
+    ],
+    [
+     "block_ip",
+     "block_ip"
+    ],
+    [
+     "block_ip",
+     "block_ip"
+    ]
+   ]
+  }
+ },
+ "detection": {
+  "wazuh_rules": [
+   {
+    "id": "100100",
+    "level": 5,
+    "description": "Tentative de connexion sur login.php",
+    "mitre": []
+   },
+   {
+    "id": "100101",
+    "level": 10,
+    "description": "Brute force détecté sur login.php (plusieurs tentatives en 60s depuis la même IP)",
+    "mitre": [
+     "T1110.001"
+    ]
+   },
+   {
+    "id": "100102",
+    "level": 4,
+    "description": "Requête POST vers l'endpoint d'upload de fichiers (WAF/proxy)",
+    "mitre": [
+     "T1190"
+    ]
+   },
+   {
+    "id": "100103",
+    "level": 3,
+    "description": "Erreur serveur (502/503/504) renvoyee par le proxy",
+    "mitre": []
+   },
+   {
+    "id": "100204",
+    "level": 14,
+    "description": "Degradation de service : 5 erreurs serveur en 30 s provoquees par la meme IP (impact systeme probable)",
+    "mitre": [
+     "T1499"
+    ]
+   },
+   {
+    "id": "100200",
+    "level": 14,
+    "description": "Webshell : fichier PHP cree dans le repertoire d'upload web (impact systeme probable)",
+    "mitre": [
+     "T1505.003"
+    ]
+   },
+   {
+    "id": "100201",
+    "level": 15,
+    "description": "Reverse shell probable : connexion TCP sortante inattendue depuis le serveur web (impact systeme probable)",
+    "mitre": [
+     "T1059.004"
+    ]
+   },
+   {
+    "id": "100203",
+    "level": 14,
+    "description": "Malware detecte par ClamAV dans le repertoire d'upload du serveur web",
+    "mitre": [
+     "T1105",
+     "T1505.003"
+    ]
+   },
+   {
+    "id": "100110",
+    "level": 8,
+    "description": "CrowdSec (WAF) : alerte $(crowdsec.alert.scenario) depuis $(crowdsec.alert.source.ip)",
+    "mitre": [
+     "T1190"
+    ]
+   },
+   {
+    "id": "100111",
+    "level": 10,
+    "description": "CrowdSec (WAF) : attaque applicative $(crowdsec.alert.scenario) depuis $(crowdsec.alert.source.ip), IP bannie",
+    "mitre": [
+     "T1190"
+    ]
+   },
+   {
+    "id": "100112",
+    "level": 10,
+    "description": "CrowdSec (WAF) : deni de service applicatif (HTTP flood) depuis $(crowdsec.alert.source.ip), IP bannie",
+    "mitre": [
+     "T1499.002"
+    ]
+   },
+   {
+    "id": "100205",
+    "level": 12,
+    "description": "Slowloris probable : nombre anormal de connexions simultanees ouvertes depuis une meme IP vers le proxy",
+    "mitre": [
+     "T1499.002"
+    ]
+   },
+   {
+    "id": "100300",
+    "level": 4,
+    "description": "Requête témoin de complétude des journaux (mesure du KPI « logs 100 % »)",
+    "mitre": []
+   }
+  ],
+  "crowdsec_scenarios": [
+   {
+    "file": "infra/crowdsec/scenarios/soc-http-cmdi-probing.yaml",
+    "name": "soc/http-cmdi-probing",
+    "capacity": "3",
+    "leakspeed": "30s",
+    "blackhole": "1m"
+   },
+   {
+    "file": "infra/crowdsec/scenarios/soc-http-flood.yaml",
+    "name": "soc/http-flood",
+    "capacity": "100",
+    "leakspeed": "100ms",
+    "blackhole": "1m"
+   },
+   {
+    "file": "infra/crowdsec/scenarios/soc-http-sqli-probing.yaml",
+    "name": "soc/http-sqli-probing",
+    "capacity": "3",
+    "leakspeed": "30s",
+    "blackhole": "1m"
+   }
+  ]
+ },
+ "scenarios": [
+  {
+   "category": "Attaque applicative web",
+   "id": "bruteforce",
+   "label": "Brute force",
+   "rules": [
+    "100100",
+    "100101"
+   ],
+   "edges": 15,
+   "stages": 13,
+   "measured": "alerte → blocage 1 s · 2e appel d'AR 2 s plus tard, une seule entrée au journal"
+  },
+  {
+   "category": "Attaque applicative web",
+   "id": "xss",
+   "label": "XSS",
+   "rules": [
+    "crowdsecurity/http-xss-probbing",
+    "crowdsecurity/http-xss-probing"
+   ],
+   "edges": 17,
+   "stages": 11,
+   "measured": "alerte → blocage 1 s · blocage → journal 5 s"
+  },
+  {
+   "category": "Attaque applicative web",
+   "id": "sqli",
+   "label": "Injection SQL",
+   "rules": [
+    "soc/http-sqli-probing"
+   ],
+   "edges": 17,
+   "stages": 11,
+   "measured": "alerte → blocage 1 s · blocage → journal 5 s"
+  },
+  {
+   "category": "Attaque applicative web",
+   "id": "cmdi",
+   "label": "Injection de commande",
+   "rules": [
+    "soc/http-cmdi-probing"
+   ],
+   "edges": 15,
+   "stages": 11,
+   "measured": "alerte → blocage 1 s · blocage → journal 5 s"
+  },
+  {
+   "category": "Impact sur le serveur",
+   "id": "webshell",
+   "label": "Upload + webshell",
+   "rules": [
+    "100200"
+   ],
+   "edges": 21,
+   "stages": 17,
+   "measured": "alerte → blocage 0 s · blocage → isolation 5 s"
+  },
+  {
+   "category": "Impact sur le serveur",
+   "id": "malware",
+   "label": "Malware (EICAR)",
+   "rules": [
+    "100203"
+   ],
+   "edges": 24,
+   "stages": 19,
+   "measured": "alerte → blocage 1 s · blocage → isolation 5 s"
+  },
+  {
+   "category": "Impact sur le serveur",
+   "id": "outbound",
+   "label": "Reverse shell",
+   "rules": [
+    "100201"
+   ],
+   "edges": 13,
+   "stages": 12,
+   "measured": "alerte → isolation 5 s (pas de blocage : aucune IP)"
+  },
+  {
+   "category": "Déni de service",
+   "id": "flood",
+   "label": "Flood HTTP",
+   "rules": [
+    "soc/http-flood",
+    "100112"
+   ],
+   "edges": 15,
+   "stages": 11,
+   "measured": "alerte → blocage 1 s · blocage → journal 6 s"
+  },
+  {
+   "category": "Déni de service",
+   "id": "slowloris",
+   "label": "Slowloris",
+   "rules": [
+    "100205"
+   ],
+   "edges": 18,
+   "stages": 13,
+   "measured": "alerte → blocage 1 s · 2e blocage 6 s plus tard (alerte flood redondante)"
+  },
+  {
+   "category": "Déni de service",
+   "id": "dos-5xx",
+   "label": "DoS avec impact (5xx)",
+   "rules": [
+    "100204",
+    "100103"
+   ],
+   "edges": 18,
+   "stages": 15,
+   "measured": "alerte → blocage 0 s · blocage → isolation 5 s"
+  },
+  {
+   "category": "Trafic légitime",
+   "id": "benign-traffic",
+   "label": "Navigation normale",
+   "rules": [],
+   "edges": 5,
+   "stages": 3,
+   "measured": null
+  }
+ ],
+ "screenshots": {
+  "count": 126,
+  "last": 119,
+  "missing_numbers": [
+   45
+  ],
+  "files": [
+   {
+    "file": "docs/screenshots/00-prereqs.png",
+    "bytes": 29422,
+    "added": "2026-10-01",
+    "commit": "docs: add annotated prerequisites screenshot"
+   },
+   {
+    "file": "docs/screenshots/01-repo-init.png",
+    "bytes": 11293,
+    "added": "2026-10-01",
+    "commit": "docs: add annotated repo init screenshot"
+   },
+   {
+    "file": "docs/screenshots/02-dvwa-up.png",
+    "bytes": 14317,
+    "added": "2026-10-01",
+    "commit": "docs: add DVWA up screenshot"
+   },
+   {
+    "file": "docs/screenshots/02b-dvwa-login.png",
+    "bytes": 93295,
+    "added": "2026-10-01",
+    "commit": "docs: add DVWA Login admin up screenshot"
+   },
+   {
+    "file": "docs/screenshots/03-nginx-conf-test.png",
+    "bytes": 19053,
+    "added": "2026-10-01",
+    "commit": "feat(infra): add nginx reverse proxy config with JSON access logs"
+   },
+   {
+    "file": "docs/screenshots/04-proxy-up.png",
+    "bytes": 20359,
+    "added": "2026-10-01",
+    "commit": "feat(infra): add nginx reverse proxy in front of DVWA"
+   },
+   {
+    "file": "docs/screenshots/05-ip-source.png",
+    "bytes": 18913,
+    "added": "2026-10-01",
+    "commit": "docs: add source IP visibility test"
+   },
+   {
+    "file": "docs/screenshots/06-dvwa-via-proxy-only.png",
+    "bytes": 16037,
+    "added": "2026-10-01",
+    "commit": "feat(infra): expose DVWA only through the reverse proxy"
+   },
+   {
+    "file": "docs/screenshots/07-dvwa-login-via-proxy.png",
+    "bytes": 88557,
+    "added": "2026-10-01",
+    "commit": "docs: add DVWA login through reverse proxy screenshot"
+   },
+   {
+    "file": "docs/screenshots/08-network-segmentation.png",
+    "bytes": 18545,
+    "added": "2026-10-01",
+    "commit": "feat(infra): add edge network to separate attacker from servers"
+   },
+   {
+    "file": "docs/screenshots/09-kali-ready.png",
+    "bytes": 23218,
+    "added": "2026-10-01",
+    "commit": "feat(infra): add Kali attacker container on edge network"
+   },
+   {
+    "file": "docs/screenshots/10-bruteforce-success.png",
+    "bytes": 56523,
+    "added": "2026-10-01",
+    "commit": "docs: demonstrate successful brute force attack (no protection)"
+   },
+   {
+    "file": "docs/screenshots/11-attack-script-bruteforce.png",
+    "bytes": 21154,
+    "added": "2026-10-01",
+    "commit": "test(attacks): add scripted brute force scenario (T1110.001)"
+   },
+   {
+    "file": "docs/screenshots/12-attack-script-xss.png",
+    "bytes": 6953,
+    "added": "2026-10-01",
+    "commit": "test(attacks): add scripted XSS scenario (T1059.007)"
+   },
+   {
+    "file": "docs/screenshots/13-attack-script-sqli.png",
+    "bytes": 33866,
+    "added": "2026-10-01",
+    "commit": "test(attacks): add scripted SQL injection scenario (T1190)"
+   },
+   {
+    "file": "docs/screenshots/14-attack-script-ddos.png",
+    "bytes": 7210,
+    "added": "2026-10-01",
+    "commit": "test(attacks): add scripted application-layer DDoS scenario (T1498)"
+   },
+   {
+    "file": "docs/screenshots/15-attack-script-slowloris.png",
+    "bytes": 19933,
+    "added": "2026-10-01",
+    "commit": "test(attacks): add scripted Slowloris scenario (T1499.002) - service resilient"
+   },
+   {
+    "file": "docs/screenshots/16-wazuh-source-copied.png",
+    "bytes": 29718,
+    "added": "2026-10-01",
+    "commit": "docs: add Wazuh source structure screenshot"
+   },
+   {
+    "file": "docs/screenshots/17-wazuh-env-secured.png",
+    "bytes": 13540,
+    "added": "2026-10-01",
+    "commit": "feat(wazuh): externalize Wazuh secrets to .env file"
+   },
+   {
+    "file": "docs/screenshots/18-wazuh-certs-generated.png",
+    "bytes": 38138,
+    "added": "2026-10-01",
+    "commit": "chore(wazuh): generate TLS certificates and exclude them from git"
+   },
+   {
+    "file": "docs/screenshots/19-wazuh-stack-up.png",
+    "bytes": 20768,
+    "added": "2026-10-01",
+    "commit": "feat(wazuh): bring up Wazuh manager, indexer and dashboard stack"
+   },
+   {
+    "file": "docs/screenshots/20-wazuh-dashboard-login.png",
+    "bytes": 51867,
+    "added": "2026-10-01",
+    "commit": "docs: confirm Wazuh dashboard connected to manager API"
+   },
+   {
+    "file": "docs/screenshots/21-dvwa-wazuh-image-built.png",
+    "bytes": 37315,
+    "added": "2026-10-02",
+    "commit": "feat(dvwa): build custom DVWA image with Wazuh agent (offline, Debian stretch archive)"
+   },
+   {
+    "file": "docs/screenshots/22-dvwa-agent-running.png",
+    "bytes": 19238,
+    "added": "2026-10-02",
+    "commit": "feat(dvwa): switch to custom image with embedded Wazuh agent"
+   },
+   {
+    "file": "docs/screenshots/23-wazuh-agent-registered.png",
+    "bytes": 6439,
+    "added": "2026-10-02",
+    "commit": "docs: confirm DVWA agent registered and active on Wazuh manager"
+   },
+   {
+    "file": "docs/screenshots/24-wazuh-first-detection.png",
+    "bytes": 58922,
+    "added": "2026-10-02",
+    "commit": "docs: first native Wazuh detection - Apache logs reveal proxy IP, not attacker IP"
+   },
+   {
+    "file": "docs/screenshots/25-nginx-wazuh-image-built.png",
+    "bytes": 35791,
+    "added": "2026-10-02",
+    "commit": "feat(nginx): build custom proxy image with Wazuh agent (Debian bookworm)"
+   },
+   {
+    "file": "docs/screenshots/26-proxy-agent-running.png",
+    "bytes": 21471,
+    "added": "2026-10-02",
+    "commit": "feat(proxy): switch to custom image with embedded Wazuh agent"
+   },
+   {
+    "file": "docs/screenshots/27-two-agents-registered.png",
+    "bytes": 7513,
+    "added": "2026-10-02",
+    "commit": "docs: confirm both DVWA and proxy agents registered and active"
+   },
+   {
+    "file": "docs/screenshots/28-proxy-json-localfile-configured.png",
+    "bytes": 35521,
+    "added": "2026-10-02",
+    "commit": "feat(proxy): configure Wazuh agent to parse nginx access.json as JSON"
+   },
+   {
+    "file": "docs/screenshots/29-proxy-json-ingested-no-rule.png",
+    "bytes": 23730,
+    "added": "2026-10-02",
+    "commit": "docs: confirm Wazuh ingests nginx JSON logs with real attacker IP (172.19.0.3)"
+   },
+   {
+    "file": "docs/screenshots/30-wazuh-logtest-rule-match.png",
+    "bytes": 22085,
+    "added": "2026-10-02",
+    "commit": "feat(wazuh): custom rule 100100 detects login.php POST with real attacker IP"
+   },
+   {
+    "file": "docs/screenshots/31-bruteforce-correlation-detected.png",
+    "bytes": 53510,
+    "added": "2026-10-02",
+    "commit": "feat(wazuh): correlation rule 100101 fires on brute force with correct attacker IP (T1110.001)"
+   },
+   {
+    "file": "docs/screenshots/32-n8n-up.png",
+    "bytes": 18104,
+    "added": "2026-10-02",
+    "commit": "feat(infra): add n8n SOAR service"
+   },
+   {
+    "file": "docs/screenshots/33-n8n-first-login.png",
+    "bytes": 23727,
+    "added": "2026-10-02",
+    "commit": "docs: confirm n8n first login and setup"
+   },
+   {
+    "file": "docs/screenshots/34-n8n-webhook-triggered.png",
+    "bytes": 130305,
+    "added": "2026-10-02",
+    "commit": "feat(n8n): webhook trigger receives simulated Wazuh alert"
+   },
+   {
+    "file": "docs/screenshots/35-n8n-code-extraction.png",
+    "bytes": 32975,
+    "added": "2026-10-02",
+    "commit": "feat(n8n): extract attacker_ip, rule_id, level from Wazuh webhook payload"
+   },
+   {
+    "file": "docs/screenshots/36-nginx-blocklist-config-valid.png",
+    "bytes": 21050,
+    "added": "2026-10-02",
+    "commit": "feat(proxy): add dynamic IP blocklist via geo directive"
+   },
+   {
+    "file": "docs/screenshots/37-manual-ip-block-success.png",
+    "bytes": 20274,
+    "added": "2026-10-02",
+    "commit": "feat(proxy): manually validate IP blocklist mechanism (403 on blocked IP)"
+   },
+   {
+    "file": "docs/screenshots/38-block-ip-script-working.png",
+    "bytes": 18702,
+    "added": "2026-10-02",
+    "commit": "feat(proxy): add automated IP blocking HTTP endpoint via socat"
+   },
+   {
+    "file": "docs/screenshots/39-block-ip-persistent.png",
+    "bytes": 22959,
+    "added": "2026-10-02",
+    "commit": "feat(proxy): persist socat blocking service via Dockerfile and entrypoint"
+   },
+   {
+    "file": "docs/screenshots/40-ossec-conf-fixed.png",
+    "bytes": 16103,
+    "added": "2026-10-02",
+    "commit": "fix(nginx): correct awk insertion for single localfile block + ignore nginx cache"
+   },
+   {
+    "file": "docs/screenshots/41-full-chain-automated-block.png",
+    "bytes": 45365,
+    "added": "2026-10-02",
+    "commit": "feat(soc): complete automated response chain - detection to IP block (T1110.001)"
+   },
+   {
+    "file": "docs/screenshots/42-n8n-workflow-overview.png",
+    "bytes": 41999,
+    "added": "2026-10-02",
+    "commit": "docs: add n8n workflow overview (Webhook -> Code -> HTTP Request)"
+   },
+   {
+    "file": "docs/screenshots/43-crowdsec-parser-working.png",
+    "bytes": 23248,
+    "added": "2026-10-02",
+    "commit": "feat(crowdsec): add custom JSON parser for nginx logs, neutralize private IP whitelist"
+   },
+   {
+    "file": "docs/screenshots/44-crowdsec-sqli-alert.png",
+    "bytes": 6087,
+    "added": "2026-10-02",
+    "commit": "feat(crowdsec): tune SQLi scenario thresholds for lab testing, first successful detection"
+   },
+   {
+    "file": "docs/screenshots/46-crowdsec-n8n-full-chain.png",
+    "bytes": 16799,
+    "added": "2026-10-02",
+    "commit": "feat(soc): complete second detection path - CrowdSec WAF to automated IP block via n8n"
+   },
+   {
+    "file": "docs/screenshots/47-ubuntu-native-stack-validated.png",
+    "bytes": 129898,
+    "added": "2026-10-08",
+    "commit": "docs: add Ubuntu stack validation, Ollama and first AI test screenshots"
+   },
+   {
+    "file": "docs/screenshots/48-ollama-service-up.png",
+    "bytes": 86056,
+    "added": "2026-10-08",
+    "commit": "docs: add Ubuntu stack validation, Ollama and first AI test screenshots"
+   },
+   {
+    "file": "docs/screenshots/49-ai-test-phi4-mini-failure.png",
+    "bytes": 49241,
+    "added": "2026-10-08",
+    "commit": "docs: add Ubuntu stack validation, Ollama and first AI test screenshots"
+   },
+   {
+    "file": "docs/screenshots/50-ai-test-phi4-mini-guardrail-needed.png",
+    "bytes": 40408,
+    "added": "2026-10-08",
+    "commit": "docs: AI test shows model ignores constraint, guardrail required"
+   },
+   {
+    "file": "docs/screenshots/51-ollama-security-model-pulled.png",
+    "bytes": 57391,
+    "added": "2026-10-08",
+    "commit": "docs: add security model pulled screenshot"
+   },
+   {
+    "file": "docs/screenshots/52-ai-test-sec8b-empty-output.png",
+    "bytes": 53730,
+    "added": "2026-10-08",
+    "commit": "docs: security 8B test returns empty output, diagnostic needed"
+   },
+   {
+    "file": "docs/screenshots/53-sec8b-reasoning-consumes-budget.png",
+    "bytes": 61995,
+    "added": "2026-10-08",
+    "commit": "docs: security 8B reasoning mode exhausts token budget before answering"
+   },
+   {
+    "file": "docs/screenshots/54-sec8b-think-false-ignored.png",
+    "bytes": 61436,
+    "added": "2026-10-08",
+    "commit": "docs: security 8B ignores think=false, reserved for offline audit"
+   },
+   {
+    "file": "docs/screenshots/55-gemini-api-key-valid.png",
+    "bytes": 23722,
+    "added": "2026-10-08",
+    "commit": "docs: Gemini API key validated, models listed"
+   },
+   {
+    "file": "docs/screenshots/56-gemini-3-8-flash-triage-ok.png",
+    "bytes": 39606,
+    "added": "2026-10-08",
+    "commit": "feat(ai): Gemini triage call, first case validated, cost check"
+   },
+   {
+    "file": "docs/screenshots/57-eval-gemini.png",
+    "bytes": 107078,
+    "added": "2026-10-08",
+    "commit": "feat(ai): require inventory proof before dismissing alerts; log MITRE in eval results"
+   },
+   {
+    "file": "docs/screenshots/58-eval-phi4.png",
+    "bytes": 88894,
+    "added": "2026-10-08",
+    "commit": "feat(ai): require inventory proof before dismissing alerts; log MITRE in eval results"
+   },
+   {
+    "file": "docs/screenshots/59-n8n-credential-gemini.png",
+    "bytes": 33464,
+    "added": "2026-10-09",
+    "commit": "feat(n8n): add ai-triage workflow calling Gemini with anonymized facts"
+   },
+   {
+    "file": "docs/screenshots/60-n8n-ai-triage-skeleton.png",
+    "bytes": 31275,
+    "added": "2026-10-09",
+    "commit": "feat(n8n): add ai-triage workflow calling Gemini with anonymized facts"
+   },
+   {
+    "file": "docs/screenshots/61a-n8n-ai-triage-workflow.png",
+    "bytes": 39931,
+    "added": "2026-10-09",
+    "commit": "feat(n8n): add ai-triage workflow calling Gemini with anonymized facts"
+   },
+   {
+    "file": "docs/screenshots/61b-n8n-ai-triage-gemini-output.png",
+    "bytes": 192184,
+    "added": "2026-10-09",
+    "commit": "feat(n8n): add ai-triage workflow calling Gemini with anonymized facts"
+   },
+   {
+    "file": "docs/screenshots/62a-n8n-ai-triage-guardrails-workflow.png",
+    "bytes": 51165,
+    "added": "2026-10-09",
+    "commit": "feat(n8n): add rate cap and deterministic guardrails to ai-triage; use thinkingLevel low"
+   },
+   {
+    "file": "docs/screenshots/62b-n8n-guardrail-downgrade.png",
+    "bytes": 202099,
+    "added": "2026-10-09",
+    "commit": "feat(n8n): add rate cap and deterministic guardrails to ai-triage; use thinkingLevel low"
+   },
+   {
+    "file": "docs/screenshots/63a-n8n-ai-triage-actions-workflow.png",
+    "bytes": 86607,
+    "added": "2026-10-09",
+    "commit": "feat(n8n): route ai-triage decisions to actions and keep a decision journal"
+   },
+   {
+    "file": "docs/screenshots/63b-ai-decisions-journal.png",
+    "bytes": 40617,
+    "added": "2026-10-09",
+    "commit": "feat(n8n): route ai-triage decisions to actions and keep a decision journal"
+   },
+   {
+    "file": "docs/screenshots/64-wazuh-ar-enriched-payload.png",
+    "bytes": 70974,
+    "added": "2026-10-11",
+    "commit": "feat(wazuh): forward full alert to n8n in active-response for AI triage"
+   },
+   {
+    "file": "docs/screenshots/65a-workflow-ai-triage-v6.png",
+    "bytes": 93087,
+    "added": "2026-10-11",
+    "commit": "docs: screenshots 65a/65b - real alert triage with prompt injection resisted"
+   },
+   {
+    "file": "docs/screenshots/65b-triage-alertes-reelles.png",
+    "bytes": 86143,
+    "added": "2026-10-11",
+    "commit": "docs: screenshots 65a/65b - real alert triage with prompt injection resisted"
+   },
+   {
+    "file": "docs/screenshots/66a-workflow-blacklist-ia.png",
+    "bytes": 86219,
+    "added": "2026-10-11",
+    "commit": "feat(response): forward Wazuh/CrowdSec alerts to AI triage after static block (e2e validated)"
+   },
+   {
+    "file": "docs/screenshots/66b-e2e-sqli-bloque-puis-ia.png",
+    "bytes": 78477,
+    "added": "2026-10-11",
+    "commit": "feat(response): forward Wazuh/CrowdSec alerts to AI triage after static block (e2e validated)"
+   },
+   {
+    "file": "docs/screenshots/66c-e2e-bruteforce-bloque-puis-ia.png",
+    "bytes": 95081,
+    "added": "2026-10-11",
+    "commit": "feat(response): forward Wazuh/CrowdSec alerts to AI triage after static block (e2e validated)"
+   },
+   {
+    "file": "docs/screenshots/67-ram-budget-before-thehive.png",
+    "bytes": 77670,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add RAM budget and restart policy proofs"
+   },
+   {
+    "file": "docs/screenshots/68-restart-policy-fixed.png",
+    "bytes": 64733,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add RAM budget and restart policy proofs"
+   },
+   {
+    "file": "docs/screenshots/69-thehive-stack-healthy.png",
+    "bytes": 33004,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add TheHive stack, auto-created alert and n8n workflow captures"
+   },
+   {
+    "file": "docs/screenshots/70-thehive-ram-after.png",
+    "bytes": 51151,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add TheHive stack, auto-created alert and n8n workflow captures"
+   },
+   {
+    "file": "docs/screenshots/71-thehive-license-and-org.png",
+    "bytes": 67937,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add TheHive license and organisation proof"
+   },
+   {
+    "file": "docs/screenshots/72-thehive-auto-alert.png",
+    "bytes": 173123,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add TheHive stack, auto-created alert and n8n workflow captures"
+   },
+   {
+    "file": "docs/screenshots/73-n8n-workflow-thehive.png",
+    "bytes": 88935,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add TheHive stack, auto-created alert and n8n workflow captures"
+   },
+   {
+    "file": "docs/screenshots/74-thehive-eval-alerts.png",
+    "bytes": 243022,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add TheHive eval alerts capture"
+   },
+   {
+    "file": "docs/screenshots/75-thehive-community-license.png",
+    "bytes": 71542,
+    "added": "2026-10-14",
+    "commit": "docs(screenshots): add TheHive eval alerts and Community license captures"
+   },
+   {
+    "file": "docs/screenshots/76-e2e-real-attack-chain.png",
+    "bytes": 65373,
+    "added": "2026-10-15",
+    "commit": "docs(screenshots): add end-to-end real attack evidence (CrowdSec to TheHive)"
+   },
+   {
+    "file": "docs/screenshots/77-thehive-alert-real-attack.png",
+    "bytes": 106819,
+    "added": "2026-10-15",
+    "commit": "docs(screenshots): add end-to-end real attack evidence (CrowdSec to TheHive)"
+   },
+   {
+    "file": "docs/screenshots/78-isolation-quarantaine-manuelle.png",
+    "bytes": 139480,
+    "added": "2026-10-17",
+    "commit": "feat(response): isolation réseau réelle du serveur (quarantaine Docker + API isolator)"
+   },
+   {
+    "file": "docs/screenshots/79-isolation-rollback.png",
+    "bytes": 39491,
+    "added": "2026-10-17",
+    "commit": "feat(response): isolation réseau réelle du serveur (quarantaine Docker + API isolator)"
+   },
+   {
+    "file": "docs/screenshots/80-isolator-api-tests.png",
+    "bytes": 36840,
+    "added": "2026-10-17",
+    "commit": "feat(response): isolation réseau réelle du serveur (quarantaine Docker + API isolator)"
+   },
+   {
+    "file": "docs/screenshots/81-isolator-journal-agents.png",
+    "bytes": 107838,
+    "added": "2026-10-17",
+    "commit": "feat(response): isolation réseau réelle du serveur (quarantaine Docker + API isolator)"
+   },
+   {
+    "file": "docs/screenshots/82-isolation-e2e-terminal.png",
+    "bytes": 109309,
+    "added": "2026-10-17",
+    "commit": "feat(soar): isolation réelle déclenchée par n8n après triage IA"
+   },
+   {
+    "file": "docs/screenshots/83-n8n-execution-isolation.png",
+    "bytes": 160359,
+    "added": "2026-10-17",
+    "commit": "feat(soar): isolation réelle déclenchée par n8n après triage IA"
+   },
+   {
+    "file": "docs/screenshots/84-thehive-alerte-isolation.png",
+    "bytes": 118585,
+    "added": "2026-10-17",
+    "commit": "feat(soar): isolation réelle déclenchée par n8n après triage IA"
+   },
+   {
+    "file": "docs/screenshots/85-fim-webshell-e2e.png",
+    "bytes": 145020,
+    "added": "2026-10-17",
+    "commit": "feat(detection): upload de webshell -> isolation serveur (FIM + regle 100200)"
+   },
+   {
+    "file": "docs/screenshots/86-thehive-webshell-alert.png",
+    "bytes": 125535,
+    "added": "2026-10-17",
+    "commit": "feat(detection): upload de webshell -> isolation serveur (FIM + regle 100200)"
+   },
+   {
+    "file": "docs/screenshots/87-thehive-xss-ip-bloquee.png",
+    "bytes": 130459,
+    "added": "2026-10-21",
+    "commit": "feat(detection): XSS via scénario hub, validé bout en bout (T1190)"
+   },
+   {
+    "file": "docs/screenshots/88-test-xss-probing-pass.png",
+    "bytes": 53859,
+    "added": "2026-10-21",
+    "commit": "feat(detection): XSS via scénario hub, validé bout en bout (T1190)"
+   },
+   {
+    "file": "docs/screenshots/89-thehive-cmdi-ip-bloquee.png",
+    "bytes": 125568,
+    "added": "2026-10-21",
+    "commit": "feat(detection): injection de commandes, scénario soc/http-cmdi-probing (T1190, T1059.004)"
+   },
+   {
+    "file": "docs/screenshots/90-dvwa-agent-persistant.png",
+    "bytes": 232416,
+    "added": "2026-10-21",
+    "commit": "feat(detection): règle 100201 connexion sortante inattendue -> isolation serveur (T1059.004)"
+   },
+   {
+    "file": "docs/screenshots/91-thehive-connexion-sortante-isolation.png",
+    "bytes": 122315,
+    "added": "2026-10-21",
+    "commit": "feat(detection): règle 100201 connexion sortante inattendue -> isolation serveur (T1059.004)"
+   },
+   {
+    "file": "docs/screenshots/92-isolation-dvwa-quarantaine.png",
+    "bytes": 78866,
+    "added": "2026-10-21",
+    "commit": "feat(detection): règle 100201 connexion sortante inattendue -> isolation serveur (T1059.004)"
+   },
+   {
+    "file": "docs/screenshots/93-thehive-correlation-upload-webshell.png",
+    "bytes": 125482,
+    "added": "2026-10-21",
+    "commit": "feat(correlation): upload vu par le proxy puis webshell -> blocage de l'uploadeur + isolation (T1190, T1505.003)"
+   },
+   {
+    "file": "docs/screenshots/94-correlation-terminal.png",
+    "bytes": 146665,
+    "added": "2026-10-21",
+    "commit": "feat(correlation): upload vu par le proxy puis webshell -> blocage de l'uploadeur + isolation (T1190, T1505.003)"
+   },
+   {
+    "file": "docs/screenshots/95-wazuh-alertes-crowdsec.png",
+    "bytes": 101284,
+    "added": "2026-10-21",
+    "commit": "feat(integration): CrowdSec -> Wazuh natif (plugin file, règles 100110/100111, T1190)"
+   },
+   {
+    "file": "docs/screenshots/96-crowdsec-vers-wazuh-terminal.png",
+    "bytes": 122779,
+    "added": "2026-10-21",
+    "commit": "feat(integration): CrowdSec -> Wazuh natif (plugin file, règles 100110/100111, T1190)"
+   },
+   {
+    "file": "docs/screenshots/97-soc-up-demarrage.png",
+    "bytes": 170018,
+    "added": "2026-10-21",
+    "commit": "docs: entrée CHANGELOG 0.9.1 et capture du démarrage reproductible"
+   },
+   {
+    "file": "docs/screenshots/98-wazuh-alerte-clamav.png",
+    "bytes": 144825,
+    "added": "2026-10-22",
+    "commit": "feat(detection): malware par signature ClamAV (règle 100203, T1105/T1505.003) avec blocage IP et isolation"
+   },
+   {
+    "file": "docs/screenshots/99-thehive-malware-isolation.png",
+    "bytes": 138115,
+    "added": "2026-10-22",
+    "commit": "feat(detection): malware par signature ClamAV (règle 100203, T1105/T1505.003) avec blocage IP et isolation"
+   },
+   {
+    "file": "docs/screenshots/100-malware-terminal-pass.png",
+    "bytes": 66769,
+    "added": "2026-10-22",
+    "commit": "feat(detection): malware par signature ClamAV (règle 100203, T1105/T1505.003) avec blocage IP et isolation"
+   },
+   {
+    "file": "docs/screenshots/101-wazuh-alerte-flood.png",
+    "bytes": 73634,
+    "added": "2026-10-22",
+    "commit": "feat(detection): DoS applicatif (soc/http-flood, règle 100112, T1499.002) et règle 100111 XSS corrigée"
+   },
+   {
+    "file": "docs/screenshots/102-thehive-flood-ia.png",
+    "bytes": 132777,
+    "added": "2026-10-22",
+    "commit": "feat(detection): DoS applicatif (soc/http-flood, règle 100112, T1499.002) et règle 100111 XSS corrigée"
+   },
+   {
+    "file": "docs/screenshots/103-ddos-flood-terminal-pass.png",
+    "bytes": 49823,
+    "added": "2026-10-22",
+    "commit": "feat(detection): DoS applicatif (soc/http-flood, règle 100112, T1499.002) et règle 100111 XSS corrigée"
+   },
+   {
+    "file": "docs/screenshots/104-wazuh-alerte-impact-5xx.png",
+    "bytes": 72541,
+    "added": "2026-10-22",
+    "commit": "feat(detection): impact d'un DoS par erreurs 5xx (règle 100204, T1499) avec blocage IP et isolation"
+   },
+   {
+    "file": "docs/screenshots/105-ddos-impact-terminal-pass.png",
+    "bytes": 52219,
+    "added": "2026-10-22",
+    "commit": "feat(detection): impact d'un DoS par erreurs 5xx (règle 100204, T1499) avec blocage IP et isolation"
+   },
+   {
+    "file": "docs/screenshots/106-wazuh-alerte-slowloris-100205.png",
+    "bytes": 89519,
+    "added": "2026-10-23",
+    "commit": "feat(detection): slowloris 100205 avec réponse automatique (v0.13.0)"
+   },
+   {
+    "file": "docs/screenshots/107-slowloris-terminal-pass.png",
+    "bytes": 37780,
+    "added": "2026-10-23",
+    "commit": "feat(detection): slowloris 100205 avec réponse automatique (v0.13.0)"
+   },
+   {
+    "file": "docs/screenshots/108-run-all-regression.png",
+    "bytes": 179958,
+    "added": "2026-10-24",
+    "commit": "test: harnais de régression run-all (13 scénarios), test brute force à verdict, nettoyage d'état robuste (v0.14.0)"
+   },
+   {
+    "file": "docs/screenshots/109-sqli-evasion-pass.png",
+    "bytes": 55990,
+    "added": "2026-10-24",
+    "commit": "fix(detection): évasions d'encodage SQLi (+, %2B, /**/, double encodage), test 03c, 13 scénarios en régression (v0.15.0)"
+   },
+   {
+    "file": "docs/screenshots/110-run-all-13-pass.png",
+    "bytes": 207056,
+    "added": "2026-10-24",
+    "commit": "fix(detection): évasions d'encodage SQLi (+, %2B, /**/, double encodage), test 03c, 13 scénarios en régression (v0.15.0)"
+   },
+   {
+    "file": "docs/screenshots/111-run-all-14-pass-https.png",
+    "bytes": 227267,
+    "added": "2026-10-24",
+    "commit": "feat(proxy): terminaison TLS, en-têtes de sécurité, test https-proxy, 14 tests en régression (v0.16.0)"
+   },
+   {
+    "file": "docs/screenshots/112-webhook-auth-pass.png",
+    "bytes": 91266,
+    "added": "2026-10-24",
+    "commit": "feat(security): authentification par jeton des webhooks n8n, appelants migrés, test webhook-auth (v0.17.0)"
+   },
+   {
+    "file": "docs/screenshots/113-run-all-14-pass-auth.png",
+    "bytes": 234738,
+    "added": "2026-10-24",
+    "commit": "feat(security): authentification par jeton des webhooks n8n, appelants migrés, test webhook-auth (v0.17.0)"
+   },
+   {
+    "file": "docs/screenshots/114-run-all-15-pass.png",
+    "bytes": 201460,
+    "added": "2026-10-24",
+    "commit": "feat(ai): enrichissement CTI via l'API locale CrowdSec avant le triage, test cti-enrichment (v0.18.0)"
+   },
+   {
+    "file": "docs/screenshots/115-thehive-cti-enrichment.png",
+    "bytes": 127860,
+    "added": "2026-10-24",
+    "commit": "feat(ai): enrichissement CTI via l'API locale CrowdSec avant le triage, test cti-enrichment (v0.18.0)"
+   },
+   {
+    "file": "docs/screenshots/116-dashboard-overview.png",
+    "bytes": 211574,
+    "added": "2026-10-24",
+    "commit": "feat(dashboard): captures de la console, rapport de régression du 24/10 (v0.20.0)"
+   },
+   {
+    "file": "docs/screenshots/117-dashboard-mitre.png",
+    "bytes": 82510,
+    "added": "2026-10-24",
+    "commit": "feat(dashboard): captures de la console, rapport de régression du 24/10 (v0.20.0)"
+   },
+   {
+    "file": "docs/screenshots/118-dashboard-attacker.png",
+    "bytes": 256091,
+    "added": "2026-10-24",
+    "commit": "feat(dashboard): captures de la console, rapport de régression du 24/10 (v0.20.0)"
+   },
+   {
+    "file": "docs/screenshots/119-architecture-animee.png",
+    "bytes": 143028,
+    "added": "2026-10-25",
+    "commit": "feat(dashboard): ligne « Mesuré » sous les étapes de l'architecture animée, capture"
+   }
+  ]
+ },
+ "vulnerabilities": {
+  "rows": [
+   "| proxy | `soc-ambassade-nginx:wazuh-agent` | debian 12.11 | non | 11 | 171 | 88 sur 182 | 80/tcp -> 127.0.0.1:8080;443/tcp -> 127.0.0.1:8444; |",
+   "| dvwa | `soc-ambassade-dvwa:wazuh-agent` | debian 9.5 | oui | 270 | 579 | 733 sur 849 | aucun port publié |",
+   "| isolator | `soc-ambassade-isolator:1.0.0` | alpine 3.22.6 | non | 0 | 10 | 10 sur 10 | aucun port publié |"
+  ]
+ },
+ "changelog": [
+  {
+   "version": "0.25.0",
+   "date": "2026-10-25"
+  },
+  {
+   "version": "0.24.0",
+   "date": "2026-10-25"
+  },
+  {
+   "version": "0.23.0",
+   "date": "2026-10-25"
+  },
+  {
+   "version": "0.22.0",
+   "date": "2026-10-25"
+  },
+  {
+   "version": "0.19.0",
+   "date": "2026-10-24"
+  },
+  {
+   "version": "0.18.0",
+   "date": "2026-10-24"
+  },
+  {
+   "version": "0.17.0",
+   "date": "2026-10-24"
+  },
+  {
+   "version": "0.16.0",
+   "date": "2026-10-24"
+  },
+  {
+   "version": "0.15.0",
+   "date": "2026-10-24"
+  },
+  {
+   "version": "0.14.0",
+   "date": "2026-10-24"
+  },
+  {
+   "version": "0.13.1",
+   "date": "2026-10-24"
+  },
+  {
+   "version": "0.13.0",
+   "date": "2026-10-23"
+  },
+  {
+   "version": "0.12.0",
+   "date": "2026-10-22"
+  },
+  {
+   "version": "0.11.0",
+   "date": "2026-10-22"
+  },
+  {
+   "version": "0.10.0",
+   "date": "2026-10-22"
+  },
+  {
+   "version": "0.9.1",
+   "date": "2026-10-21"
+  },
+  {
+   "version": "0.9.0",
+   "date": "2026-10-21"
+  },
+  {
+   "version": "0.8.0",
+   "date": "2026-10-21"
+  },
+  {
+   "version": "0.7.0",
+   "date": "2026-10-21"
+  },
+  {
+   "version": "0.6.0",
+   "date": "2026-10-21"
+  },
+  {
+   "version": "0.5.0",
+   "date": "2026-10-17"
+  },
+  {
+   "version": "0.4.0",
+   "date": "2026-10-17"
+  },
+  {
+   "version": "0.3.0",
+   "date": "2026-10-15"
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-10-14"
+  },
+  {
+   "version": "0.1.0",
+   "date": "2026-10-11"
+  }
+ ],
+ "adr": [
+  {
+   "file": "docs/adr/0001-waf-scenarios-crowdsec-sans-appsec.md",
+   "title": "# ADR : WAF par scénarios CrowdSec sur les journaux nginx, sans AppSec"
+  }
+ ],
+ "limitations": {
+  "file": "docs/known-limitations.md",
+  "sections": [
+   "Mots de passe Wazuh indexer/dashboard",
+   "Ajustement des seuils CrowdSec (scénario SQLi)",
+   "IA : réflexion non désactivable et cas ambigus",
+   "Identifiants par défaut",
+   "Détection : évasion par encodage des espaces",
+   "TheHive : licence et ressources",
+   "Isolation réseau (isolator + socket proxy) — ajouté le 2026-10-17",
+   "Détection webshell FIM (règle 100200) — ajouté le 2026-10-17",
+   "Détection XSS (scénario hub) — ajouté le 2026-10-21",
+   "Détection injection de commandes (soc/http-cmdi-probing) — ajouté le 2026-10-21",
+   "Règle 100201 (connexion sortante inattendue) — ajouté le 2026-10-21",
+   "Configuration du manager Wazuh (volume wazuh_etc) — ajouté le 2026-10-21",
+   "Corrélation upload -> webshell (règle 100102 + Active Response) — ajouté le 2026-10-21",
+   "Agent aveugle après un changement de réseau (isolation / libération) — ajouté le 2026-10-21",
+   "Intégration CrowdSec -> Wazuh (plugin file) — ajouté le 2026-10-21",
+   "Démarrage (soc-up.sh)",
+   "Démarrage (soc-up.sh)",
+   "Malware (ClamAV, règle 100203)",
+   "DoS applicatif (HTTP flood, règle 100112)",
+   "Impact d'un DoS (règle 100204)",
+   "Slowloris (règle 100205)",
+   "Tests de régression (`tests/run-all.sh`)",
+   "Détection SQLi (`soc/http-sqli-probing`)",
+   "HTTPS (proxy)",
+   "Authentification des webhooks n8n",
+   "Enrichissement CTI",
+   "Évaluation de l'IA (A/B/C)",
+   "Évaluation de l'IA (A/B/C)",
+   "Architecture animée",
+   "Détection XSS (scénario du hub `http-xss-probbing`)",
+   "Expiration des blocages (TTL)",
+   "Repli IA (Haiku 5.5)",
+   "TheHive : mot de passe Cassandra par défaut",
+   "Comparaison Gemini / Haiku (banc de mesure, 25/10)",
+   "Complétude des journaux (KPI « logs 100 % »)",
+   "Délai de notification (slide 15)",
+   "Création des alertes TheHive : pas de reprise sur échec"
+  ]
+ },
+ "inventory": {
+  "docs": [
+   "adr",
+   "ai-ab-evaluation.md",
+   "ai-ab-tables.md",
+   "ai-evaluation-results.json",
+   "ai-evaluation.md",
+   "ai-haiku-ab-tables.md",
+   "ai-triage.md",
+   "cost-check.md",
+   "diagrams",
+   "known-limitations.md",
+   "measurements.md",
+   "report",
+   "screenshots",
+   "test-runs",
+   "vulnerability-remediation-plan.md",
+   "vulnerability-report.md"
+  ],
+  "docs/adr": [
+   "0001-waf-scenarios-crowdsec-sans-appsec.md"
+  ],
+  "docs/diagrams": [],
+  "dashboard": [
+   "__pycache__",
+   "collect.py",
+   "data.json",
+   "index.html",
+   "paths.json",
+   "timeline.py",
+   "verify_paths.py"
+  ],
+  "tests/attacks": [
+   "01-bruteforce.sh",
+   "01b-bruteforce.sh",
+   "02-xss.sh",
+   "02b-xss-probing.sh",
+   "03-sqli.sh",
+   "03b-cmdi-probing.sh",
+   "03c-sqli-probing.sh",
+   "03d-sqli-https.sh",
+   "04-ddos.sh",
+   "04b-ddos-flood.sh",
+   "04c-ddos-impact-5xx.sh",
+   "05-slowloris.sh",
+   "05b-slowloris.sh",
+   "06-outbound-tcp-isolation.sh",
+   "07-upload-webshell-correlation.sh",
+   "08-upload-malware-eicar.sh"
+  ],
+  "tests/security": [
+   "__pycache__",
+   "benign-traffic.sh",
+   "block-api.sh",
+   "block-ttl.sh",
+   "crowdsec-wazuh-link.sh",
+   "cti-enrichment.sh",
+   "https-proxy.sh",
+   "isolator-api.sh",
+   "log-completeness.sh",
+   "notify-delay.py",
+   "webhook-auth.sh"
+  ],
+  "tests/ai": [
+   "__pycache__",
+   "ab_compare.py",
+   "ab_eval.py",
+   "ab_report.py",
+   "cases.json",
+   "cases_ab_extra.json",
+   "eval.py",
+   "gemini_call.py",
+   "payloads",
+   "results",
+   "run_eval.py",
+   "sample-request-sec8b.json",
+   "sample-request.json"
+  ],
+  "response/n8n": [
+   "soc-ai-triage.json",
+   "soc-blacklist-ip.json"
+  ],
+  "scripts": [
+   "bootstrap.sh",
+   "create-networks.sh",
+   "gen-cti-bouncer.sh",
+   "gen-tls.sh",
+   "gen-webhook-token.sh",
+   "report-facts.py",
+   "scan-images.sh",
+   "scan_report.py",
+   "soc-audit.sh",
+   "soc-dashboard.sh",
+   "soc-reset.sh",
+   "soc-stop.sh",
+   "soc-up.sh"
+  ],
+  "infra": [
+   "crowdsec",
+   "docker-compose.yml",
+   "dvwa",
+   "isolator",
+   "kali",
+   "nginx",
+   "thehive",
+   "wazuh"
+  ]
+ }
+}

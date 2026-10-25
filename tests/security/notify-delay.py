@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 WIN = int(os.environ.get('NOTIFY_WINDOW_MIN', '25'))
 SLA = {'critical': 7200, 'high': 14400, 'medium': 21600, 'low': 21600}   # slide 15, lus comme des maximums (à confirmer)
-TEST = ('ab-eval', 'cti-test', 'manual', 'haiku-test')
+TEST = ('ab-eval', 'cti-test', 'manual', 'haiku-test', 'thehive-fix')   # règles de test injectées à la main : aucun événement de détection réel
 iso = lambda s: datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp()
 sh = lambda *c: subprocess.run(c, capture_output=True, text=True, timeout=90).stdout
 
@@ -59,7 +59,7 @@ rows, skipped, bad = [], [], []
 for e in sorted(ents, key=lambda x: x['ts']):
     r, th = str(e['rule_id']), e.get('thehive') or {}
     if th.get('status') != 'created' or not th.get('alert_id'):
-        skipped.append(r)
+        skipped.append(f"{r}:{th.get('status')}")
         continue
     tj = iso(e['ts'])
     cand = [t for t in ev.get(r, []) if tj - 120 <= t <= tj + 1]
@@ -77,7 +77,7 @@ print('| règle | gravité | détection (UTC) | délai détection → alerte The
 for r, s, t, c in rows:
     print(f'| {r} | {s} | {datetime.fromtimestamp(t, timezone.utc):%H:%M:%S} | {c - t:.1f} s |')
 print(f'Sans alerte TheHive créée (dédoublonnée ou erreur) : {skipped or "aucune"}')
-if not rows: fail('aucune alerte mesurable. ' + ' ; '.join(bad))
+if not rows: fail(f"aucune alerte mesurable : {len(ents)} décisions, non créées {skipped or 'aucune'}, jointures impossibles {bad or 'aucune'}")
 dl = [c - t for _, _, t, c in rows]
 print(f'METRIC notify_n={len(dl)}'); print(f'METRIC notify_median_s={statistics.median(dl):.1f}'); print(f'METRIC notify_max_s={max(dl):.1f}'); print(f'METRIC notify_skipped={len(skipped)}')
 if bad: fail('jointure impossible : ' + ' ; '.join(bad))

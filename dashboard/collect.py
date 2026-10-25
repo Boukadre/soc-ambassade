@@ -123,11 +123,11 @@ def regression():
     rs = [(r["id"], r["metrics"]["resp_s"]) for r in rows if r["status"] == "PASS" and r.get("metrics", {}).get("resp_s") is not None and r["id"] != "crowdsec-link"]
     vals = sorted(v for _, v in rs)
     resp = {"n": len(vals), "min": vals[0], "max": vals[-1], "median": vals[len(vals) // 2]} if vals else None
-    bm = next((r.get("metrics", {}) for r in rows if r["id"] == "benign-traffic"), {})
+    bm = next((r.get("metrics", {}) for r in rows if r["id"] == "benign-traffic" and r["status"] == "PASS"), {})
     fp = {"requests": bm["requests"], "alerts": bm.get("fp_alerts", 0), "blocked": bm.get("fp_blocked", 0)} if "requests" in bm else None
-    lm = next((r.get("metrics", {}) for r in rows if r["id"] == "log-completeness"), {})
+    lm = next((r.get("metrics", {}) for r in rows if r["id"] == "log-completeness" and r["status"] == "PASS"), {})
     lg = {"sent": lm["logs_sent"], "nginx": lm["logs_nginx"], "siem": lm["logs_siem"]} if "logs_sent" in lm else None
-    nm = next((r.get("metrics", {}) for r in rows if r["id"] == "notify-delay"), {})
+    nm = next((r.get("metrics", {}) for r in rows if r["id"] == "notify-delay" and r["status"] == "PASS"), {})
     nd = {"n": nm["notify_n"], "median": nm["notify_median_s"], "max": nm["notify_max_s"], "skipped": nm.get("notify_skipped", 0)} if "notify_n" in nm else None
     return {"resp": resp, "fp": fp, "logs": lg, "notify": nd, "run": d["run"], "pass": sum(r["status"] == "PASS" for r in rows), "fail": sum(r["status"] == "FAIL" for r in rows),
             "skip": sum(r["status"] == "SKIP" for r in rows),

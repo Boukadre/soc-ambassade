@@ -1,6 +1,16 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.26.0] - 2026-10-25
+### Added
+- Délai de notification (détection → alerte TheHive) : `tests/security/notify-delay.py`, intégré à `run-all` (21 tests) et au tableau de bord.
+- `scripts/report-facts.py` : faits du rapport générés depuis le dépôt (`docs/report/facts.json`) ; fichier de passation pour la phase documents.
+### Fixed
+- Le collecteur du tableau de bord n'affiche plus les métriques d'un test en échec.
+- Credential TheHive de n8n périmé (alertes en `http_401`) : corrigé, limite documentée.
+### Known issues
+- Voir `docs/known-limitations.md` (pas de reprise sur échec de création d'alerte, aucune notification sortante vers le RSSI).
+
 ## [0.25.0] - 2026-10-25
 ### Added
 - Complétude des journaux (KPI « logs 100 % ») : règle témoin 100300, test `log-completeness` (101 requêtes marquées, 101 lignes nginx, 101 alertes Wazuh), carte « Logs collectés » du tableau de bord ; `tests/run-all.sh` passe à 20 tests.

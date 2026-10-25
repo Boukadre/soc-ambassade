@@ -235,3 +235,7 @@ défaut seraient conservées.
 - Il n'existe aucune notification sortante vers le RSSI (e-mail, messagerie) : seule l'alerte TheHive, visible par l'analyste, est mesurée.
 - Les cibles de la slide 15 (2 h, 4 h, 6 h) sont lues comme des maximums ; le signe « > » du support est probablement une coquille, à confirmer.
 - Une décision peut ne pas créer d'alerte (déduplication ou erreur) : le script les compte à part, sans les mesurer.
+
+## Création des alertes TheHive : pas de reprise sur échec
+- Le 25/10/2026, une clé d'API TheHive périmée dans le credential n8n a fait échouer toutes les créations d'alertes (statut `http_401` au journal des décisions) pendant un passage de la régression de 21 tests, dont 20 sont restés verts. Seul `tests/security/notify-delay.py` l'a détecté.
+- Aucune reprise automatique : les alertes manquées ne sont pas recréées, et le tableau de bord ne signale pas encore les décisions dont l'alerte n'a pas été créée. Cause du renouvellement de la clé non prouvée (hypothèse : « Renew » dans l'interface de TheHive).
