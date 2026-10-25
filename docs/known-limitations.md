@@ -239,3 +239,7 @@ défaut seraient conservées.
 ## Création des alertes TheHive : pas de reprise sur échec
 - Le 25/10/2026, une clé d'API TheHive périmée dans le credential n8n a fait échouer toutes les créations d'alertes (statut `http_401` au journal des décisions) pendant un passage de la régression de 21 tests, dont 20 sont restés verts. Seul `tests/security/notify-delay.py` l'a détecté.
 - Aucune reprise automatique : les alertes manquées ne sont pas recréées, et le tableau de bord ne signale pas encore les décisions dont l'alerte n'a pas été créée. Cause du renouvellement de la clé non prouvée (hypothèse : « Renew » dans l'interface de TheHive).
+
+## Import des workflows n8n et credentials
+- Un workflow importé depuis un JSON sans références de credentials perd ses credentials (constaté le 25/10/2026 : alertes TheHive en `Credentials not found`, 5 tests en échec). Les références (id et nom, sans secret) sont désormais versionnées dans `response/n8n/*.json` ; un import depuis le dépôt a conservé les credentials (test TheHive et régression de 21 tests).
+- Sur une installation neuve, les credentials doivent exister dans n8n avant l'import (leurs valeurs ne sont jamais dans Git). Le credential Haiku n'est exercé que lors d'un repli de Gemini.

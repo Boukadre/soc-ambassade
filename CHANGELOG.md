@@ -1,6 +1,14 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.27.0] - 2026-10-26
+### Added
+- Tableau de bord : pastille de santé des alertes TheHive (10 dernières décisions réelles), barre Haiku (variante D), garde-fous lisibles, grille MITRE à six colonnes.
+- Références de credentials n8n (id et nom, sans secret) versionnées dans les deux workflows.
+### Changed
+- Garde-fous du triage : un impact système prouvé relève la gravité à high au minimum (`impact_proven_raises_severity`), décision inchangée.
+- Libellés de la scène d'architecture raccourcis, médiane du délai de réponse affichée.
+
 ## [0.26.0] - 2026-10-25
 ### Added
 - Délai de notification (détection → alerte TheHive) : `tests/security/notify-delay.py`, intégré à `run-all` (21 tests) et au tableau de bord.

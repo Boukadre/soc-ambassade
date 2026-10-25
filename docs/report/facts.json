@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-10-25T19:46:13+00:00",
+ "generated_at": "2026-10-25T23:26:59+00:00",
  "git": {
-  "head": "ce028a4",
-  "commits": 172,
+  "head": "c87c9e0",
+  "commits": 176,
   "tags": [
    {
     "tag": "v0.1.0",
@@ -146,21 +146,21 @@
    }
   ],
   "authors": [
-   "172\tBoukadre"
+   "176\tBoukadre"
   ]
  },
  "regression": {
-  "runs_in_repo": 12,
+  "runs_in_repo": 13,
   "last": {
-   "file": "docs/test-runs/run-20261025-201653.json",
-   "run": "20261025-201653",
+   "file": "docs/test-runs/run-20261026-001218.json",
+   "run": "20261026-001218",
    "pass": 21,
    "fail": 0,
    "skip": 0
   },
   "last_green": {
-   "file": "docs/test-runs/run-20261025-201653.json",
-   "run": "20261025-201653",
+   "file": "docs/test-runs/run-20261026-001218.json",
+   "run": "20261026-001218",
    "pass": 21,
    "fail": 0,
    "skip": 0,
@@ -179,7 +179,7 @@
      "id": "isolator-api",
      "status": "PASS",
      "code": "0",
-     "duration": 14,
+     "duration": 13,
      "mitre": "-",
      "scenario": "API d'isolation",
      "verdict": "PASS restauration repetee",
@@ -199,7 +199,7 @@
      "id": "block-ttl",
      "status": "PASS",
      "code": "0",
-     "duration": 5,
+     "duration": 6,
      "mitre": "T1562",
      "scenario": "Expiration automatique des blocages (TTL)",
      "verdict": "PASS : TTL des blocages (expiration, conservation, nginx valide)",
@@ -209,7 +209,7 @@
      "id": "log-completeness",
      "status": "PASS",
      "code": "0",
-     "duration": 36,
+     "duration": 38,
      "mitre": "-",
      "scenario": "Complétude des journaux (règle témoin 100300)",
      "verdict": "PASS : 101/101 événements arrivés au SIEM (100 %)",
@@ -223,7 +223,7 @@
      "id": "benign-traffic",
      "status": "PASS",
      "code": "0",
-     "duration": 41,
+     "duration": 42,
      "mitre": "-",
      "scenario": "Trafic légitime : aucun faux positif",
      "verdict": "PASS : 22 requêtes légitimes, 0 alerte, 0 blocage (faux positifs : 0/22)",
@@ -237,7 +237,7 @@
      "id": "webhook-auth",
      "status": "PASS",
      "code": "0",
-     "duration": 1,
+     "duration": 0,
      "mitre": "T1190",
      "scenario": "Authentification des webhooks n8n",
      "verdict": "PASS ai-decisions bon jeton -> 200",
@@ -269,10 +269,10 @@
      "id": "bruteforce",
      "status": "PASS",
      "code": "0",
-     "duration": 10,
+     "duration": 9,
      "mitre": "T1110.001",
      "scenario": "Brute force",
-     "verdict": "PASS : brute force détecté (100101), IP bloquée au bout de 7 tentatives (3 s)",
+     "verdict": "PASS : brute force détecté (100101), IP bloquée au bout de 6 tentatives (3 s)",
      "metrics": {}
     },
     {
@@ -301,12 +301,12 @@
      "id": "sqli-https",
      "status": "PASS",
      "code": "0",
-     "duration": 68,
+     "duration": 67,
      "mitre": "T1190",
      "scenario": "Injection SQL via HTTPS (terminaison TLS au proxy)",
-     "verdict": "PASS : évasions SQLi en HTTPS détectées et IP 172.19.0.3 bloquée (403) en 3 s",
+     "verdict": "PASS : évasions SQLi en HTTPS détectées et IP 172.19.0.3 bloquée (403) en 2 s",
      "metrics": {
-      "resp_s": 3
+      "resp_s": 2
      }
     },
     {
@@ -323,7 +323,7 @@
      "id": "webshell",
      "status": "PASS",
      "code": "0",
-     "duration": 36,
+     "duration": 35,
      "mitre": "T1190,T1505.003",
      "scenario": "Upload frauduleux + webshell",
      "verdict": "PASS : IP 172.19.0.3 bloquée et dvwa isolé en 8 s",
@@ -335,24 +335,24 @@
      "id": "malware",
      "status": "PASS",
      "code": "0",
-     "duration": 34,
+     "duration": 37,
      "mitre": "T1105,T1505.003",
      "scenario": "Malware (EICAR)",
-     "verdict": "PASS : malware détecté, IP 172.19.0.3 bloquée et dvwa isolé en 8 s",
+     "verdict": "PASS : malware détecté, IP 172.19.0.3 bloquée et dvwa isolé en 10 s",
      "metrics": {
-      "resp_s": 8
+      "resp_s": 10
      }
     },
     {
      "id": "outbound",
      "status": "PASS",
      "code": "0",
-     "duration": 13,
+     "duration": 10,
      "mitre": "T1059.004",
      "scenario": "Commande système (connexion sortante)",
-     "verdict": "PASS : dvwa isolé en 11 s",
+     "verdict": "PASS : dvwa isolé en 8 s",
      "metrics": {
-      "resp_s": 11
+      "resp_s": 8
      }
     },
     {
@@ -386,9 +386,9 @@
      "duration": 15,
      "mitre": "T1499.002",
      "scenario": "Slowloris",
-     "verdict": "PASS : slowloris détecté (100205) et IP bloquée en 5 s ; connexions sous le seuil après 11 s",
+     "verdict": "PASS : slowloris détecté (100205) et IP bloquée en 2 s ; connexions sous le seuil après 11 s",
      "metrics": {
-      "resp_s": 5
+      "resp_s": 2
      }
     },
     {
@@ -398,10 +398,10 @@
      "duration": 1,
      "mitre": "-",
      "scenario": "Délai de notification (détection vers alerte TheHive)",
-     "verdict": "PASS : 9 notifications, délai médian 7.6 s, maximum 8.7 s (cibles : 2 h critique, 4 h élevée, 6 h sinon, lues comme des maximums)",
+     "verdict": "PASS : 9 notifications, délai médian 7.4 s, maximum 8.7 s (cibles : 2 h critique, 4 h élevée, 6 h sinon, lues comme des maximums)",
      "metrics": {
       "notify_n": 9,
-      "notify_median_s": 7.6,
+      "notify_median_s": 7.4,
       "notify_max_s": 8.7,
       "notify_skipped": 1
      }
@@ -410,7 +410,7 @@
   }
  },
  "measures": {
-  "run": "20261025-201653",
+  "run": "20261026-001218",
   "metrics_by_test": {
    "log-completeness": {
     "logs_sent": 101,
@@ -429,16 +429,16 @@
     "resp_s": 3
    },
    "sqli-https": {
-    "resp_s": 3
+    "resp_s": 2
    },
    "webshell": {
     "resp_s": 8
    },
    "malware": {
-    "resp_s": 8
+    "resp_s": 10
    },
    "outbound": {
-    "resp_s": 11
+    "resp_s": 8
    },
    "flood": {
     "resp_s": 4
@@ -447,11 +447,11 @@
     "resp_s": 13
    },
    "slowloris": {
-    "resp_s": 5
+    "resp_s": 2
    },
    "notify-delay": {
     "notify_n": 9,
-    "notify_median_s": 7.6,
+    "notify_median_s": 7.4,
     "notify_max_s": 8.7,
     "notify_skipped": 1
    }
@@ -1524,7 +1524,7 @@
    },
    {
     "file": "docs/screenshots/116-dashboard-overview.png",
-    "bytes": 211574,
+    "bytes": 202007,
     "added": "2026-10-24",
     "commit": "feat(dashboard): captures de la console, rapport de régression du 24/10 (v0.20.0)"
    },

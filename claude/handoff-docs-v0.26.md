@@ -4,7 +4,7 @@ Lecture dans cet ordre : ce fichier (il prime), puis `claude/handoff-etat-projet
 
 ## 1. Mission et calendrier
 - Ayoub BOUKADRE, M2 Cybersécurité & IA, EFREI, groupe de 3 (Abdelhak chef de projet, Hassan). Projet 3 « protection applicative » du cours « SOC pour une ambassade » (M. Fries) + complément IA.
-- **Technique terminé** (tag v0.26.0, régression de 21 tests verte). Reste : documents, diagrammes, README, démo, vidéo.
+- **Technique terminé** (tag v0.27.0, régression de 21 tests verte). Reste : documents, diagrammes, README, démo, vidéo.
 - Dates : maquette 1/12, documents + soutenance 4/12. Gel technique visé 20/11.
 - La note technique v1.0 (cible) a été rendue le 02/10 ; il n'y aura pas de v2. Le rapport décrit le **réalisé** et reprend le tableau « cible → réalisé » avec les ADR.
 - Livrable école : **un PDF Typst** (captures, diagrammes, tableaux). Il doit contenir les données des captures déjà prises et tous les emplacements (chemins) utiles.
@@ -112,6 +112,9 @@ Premier message : « Lis `claude/handoff-docs-v0.26.md`, son annexe, puis `claud
 - **Typst** : non installé au 25/10, choisir et vérifier la méthode d'installation.
 - **Note v1** : plus à aligner (décision de l'utilisateur) ; section optionnelle « Écarts avec la note du 02/10 ».
 - **Capture 116** : à refaire avec les 6 cartes (alertes mal qualifiées, faux positifs, tests de régression, réponse automatique, logs collectés, délai de notification).
+
+- **v0.27.0 (26/10/2026)** : garde-fou `impact_proven_raises_severity` (impact système prouvé : gravité au moins high, décision inchangée) ; références de credentials n8n versionnées dans `response/n8n/*.json` (id et nom, aucun secret), un import depuis le dépôt conserve les credentials (vérifié par un test TheHive et par run-all 21/21) ; tableau de bord final (pastille de santé des alertes TheHive sur les 10 dernières décisions réelles, barre Haiku, garde-fous lisibles) ; capture 116 finale du 25/10.
+- **Écarts encore ouverts** : règle de corrélation WAF + commande système en 3 minutes non implémentée (voir 16.4) ; aucun EDR ; efficacité de la CTI non mesurée ; PDF de la note v1 à ajouter au Projet ; rôles des coéquipiers à confirmer.
 
 ## 16. Grille de notation, exigences du projet 3 et plan du rapport (lu dans le PDF du cours le 25/10/2026)
 Source : `Cours_Efrei_SOC_M2.pdf`. Citer les slides par leur titre, pas par leur numéro.
