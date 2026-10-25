@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-10-25T19:27:49+00:00",
+ "generated_at": "2026-10-25T19:46:13+00:00",
  "git": {
-  "head": "1c7642b",
-  "commits": 171,
+  "head": "ce028a4",
+  "commits": 172,
   "tags": [
    {
     "tag": "v0.1.0",
@@ -138,14 +138,19 @@
     "tag": "v0.25.0",
     "date": "2026-10-25",
     "message": "v0.25.0 : complétude des journaux, audit des images, 20 tests"
+   },
+   {
+    "tag": "v0.26.0",
+    "date": "2026-10-25",
+    "message": "v0.26.0 : technique terminé, 21 tests, faits du rapport"
    }
   ],
   "authors": [
-   "171\tBoukadre"
+   "172\tBoukadre"
   ]
  },
  "regression": {
-  "runs_in_repo": 14,
+  "runs_in_repo": 12,
   "last": {
    "file": "docs/test-runs/run-20261025-201653.json",
    "run": "20261025-201653",
@@ -1551,6 +1556,10 @@
   ]
  },
  "changelog": [
+  {
+   "version": "0.26.0",
+   "date": "2026-10-25"
+  },
   {
    "version": "0.25.0",
    "date": "2026-10-25"

@@ -92,7 +92,7 @@ Un par un, nom `docs/diagrams/NN-nom.png`, prompt dans `docs/diagrams/prompts/NN
 7. Équivalence VLAN de la note v1 et réseaux Docker.
 8. Organisation du projet et phases (v0.1 à v0.25).
 
-## 12. Structure proposée du rapport Typst
+## 12. Structure proposée du rapport Typst (SUPERSEDÉE par la section 16.6)
 Fiche, synthèse, contexte et risques, architecture réalisée et tableau « cible → réalisé », stratégie de détection (11 scénarios, MITRE), réponse et playbook, IA (méthode, banc A/B/C/D, limites), indicateurs et KPI (slide 15), plan et dossier de test (régression, mesures), sécurité et vulnérabilités, ADR, limites, organisation et RACI réel (à confirmer avec les coéquipiers, ne pas inventer), installation et exploitation, annexes (règles, trajets, tableaux A/B).
 Typst : vérifier `command -v typst`. Source dans `docs/report/` (à créer), sortie PDF, images en chemins relatifs vers `docs/screenshots` et `docs/diagrams`. Reprendre la charte visuelle de la note v1 si fournie.
 
@@ -107,11 +107,50 @@ Premier message : « Lis `claude/handoff-docs-v0.26.md`, son annexe, puis `claud
 ## 15. Faits ajoutés le 25/10/2026 (fin de la phase technique)
 - **Incident TheHive** : une clé d'API périmée dans le credential n8n `TheHive-API-key` a fait échouer toutes les créations d'alertes (`http_401`) pendant un passage dont 20 tests sur 21 restaient verts ; seul `notify-delay` l'a détecté. Corrigé le même jour. Aucune reprise automatique des alertes manquées (voir `docs/known-limitations.md`). Cause du renouvellement de la clé non prouvée.
 - **Faits du rapport** : `docs/report/facts.json`, généré par `scripts/report-facts.py` (à relancer après tout `run-all`). Le rapport lit ce fichier et ne recopie aucun chiffre.
-- **Grille de notation** (slide 55) : NON LUE, l'extraction du PPTX n'en contient que la phrase sur le bonus. Demander à l'utilisateur des captures des slides 55, 52, 51, 20, 21, 10, 11, 13, 16 avant la matrice de couverture.
-- **Rôles** : intention de l'utilisateur : Abdelhak blue team, Hassan red team, lui-même intégration IA, dashboard, n8n. Le dépôt ne montre que lui (171 commits sur 171) et le journal nginx une seule source d'attaque (172.19.0.3). Ne décrire une contribution que si elle est prouvée ; demander ce que chacun a réellement fait.
+- **Grille de notation** : LUE le 25/10/2026 dans `Cours_Efrei_SOC_M2.pdf` (dans le Projet). Voir la section 16, qui prime sur la section 12.
+- **Rôles** : l'utilisateur a tout réalisé seul (171 commits sur 171). Il veut présenter le travail en trois lots (Red, Blue, IA et intégration). Écrire lots, tâches et preuves ; la colonne Réalisé par ne contient que des faits ; ne jamais attribuer à Abdelhak ou Hassan un travail non confirmé par eux (section 16.7).
 - **Typst** : non installé au 25/10, choisir et vérifier la méthode d'installation.
 - **Note v1** : plus à aligner (décision de l'utilisateur) ; section optionnelle « Écarts avec la note du 02/10 ».
 - **Capture 116** : à refaire avec les 6 cartes (alertes mal qualifiées, faux positifs, tests de régression, réponse automatique, logs collectés, délai de notification).
+
+## 16. Grille de notation, exigences du projet 3 et plan du rapport (lu dans le PDF du cours le 25/10/2026)
+Source : `Cours_Efrei_SOC_M2.pdf`. Citer les slides par leur titre, pas par leur numéro.
+
+### 16.1 Partie 1, rédaction du PoC (rendu collectif à domicile, 20 points)
+- Analyse des besoins en sécurité (menaces, besoins de l'organisation), en prenant en compte l'EDR et la CTI : 5
+- Stratégie de sécurité (cohérence avec les besoins, bonnes pratiques), en prenant en compte l'EDR et la CTI : 5
+- Contrôles de sécurité (techniques et administratifs, pertinence, efficacité), en prenant en compte l'EDR et la CTI : 5
+- Suivi et évaluation (indicateurs, méthodes), en prenant en compte l'EDR, la CTI et l'impact de leurs efficacités respectives : 3
+- Qualité de la rédaction (analyse, synthèse, orthographe ; cadre législatif, réglementaire et normatif appliqué à la formalisation des risques et des recommandations) : 2
+
+### 16.2 Partie 2, soutenance (collectif, en centre d'examen, 20 points)
+Plan de présentation et support sans fautes (4) ; justification et argumentation des choix, démonstration pertinente et fonctionnelle (6) ; posture professionnelle et vocabulaire (4) ; discours organisé et vulgarisé pour un décideur non technique (6). Bonification pour le complément de projet (IA).
+
+### 16.3 Planning (version CSC1, celle de l'utilisateur)
+Note solution cible le 2/10 (faite) ; mise en oeuvre de la maquette jusqu'au 30/11 ; présentation de la maquette le 1/12 ; fourniture des documents (HLD/LLD et plan de test) et soutenance le 4/12. Le PDF contient aussi un planning CSC2 aux dates différentes.
+
+### 16.4 Exigences du projet 3 (texte du cours)
+- 7 événements redoutés, attendu : détecter, couper l'IP, isoler le serveur si impact système.
+- Composants : WAF open source du type CrowdSec AppSec, reverse proxy avec déchiffrement à la volée (HTTP d'abord, HTTPS ensuite), DVWA.
+- Le WAF reste en détection (pas de blocage). Une alerte critique est montée si une détection WAF et l'exécution d'une commande système sur le serveur ont lieu dans les 3 minutes.
+- STATUT NON VÉRIFIÉ : la corrélation connue est upload vu par le proxy (100102) puis FIM dans 180 s (règles 100200 et 100203). L'existence d'une règle générale WAF + commande système dans 3 minutes n'est pas vérifiée : lire `infra/wazuh/custom/local_rules.xml` (frequency, timeframe, if_matched). C'est l'idée centrale de la note v1 rendue : écart à traiter ou à justifier par un ADR en priorité.
+- La réponse réelle bloque l'IP dès la détection (réversible, expiration à 15 minutes) et n'isole que sur impact prouvé : à expliquer par rapport à « WAF en détection » (ADR 0001 et playbook).
+- Maquette attendue sur VMware, VirtualBox ou Proxmox avec des OVA ; la maquette réalisée est en Docker : écrire l'ADR. La validation du choix Docker par l'enseignant n'est pas documentée dans le dépôt (à confirmer).
+
+### 16.5 Points de la grille à traiter explicitement
+- CTI : réalisée (API locale CrowdSec, bouncer dédié, fait ajouté à l'alerte TheHive). Efficacité isolée NON mesurée. Une lecture sans appel d'API est possible (champ `cti` par cas dans `tests/ai/results/ab_*.json`) ; une ablation avec et sans CTI coûterait des appels Gemini.
+- EDR : AUCUN EDR déployé. L'agent Wazuh fait du HIDS (journaux, FIM, commandes planifiées, Active Response). Ne pas le présenter comme un EDR : décrire l'écart, ce qu'un EDR apporterait, et la recommandation pour la production.
+- Cadre législatif, réglementaire, normatif : le cours cite RGPD, LPM, ISO 27001, NIS2. Argument RGPD existant : anonymisation des IP avant envoi à des LLM externes (deux fournisseurs). Vérifier toute référence sur une source officielle avant de la citer.
+- Démonstration : script de démo avec pré-vérifications, version vulgarisée pour un décideur non technique, nettoyage des alertes de test TheHive avant.
+
+### 16.6 Structure du rapport alignée sur la grille (remplace la section 12)
+1 Fiche et synthèse pour décideur ; 2 Analyse des besoins (contexte, risques, 7 événements, MITRE, EDR et CTI) [5] ; 3 Stratégie (défense en profondeur, choix et ADR, alternatives écartées, EDR et CTI) [5] ; 4 Contrôles mis en oeuvre (architecture réalisée et tableau cible vers réalisé, détection, réponse, IA, playbook, sécurité du SOC, vulnérabilités) [5] ; 5 Suivi et évaluation (KPI du cours, dashboard, plan et dossier de test, banc IA, limites, impact CTI et EDR) [3] ; 6 Cadre législatif, réglementaire et normatif ; 7 Organisation et lots Red, Blue, IA ; 8 Installation et exploitation ; annexes. Qualité de rédaction [2] : relecture orthographique obligatoire.
+
+### 16.7 Rôles : la vérité d'abord
+171 commits sur 171 sont de l'utilisateur ; une seule source d'attaque dans le journal nginx. La note v1 rendue place Abdelhak en chef de projet et Hassan sur XSS et upload (voir `claude/analyse-note-technique-v1.md`) : ne pas la contredire sans l'expliquer. Présentation retenue : trois lots (Red : scénarios d'attaque et preuves de détection ; Blue : règles, corrélation, playbook, qualification ; IA et intégration : n8n, TheHive, dashboard, CTI, banc de mesure), chacun avec tâches ciblées, livrables et preuves. Réalisé par = les personnes qui l'ont réellement fait. Pour les coéquipiers, proposer des contributions courtes et vérifiables (exécution indépendante des scripts d'attaque avec journaux joints ; relecture écrite du playbook et du dossier de test), puis les citer seulement si elles ont eu lieu.
+
+### 16.8 Fichier à ajouter au Projet
+`Note_technique_SOC_Scenario3_EFREI_v2.pdf` (la note rendue, dont la charte graphique est à reprendre) : elle n'est pas dans les fichiers du Projet.
 
 ## Annexe générée le 2026-10-25 19:28 UTC (lue dans le dépôt)
 
