@@ -1,6 +1,16 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.22.0] - 2026-10-25
+### Added
+- Architecture animée pilotée par données (`dashboard/paths.json`, 11 scénarios, 4 catégories) et contrôle automatique `dashboard/verify_paths.py` (règles, workflows n8n, Active Response, agents), intégré à `tests/run-all.sh` (17 tests).
+- `dashboard/timeline.py` : timeline fusionnée de dix composants, utilisée pour valider les trajets.
+- Faux positifs et délai de réponse du tableau de bord calculés depuis les rapports de régression ; test `benign-traffic` (22 requêtes légitimes).
+### Fixed
+- Test XSS instable : envoi des payloads en parallèle (seau du scénario du hub : capacité 5, fuite 1 s).
+### Known issues
+- Voir `docs/known-limitations.md` (XSS lent non détecté, architecture animée).
+
 ## [0.19.0] - 2026-10-24
 ### Added
 - Évaluation A/B/C de la valeur ajoutée de l'IA (`tests/ai/ab_eval.py`, `ab_report.py`) : règles seules, modèle brut, workflow de production, sur 16 cas. Décisions conformes : 13, 15 et 16 ; alertes mal qualifiées : 18,8 %, 6,2 % et 0 % (cible du cours < 10 %).
