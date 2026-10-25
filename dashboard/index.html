@@ -97,7 +97,7 @@ header.top{position:relative;z-index:5;margin:0 0 20px;padding:12px 18px;border-
 .rng{display:inline-flex;gap:3px;padding:3px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .rng button{background:none;border:0;color:var(--muted);padding:4px 11px;border-radius:7px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .rng button.on{background:var(--panel2);color:var(--accent)}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}@media (max-width:1040px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tac h4{margin:0 0 10px;font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}
 .tech{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .tech.cov{border-color:rgba(45,212,191,.45);box-shadow:0 0 18px rgba(45,212,191,.08)}
@@ -253,19 +253,19 @@ function render(d){
     clickable(chip(svc.length-down.length+'/'+svc.length,' services',down.length?'bad':'ok'),()=>openDrawer('__svc')),
     clickable(chip((d.agents.active||0)+'/'+(d.agents.total||0),' agents Wazuh',d.agents.active===d.agents.total?'ok':'bad'),()=>openDrawer('__agents')),
     clickable(chip((d.bans.proxy_blocklist||[]).length,' IP bloquées (proxy)'),()=>openDrawer('__bans:px')),
-    clickable(chip((d.bans.crowdsec_local||[]).length,' bans locaux CrowdSec'),()=>openDrawer('__bans:cs')));
+    clickable(chip((d.bans.crowdsec_local||[]).length,' bans locaux CrowdSec'),()=>openDrawer('__bans:cs')),(function(){const T=/^(ab-eval|cti-test|manual|haiku-test|thehive-fix)/;const L=(d.journal||[]).filter(e=>!T.test(String(e.rule_id||''))).slice(0,50),R=L.slice(0,10),F=x=>x.filter(e=>/^(http_|error)/.test(e.th||'')),bad=F(R),old=F(L).length-bad.length,ok=R.filter(e=>e.th==='created'||e.th==='duplicate').length,c=chip(ok+'/'+R.length,' alertes TheHive (10 dernières décisions réelles)',bad.length?'bad':(ok===R.length?'ok':''));c.title=(bad.length?bad.length+' création(s) en échec récemment : '+[...new Set(bad.map(e=>e.th))].join(', ')+'. ':'Aucun échec récent. ')+(old>0?old+' échec(s) plus ancien(s) dans le journal (incident du 25/10).':'');return c})());
   const ab=d.ab,C=ab&&ab.summary.C,n=ab?ab.cases:0,bad=C?n-C['décision conforme']:0;
   const k=$('#kpis');k.replaceChildren(
     kpi('Alertes mal qualifiées',C?String(pct(bad,n)).replace('.',',')+' %':'—',C?bad+' sur '+n+' cas (production) · banc A/B/C du '+String(ab.run).slice(0,10):'évaluation absente','Cible du cours : < 10 %',C?pct(bad,n)<10:null),
     kpi('Faux positifs',(function(){const f=d.regression&&d.regression.fp;if(!f)return '—';return (100*(f.alerts+f.blocked)/f.requests).toFixed(1).replace('.',',')+' %'})(),(d.regression&&d.regression.fp)?(d.regression.fp.alerts+d.regression.fp.blocked)+' sur '+d.regression.fp.requests+' requêtes légitimes (benign-traffic, passage '+d.regression.run+')':'mesure absente : relancer run-all',(d.regression&&d.regression.fp)?'Cible du cours : < 20 % · 0 sur '+d.regression.fp.requests+' est compatible avec un vrai taux jusqu\'à ~'+Math.round(300/d.regression.fp.requests)+' %':'Cible du cours : < 20 %',(d.regression&&d.regression.fp)?((d.regression.fp.alerts+d.regression.fp.blocked)/d.regression.fp.requests)<0.2:null),
     kpi('Tests de régression',d.regression?d.regression.pass+' / '+(d.regression.pass+d.regression.fail+d.regression.skip):'—',d.regression?'dernier passage '+d.regression.run:'',(d.regression?(d.regression.pass+d.regression.fail+d.regression.skip)+' tests : scénarios d\'attaque, contrôles et mesures':''),d.regression?d.regression.fail===0:null),
-    kpi('Réponse automatique',(function(){const r=d.regression&&d.regression.resp;return r?String(r.median).replace('.',',')+' s':'—'})(),(function(){const r=d.regression&&d.regression.resp;return r?'médiane sur '+r.n+' scénarios · de '+r.min+' à '+r.max+' s (passage '+d.regression.run+')':'mesure absente : relancer run-all'})(),'Cible du cours : < 15 min',(function(){const r=d.regression&&d.regression.resp;return r?r.max<900:null})()));
+    kpi('Réponse automatique',(function(){const r=d.regression&&d.regression.resp;return r?String(r.median).replace('.',',')+' s':'—'})(),(function(){const r=d.regression&&d.regression.resp;return r?'médiane sur '+r.n+' scénarios dont le délai est mesuré · de '+r.min+' à '+r.max+' s (passage '+d.regression.run+')':'mesure absente : relancer run-all'})(),'Cible du cours : < 15 min',(function(){const r=d.regression&&d.regression.resp;return r?r.max<900:null})()));
   (function(){const L=d.regression&&d.regression.logs;
     k.append(kpi('Logs collectés',L?String(pct(L.siem,L.sent)).replace('.',',')+' %':'—',L?L.siem+' sur '+L.sent+' événements témoins arrivés au SIEM (passage '+d.regression.run+')':'mesure absente : relancer run-all','Cible du cours : 100 % · témoin à ~4 req/s, un seul chemin d\'URL, pas de rafale',L?(L.siem===L.sent&&L.nginx===L.sent):null))})();
   (function(){const N=d.regression&&d.regression.notify;
     k.append(kpi('Délai de notification',N?String(N.median).replace('.',',')+' s':'—',N?'détection → alerte TheHive · maximum '+String(N.max).replace('.',',')+' s sur '+N.n+' alertes'+(N.skipped?' ('+N.skipped+' sans alerte créée)':'')+' · passage '+d.regression.run:'mesure absente : relancer run-all','Cible du cours : < 2 h (critique) · aucune notification sortante vers le RSSI',N?N.max<7200:null))})();
   const A=$('#abc');A.replaceChildren();
-  if(ab){[['A · règles seules','A','mut'],['B · modèle brut','B','warn'],['C · production','C','ok']].forEach(([l,v,c])=>A.append(bar(l,ab.summary[v]['décision conforme'],n,c)));
+  if(ab){[['A · règles seules','A','mut'],['B · modèle brut','B','warn'],['C · production','C','ok']].forEach(([l,v,c])=>A.append(bar(l,ab.summary[v]['décision conforme'],n,c)));if(d.haiku)A.append(bar('D · Haiku 5.5 (repli, 1 passage)',d.haiku.conform,d.haiku.cases,'warn'));
     $('#abcnote').textContent='Vérité terrain commitée avant la mesure · '+(C['décision conforme']-ab.summary.A['décision conforme'])+' cas sur '+n+' départagent les règles seules de la production.'}
   const dt=d.decisions_by_type||{},tot=Object.values(dt).reduce((a,b)=>a+b,0);const D2=$('#dec');D2.replaceChildren();
   Object.entries(dt).sort((a,b)=>b[1]-a[1]).forEach(([k2,v])=>D2.append(bar((DEC[k2]||[k2])[0],v,tot,FILL[k2]||'',String(v))));
@@ -274,7 +274,7 @@ function render(d){
   const J=d.journal||[],pages=Math.max(1,Math.ceil(J.length/PER));if(PAGE>=pages)PAGE=pages-1;J.slice(PAGE*PER,PAGE*PER+PER).forEach(e=>{
     const tr=el('tr','r');tr.onclick=()=>openDrawer(e.attacker_ip||'');
     const dd=DEC[e.decision]||[e.decision||'—','mut'];
-    const g=(e.guardrails||[]).length?badge((e.guardrails||[]).length+' · '+e.guardrails[0].replaceAll('_',' ').slice(0,28),'warn'):el('span','sub','—');
+    const GRN={impact_proven_forces_isolation:'impact prouvé : isolation',dismiss_without_inventory_escalated:'classé sans inventaire : escalade',ungrounded_output:'texte non ancré',static_fallback:'repli statique',block_failed_escalated:'blocage échoué : escalade',model_claimed_unproven_impact:'impact non prouvé affirmé'};const gl=(e.guardrails||[]).map(x=>GRN[x]||String(x).replaceAll('_',' '));const g=gl.length?badge(gl.length+' · '+gl[0],'warn'):el('span','sub','—');if(gl.length)g.title=gl.join(' ; ');
     [el('td','mono',fmt(e.ts)),el('td','mono',e.attacker_ip||'(impact serveur)'),methodCell(e),el('td','mono',e.mitre_technique||'—'),toolCell(e)].forEach(x=>tr.append(x));
     const c1=el('td');c1.append(badge(dd[0],dd[1]));const c2=el('td',null,e.severity||'—');const c3=el('td');c3.append(g);const c4=el('td',null,(e.cti||[]).length?'oui':'—');
     tr.append(c1,c2,c3,c4);tb.append(tr)});pager(pages,J.length);

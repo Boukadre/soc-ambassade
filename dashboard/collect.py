@@ -51,6 +51,7 @@ def _journal_fetch():
     out = []
     for e in d[:200]:
         r = {k: e.get(k) for k in keep}
+        r["th"] = str((e.get("thehive") or {}).get("status") or "")
         r["cti"] = [l[:160] for l in str(e.get("facts_sent", "")).splitlines() if "CTI" in l][:1]
         ua = [l for l in str(e.get("facts_sent", "")).splitlines() if "User-Agent" in l]
         r["ua"] = ua[0].split(" : ", 1)[-1].split(" ; ")[0].rsplit(" ×", 1)[0].strip(" .")[:80] if ua else ""
@@ -147,10 +148,23 @@ def collect():
     dec = Counter(e["decision"] for e in j if e.get("decision"))
     return {"generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "services": safe("services", services, {}), "services_optional": safe("services_optional", services_opt, {}), "agents": safe("agents", agents, {}),
-            "bans": safe("bans", bans, {}), "regression": safe("regression", regression, None), "ab": safe("ab", ab, None),
+            "bans": safe("bans", bans, {}), "regression": safe("regression", regression, None), "ab": safe("ab", ab, None), "haiku": safe("haiku", haiku_ab, None),
             "journal": j, "decisions_by_type": dict(dec),
             "ai_fallbacks": sum(1 for e in j if e.get("ai_ok") is False), "ai_cost_usd": round(sum(e.get("cost_usd") or 0 for e in j), 4),
             "traffic": safe("traffic", traffic, {}), "errors": dict(errors)}
+
+
+def haiku_ab():
+    """Dernier passage Haiku le plus complet (variante D du banc de mesure)."""
+    best = None
+    for f in sorted(glob.glob(str(ROOT / "tests/ai/results/haiku_ab_*.json"))):
+        d = json.load(open(f))
+        if best is None or len(d.get("rows", [])) >= len(best.get("rows", [])):
+            best = d
+    if not best:
+        return None
+    s = best["summary"]
+    return {"run": best["run"], "cases": len(best["rows"]), "conform": s["C"]["décision conforme"], "raw": s["B"]["décision conforme"]}
 
 
 def write():

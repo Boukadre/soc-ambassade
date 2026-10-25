@@ -18,11 +18,11 @@
    "zone": "detect"
   },
   "agent_proxy": {
-   "label": "Agent Wazuh (proxy)",
+   "label": "Agent proxy",
    "zone": "detect"
   },
   "agent_dvwa": {
-   "label": "Agent Wazuh (DVWA)",
+   "label": "Agent DVWA",
    "zone": "detect"
   },
   "wazuh": {
@@ -191,7 +191,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 1 s · 2e appel d'AR 2 s plus tard, une seule entrée au journal",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     },
     {
@@ -325,7 +325,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 1 s · blocage → journal 5 s",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     },
     {
@@ -458,7 +458,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 1 s · blocage → journal 5 s",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     },
     {
@@ -577,7 +577,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 1 s · blocage → journal 5 s",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     }
    ]
@@ -743,7 +743,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 0 s · blocage → isolation 5 s",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     },
     {
@@ -925,7 +925,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 1 s · blocage → isolation 5 s",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     },
     {
@@ -1030,7 +1030,7 @@
      ],
      "measured": {
       "text": "alerte → isolation 5 s (pas de blocage : aucune IP)",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     }
    ]
@@ -1155,7 +1155,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 1 s · blocage → journal 6 s",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     },
     {
@@ -1295,7 +1295,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 1 s · 2e blocage 6 s plus tard (alerte flood redondante)",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     },
     {
@@ -1436,7 +1436,7 @@
      ],
      "measured": {
       "text": "alerte → blocage 0 s · blocage → isolation 5 s",
-      "source": "timeline du passage run-all du 24/10/2026 (résolution ~1 s)"
+      "source": "timeline du passage run-all du 24/10/2026, résolution ~1 s"
      }
     }
    ]
