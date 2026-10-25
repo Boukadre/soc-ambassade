@@ -115,3 +115,11 @@
     </mitre>
   </rule>
 </group>
+
+<group name="soc_witness,">
+  <rule id="100300" level="4">
+    <decoded_as>json</decoded_as>
+    <field name="uri">logcount=</field>
+    <description>Requête témoin de complétude des journaux (mesure du KPI « logs 100 % »)</description>
+  </rule>
+</group>
