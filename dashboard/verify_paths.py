@@ -24,9 +24,10 @@ def reach(w, a, b):
 nrm = next(n for n in TR['nodes'] if n['name'] == "Normaliser l'alerte")['parameters']['jsCode']
 IMPACT2 = set(re.findall(r"\d{6}", re.search(r"const IMPACT\s*=\s*\[([^\]]*)\]", nrm).group(1)))
 chk(IMPACT == IMPACT2, "n8n : listes d'impact identiques dans « Préparer et anonymiser » et « Normaliser l'alerte »")
+chk(sum(1 for n in TR['nodes'] if n['name']=='Garde-fous')==1, "n8n : un seul nœud « Garde-fous » (le repli Haiku passe par le même)")
 print('Active Response :', sorted(AR), '| règles d\'impact :', sorted(IMPACT))
 for w, a, b in [(BL,'Webhook Wazuh','Bloquer IP'),(BL,'Webhook CrowdSec','Bloquer IP'),(BL,'Bloquer IP','Résultat blocage'),(BL,'Résultat blocage','Triage IA'),
-  (TR,'Webhook ai-triage','Enrichir CTI'),(TR,'Enrichir CTI','Appel Gemini'),(TR,'Appel Gemini','Garde-fous'),(TR,'Garde-fous','Appel isolator'),(TR,'Appel isolator','Journal des décisions'),(TR,'Journal des décisions','Créer alerte TheHive'),(TR,'Garde-fous','Créer alerte TheHive')]:
+  (TR,'Webhook ai-triage','Enrichir CTI'),(TR,'Enrichir CTI','Appel Gemini'),(TR,'Appel Gemini','Garde-fous'),(TR,'Appel Gemini','Décider repli'),(TR,'Décider repli','Appel Haiku'),(TR,'Appel Haiku','Convertir Haiku'),(TR,'Convertir Haiku','Garde-fous'),(TR,'Garde-fous','Appel isolator'),(TR,'Appel isolator','Journal des décisions'),(TR,'Journal des décisions','Créer alerte TheHive'),(TR,'Garde-fous','Créer alerte TheHive')]:
     chk(reach(w, a, b), f'n8n : {a} → {b}')
 chk('http_default' in prof, 'CrowdSec : la notification HTTP est dans les profils')
 for c in P['categories'].values():

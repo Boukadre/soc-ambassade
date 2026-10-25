@@ -208,3 +208,9 @@ défaut seraient conservées.
 - Défaut 900 s (`BLOCK_TTL_S`), purge toutes les 30 s dans le proxy : l'heure d'une IP est celle de sa première observation (précision ±30 s). Après un redémarrage du proxy, le compte à rebours repart de zéro (état dans `/tmp`).
 - La décision CrowdSec locale (4 h) n'est pas supprimée à l'expiration : le compteur « bans locaux » du tableau de bord peut rester supérieur à la blocklist du proxy.
 - `BLOCK_TTL_S` n'est pas encore passée par le compose : seule la valeur par défaut du script s'applique en production.
+
+## Repli IA (Haiku 5.5)
+- Haiku n'est appelé que si Gemini échoue (erreur d'API, arrêt anormal, JSON illisible) ou si la requête porte `force_model: "haiku"` (test et banc de mesure). Le plafond de 30 appels par heure reste consommé par l'appel Gemini qui précède.
+- Les faits envoyés sont anonymisés comme pour Gemini, mais un **second fournisseur externe** les reçoit (à citer dans l'argument RGPD).
+- Haiku renvoie parfois un bloc `thinking` avant le texte : la conversion cherche le premier bloc `text`. Les tokens de réflexion semblent compris dans `output_tokens` (déduit des chiffres, non confirmé par la documentation) ; `max_tokens` est à 4000.
+- Aucune température n'est envoyée : la sortie de Haiku est moins déterministe que celle de Gemini. Qualité non mesurée à ce jour (variante D à venir).
