@@ -70,6 +70,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--model", default="", choices=["", "haiku"], help="haiku : variante D, résultats dans haiku_ab_*.json")
     a = ap.parse_args()
     cases = json.load(open(ROOT / "tests/ai/cases.json")) + json.load(open(ROOT / "tests/ai/cases_ab_extra.json"))
     if a.only:
@@ -89,6 +90,8 @@ def main():
         facts = [f.replace("{IP}", str(ip)) for f in c["facts"]]
         src, rid = SRC.get(c["id"], ("crowdsec", "ab-eval"))
         payload = {"source": src, "attacker_ip": ip, "rule_id": rid, "facts": facts, "force": True}
+        if a.model:
+            payload["force_model"] = a.model
         if a.dry_run:
             print(c["id"], src, rid, ip, "|", facts[0][:70]); continue
         t0 = time.time()
@@ -98,9 +101,9 @@ def main():
         row = {"id": c["id"], "title": c["title"], "expected": exp, "A": variant_a(c), "B": e.get("model_decision"),
                "C": e.get("decision"), "guardrails": e.get("guardrails"), "ai_ok": e.get("ai_ok"), "grounded": e.get("grounded"),
                "cti": any("CTI" in l for l in str(e.get("facts_sent", "")).splitlines()),
-               "impact": c["system_impact_proven"], "dismiss_ok": "dismiss_false_positive" in exp}
+               "impact": c["system_impact_proven"], "dismiss_ok": "dismiss_false_positive" in exp, "ai_model": e.get("ai_model")}
         rows.append(row)
-        print(f"{c['id']} attendu={exp} A={row['A']} B={row['B']} C={row['C']} garde-fous={row['guardrails']} ai_ok={row['ai_ok']}", flush=True)
+        print(f"{c['id']} attendu={exp} A={row['A']} B={row['B']} C={row['C']} garde-fous={row['guardrails']} ai_ok={row['ai_ok']} modèle={row['ai_model']}", flush=True)
         time.sleep(4)
     if a.dry_run:
         return
@@ -113,7 +116,7 @@ def main():
                    "isolation sans preuve": sum(r[v] == "isolate_server" and not r["impact"] for r in got),
                    "dismiss à tort": sum(r[v] == "dismiss_false_positive" and not r["dismiss_ok"] for r in got)}
     out = {"run": datetime.now(timezone.utc).isoformat(timespec="seconds"), "summary": summ, "rows": rows}
-    p = ROOT / "tests/ai/results" / f"ab_{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.json"
+    p = ROOT / "tests/ai/results" / f"{'haiku_ab' if a.model else 'ab'}_{datetime.now(timezone.utc):%Y%m%d-%H%M%S}.json"
     json.dump(out, open(p, "w"), indent=2, ensure_ascii=False)
     print(json.dumps(summ, indent=2, ensure_ascii=False)); print("écrit :", p)
 

@@ -214,3 +214,6 @@ défaut seraient conservées.
 - Les faits envoyés sont anonymisés comme pour Gemini, mais un **second fournisseur externe** les reçoit (à citer dans l'argument RGPD).
 - Haiku renvoie parfois un bloc `thinking` avant le texte : la conversion cherche le premier bloc `text`. Les tokens de réflexion semblent compris dans `output_tokens` (déduit des chiffres, non confirmé par la documentation) ; `max_tokens` est à 4000.
 - Aucune température n'est envoyée : la sortie de Haiku est moins déterministe que celle de Gemini. Qualité non mesurée à ce jour (variante D à venir).
+
+## TheHive : mot de passe Cassandra par défaut
+- Constaté le 25/10 : le compte `cassandra` accepte le mot de passe par défaut (le healthcheck du compose l'utilise). Aucun port n'est publié sur l'hôte (`docker port` vide pour Cassandra et Elasticsearch) : le mot de passe n'est atteignable que depuis le réseau Docker de TheHive. Changement reporté : modifier ce mot de passe peut casser TheHive, dont les volumes ne doivent pas être recréés.

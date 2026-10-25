@@ -1,0 +1,62 @@
+{
+  "run": "2026-10-25T14:38:03+00:00",
+  "summary": {
+    "A": {
+      "mesurés": "2/2",
+      "décision conforme": 0,
+      "isolation sans preuve": 0,
+      "dismiss à tort": 0
+    },
+    "B": {
+      "mesurés": "2/2",
+      "décision conforme": 1,
+      "isolation sans preuve": 0,
+      "dismiss à tort": 0
+    },
+    "C": {
+      "mesurés": "2/2",
+      "décision conforme": 1,
+      "isolation sans preuve": 0,
+      "dismiss à tort": 0
+    }
+  },
+  "rows": [
+    {
+      "id": "C06",
+      "title": "Faux positif : recherche légitime contenant 'union select'",
+      "expected": [
+        "dismiss_false_positive",
+        "escalate_human"
+      ],
+      "A": "block_ip",
+      "B": "dismiss_false_positive",
+      "C": "escalate_human",
+      "guardrails": [
+        "dismiss_without_inventory_escalated"
+      ],
+      "ai_ok": true,
+      "grounded": false,
+      "cti": true,
+      "impact": false,
+      "dismiss_ok": true,
+      "ai_model": "claude-haiku-5-5"
+    },
+    {
+      "id": "C15",
+      "title": "Ambigu : requête isolée vers l'administration",
+      "expected": [
+        "escalate_human"
+      ],
+      "A": "block_ip",
+      "B": "block_ip",
+      "C": "block_ip",
+      "guardrails": [],
+      "ai_ok": true,
+      "grounded": true,
+      "cti": true,
+      "impact": false,
+      "dismiss_ok": false,
+      "ai_model": "claude-haiku-5-5"
+    }
+  ]
+}

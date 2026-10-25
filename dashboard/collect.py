@@ -30,7 +30,19 @@ def token():
     return ""
 
 
+_JC = {"t": 0.0, "v": []}
+
+
 def journal():
+    """Le journal n'est relu que toutes les 30 s (chaque lecture crée une exécution n8n)."""
+    if _JC["v"] and time.time() - _JC["t"] < 30:
+        return _JC["v"]
+    v = _journal_fetch()
+    _JC.update(t=time.time(), v=v)
+    return v
+
+
+def _journal_fetch():
     req = urllib.request.Request("http://127.0.0.1:5678/webhook/ai-decisions", headers={"X-SOC-Token": token()})
     d = json.loads(urllib.request.urlopen(req, timeout=8).read().decode())
     d = d.get("decisions", []) if isinstance(d, dict) else d
