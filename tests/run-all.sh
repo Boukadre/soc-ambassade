@@ -12,6 +12,7 @@ TESTS=(
   "isolator-api|host|tests/security/isolator-api.sh|-|API d'isolation"
   "paths|host|dashboard/verify_paths.py|-|Trajets de l'architecture animée (cohérence avec les configurations)"
   "block-ttl|host|tests/security/block-ttl.sh|T1562|Expiration automatique des blocages (TTL)"
+  "log-completeness|host|tests/security/log-completeness.sh|-|Complétude des journaux (règle témoin 100300)"
   "benign-traffic|host|tests/security/benign-traffic.sh|-|Trafic légitime : aucun faux positif"
   "webhook-auth|host|tests/security/webhook-auth.sh|T1190|Authentification des webhooks n8n"
   "https-proxy|host|tests/security/https-proxy.sh|T1040|Proxy TLS et en-têtes de sécurité"

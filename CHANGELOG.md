@@ -1,6 +1,14 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.25.0] - 2026-10-25
+### Added
+- Complétude des journaux (KPI « logs 100 % ») : règle témoin 100300, test `log-completeness` (101 requêtes marquées, 101 lignes nginx, 101 alertes Wazuh), carte « Logs collectés » du tableau de bord ; `tests/run-all.sh` passe à 20 tests.
+- Audit Trivy des images (`scripts/scan-images.sh`, rapport `docs/vulnerability-report.md`), plan de remédiation `docs/vulnerability-remediation-plan.md`, ADR 0001 (WAF par scénarios CrowdSec sans AppSec).
+- Banc de mesure : indicateurs d'ancrage (`grounding_flags`) stockés par `ab_eval.py`.
+### Known issues
+- Périmètre de la mesure de complétude et événements « reçus mais non traités » non expliqués : voir `docs/known-limitations.md`.
+
 ## [0.24.0] - 2026-10-25
 ### Added
 - Variante D du banc de mesure : Haiku 5.5 sur les 16 cas (`ab_eval.py --model haiku`, résultats `haiku_ab_*.json`), comparateur `ab_compare.py`, tableaux `docs/ai-haiku-ab-tables.md`.

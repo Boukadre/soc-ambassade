@@ -225,3 +225,7 @@ défaut seraient conservées.
 - Coût sur les mêmes faits : Gemini environ 0,0024 $ (calculé avec les prix du workflow), Haiku 0,0010 $ mesuré. Indicatif, un seul cas.
 - Un seul passage par cas, annotations écrites avant la mesure : aucune conclusion statistique. Haiku reste un repli, pas un remplaçant.
 - Cause du `grounded=false` de Haiku (8 entrées lues le 25/10) : l'unique indicateur est `reason(MONITOR_IP):ungrounded_number:24`, un nombre de la raison de l'étape `MONITOR_IP` absent des faits (indicateur faible). Texte relu sur une entrée : « surveiller un retour de l'IP pendant 24 h », le « 24 » est une durée de surveillance proposée par le modèle, pas un fait de l'incident ; les sept autres entrées portent le même indicateur, leur texte n'a pas été relu. Le chiffre mesure donc surtout la sensibilité du contrôle. Côté Gemini : indicateurs non stockés à l'époque, causes inconnues (`ab_eval.py` les enregistre désormais).
+
+## Complétude des journaux (KPI « logs 100 % »)
+- Mesurée par `tests/security/log-completeness.sh` : 101 requêtes marquées, 101 lignes nginx, 101 alertes Wazuh (règle témoin 100300), le 25/10/2026.
+- Périmètre : un seul chemin d'URL, environ 4 requêtes par seconde, environ 25 s. Non mesuré : comportement en rafale (le blocage fausserait la mesure), événements sans règle, et l'écart entre événements reçus et traités par `analysisd` (776 le 25/10, non expliqué).

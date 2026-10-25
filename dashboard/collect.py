@@ -125,7 +125,9 @@ def regression():
     resp = {"n": len(vals), "min": vals[0], "max": vals[-1], "median": vals[len(vals) // 2]} if vals else None
     bm = next((r.get("metrics", {}) for r in rows if r["id"] == "benign-traffic"), {})
     fp = {"requests": bm["requests"], "alerts": bm.get("fp_alerts", 0), "blocked": bm.get("fp_blocked", 0)} if "requests" in bm else None
-    return {"resp": resp, "fp": fp, "run": d["run"], "pass": sum(r["status"] == "PASS" for r in rows), "fail": sum(r["status"] == "FAIL" for r in rows),
+    lm = next((r.get("metrics", {}) for r in rows if r["id"] == "log-completeness"), {})
+    lg = {"sent": lm["logs_sent"], "nginx": lm["logs_nginx"], "siem": lm["logs_siem"]} if "logs_sent" in lm else None
+    return {"resp": resp, "fp": fp, "logs": lg, "run": d["run"], "pass": sum(r["status"] == "PASS" for r in rows), "fail": sum(r["status"] == "FAIL" for r in rows),
             "skip": sum(r["status"] == "SKIP" for r in rows),
             "tests": [{**{k: r[k] for k in ("id", "scenario", "mitre", "status", "duration")}, "metrics": r.get("metrics", {})} for r in rows]}
 
