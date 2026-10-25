@@ -43,4 +43,6 @@ for c in P['categories'].values():
             chk(not any(e['to'] == 'quarantine' for e in E), f'{sid} : pas d\'isolation sans règle d\'impact')
         for key, probe in [('ss toutes', 'dvwa-outbound-tcp'), ('INSTREAM', 'dvwa-clamav'), ('conn-count', 'proxy-conn-flood'), ('crowdsec_alerts', 'crowdsec_alerts.json'), ('FIM', 'syscheck')]:
             if any(key in e['label'] for e in E): chk(probe in agent, f'{sid} : « {key} » présent dans agent.conf')
-print(f'\n{len(bad)} écart(s)'); sys.exit(1 if bad else 0)
+print(f'\n{len(bad)} écart(s)')
+print(('FAIL : %d écart(s)' % len(bad)) if bad else 'PASS : tous les contrôles de cohérence sont OK')
+sys.exit(1 if bad else 0)

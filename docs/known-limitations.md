@@ -199,3 +199,7 @@ défaut seraient conservées.
 - Les trajets sont décrits à la main dans `dashboard/paths.json` et contrôlés par `dashboard/verify_paths.py` (règles, workflows, Active Response, agents). L'ordre interne de n8n et les durées par lien ne sont pas mesurés : les durées d'étape de la scène sont estimées.
 - Brute force : deux appels d'Active Response en 2 s mais une seule entrée au journal (`already_blocked`). Cause non élucidée, même symptôme que la première exécution perdue de la CTI (hypothèse non prouvée : écritures concurrentes des données statiques n8n).
 - Le test bénin lève la règle 100100 (niveau 5) sur le POST de connexion : aucune réponse déclenchée, mais cette règle n'est pas comptée dans les faux positifs du tableau de bord.
+
+## Détection XSS (scénario du hub `http-xss-probbing`)
+- Seau à fuite : capacité 5, fuite 1 événement/s, blackhole 5 min. Un attaquant qui envoie moins d'environ un payload distinct par seconde n'atteint jamais le seuil : **XSS lent non détecté par ce scénario**. Observé quand les 6 payloads du test sont partis à 1 s d'intervalle (aucune alerte).
+- Le test `02b` envoie donc ses payloads en parallèle. Le blackhole de 5 min reste un risque pour deux tests XSS rapprochés.

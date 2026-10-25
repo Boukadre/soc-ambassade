@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.." || exit 2
 TESTS=(
   "block-api|host|tests/security/block-api.sh|-|API de blocage"
   "isolator-api|host|tests/security/isolator-api.sh|-|API d'isolation"
+  "paths|host|dashboard/verify_paths.py|-|Trajets de l'architecture animée (cohérence avec les configurations)"
   "benign-traffic|host|tests/security/benign-traffic.sh|-|Trafic légitime : aucun faux positif"
   "webhook-auth|host|tests/security/webhook-auth.sh|T1190|Authentification des webhooks n8n"
   "https-proxy|host|tests/security/https-proxy.sh|T1040|Proxy TLS et en-têtes de sécurité"
@@ -80,7 +81,7 @@ for t in "${TESTS[@]}"; do
   fi
   between; T0=$(date +%s)
   if [ "$where" = kali ]; then timeout 600 docker exec kali sh "/attacks/$(basename "$script")" > "$OUT/$id.log" 2>&1; rc=$?
-  else timeout 600 bash "$script" > "$OUT/$id.log" 2>&1; rc=$?; fi
+  else case "$script" in *.py) runner=python3;; *) runner=bash;; esac; timeout 600 $runner "$script" > "$OUT/$id.log" 2>&1; rc=$?; fi
   dur=$(( $(date +%s) - T0 ))
   [ "$id" = crowdsec-link ] && LINK_END=$(date +%s)
   verdict=$(grep -E '^(PASS|FAIL)' "$OUT/$id.log" | tail -1 | tr '\t|' '  ')

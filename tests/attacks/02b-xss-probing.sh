@@ -8,9 +8,9 @@ WAIT="${WAIT:-8}"
 echo "[*] 6 payloads XSS distincts vers http://$TARGET/vulnerabilities/xss_r/"
 for p in '<script>alert(1)</script>' '<img src=x onerror=alert(1)>' '<svg onload=alert(1)>' \
          'javascript:alert(1)' '<iframe src=javascript:alert(1)>' '<body onload=alert(1)>'; do
-  code=$(curl -s -o /dev/null -w '%{http_code}' -G "http://$TARGET/vulnerabilities/xss_r/" --data-urlencode "name=$p")
-  echo "    $code  $p"
+  ( code=$(curl -s -o /dev/null -w '%{http_code}' -G "http://$TARGET/vulnerabilities/xss_r/" --data-urlencode "name=$p"); echo "    $code  $p" ) &
 done
+wait   # envoi simultané : le seau du scénario hub fuit à 1 événement/s (capacité 5), un envoi séquentiel lent ne le remplit pas
 
 sleep "$WAIT"
 code=$(curl -s -o /dev/null -w '%{http_code}' "http://$TARGET/")
