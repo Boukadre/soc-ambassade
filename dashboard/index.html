@@ -262,6 +262,8 @@ function render(d){
     kpi('Réponse automatique',d.regression&&d.regression.resp?d.regression&&d.regression.resp.min+' – '+d.regression&&d.regression.resp.max+' s':'—',d.regression&&d.regression.resp?'médiane '+d.regression&&d.regression.resp.median+' s sur '+d.regression&&d.regression.resp.n+' scénarios (run '+d.regression.run+')':'mesure absente : relancer run-all','Cible du cours : < 15 min',d.regression&&d.regression.resp?d.regression&&d.regression.resp.max<900:null));
   (function(){const L=d.regression&&d.regression.logs;
     k.append(kpi('Logs collectés',L?String(pct(L.siem,L.sent)).replace('.',',')+' %':'—',L?L.siem+' sur '+L.sent+' événements témoins arrivés au SIEM (passage '+d.regression.run+')':'mesure absente : relancer run-all','Cible du cours : 100 % · témoin à ~4 req/s, un seul chemin d\'URL, pas de rafale',L?(L.siem===L.sent&&L.nginx===L.sent):null))})();
+  (function(){const N=d.regression&&d.regression.notify;
+    k.append(kpi('Délai de notification',N?String(N.median).replace('.',',')+' s':'—',N?'détection → alerte TheHive · maximum '+String(N.max).replace('.',',')+' s sur '+N.n+' alertes'+(N.skipped?' ('+N.skipped+' sans alerte créée)':'')+' · passage '+d.regression.run:'mesure absente : relancer run-all','Cible du cours : < 2 h (critique) · aucune notification sortante vers le RSSI',N?N.max<7200:null))})();
   const A=$('#abc');A.replaceChildren();
   if(ab){[['A · règles seules','A','mut'],['B · modèle brut','B','warn'],['C · production','C','ok']].forEach(([l,v,c])=>A.append(bar(l,ab.summary[v]['décision conforme'],n,c)));
     $('#abcnote').textContent='Vérité terrain commitée avant la mesure · '+(C['décision conforme']-ab.summary.A['décision conforme'])+' cas sur '+n+' départagent les règles seules de la production.'}

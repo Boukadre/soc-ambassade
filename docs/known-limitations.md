@@ -229,3 +229,9 @@ défaut seraient conservées.
 ## Complétude des journaux (KPI « logs 100 % »)
 - Mesurée par `tests/security/log-completeness.sh` : 101 requêtes marquées, 101 lignes nginx, 101 alertes Wazuh (règle témoin 100300), le 25/10/2026.
 - Périmètre : un seul chemin d'URL, environ 4 requêtes par seconde, environ 25 s. Non mesuré : comportement en rafale (le blocage fausserait la mesure), événements sans règle, et l'écart entre événements reçus et traités par `analysisd` (776 le 25/10, non expliqué).
+
+## Délai de notification (slide 15)
+- Mesuré par `tests/security/notify-delay.py` le 25/10/2026 : 9 alertes, médiane 7,6 s, maximum 8,3 s, de la détection (alerte Wazuh ou CrowdSec) à la création de l'alerte TheHive (`_createdAt`).
+- Il n'existe aucune notification sortante vers le RSSI (e-mail, messagerie) : seule l'alerte TheHive, visible par l'analyste, est mesurée.
+- Les cibles de la slide 15 (2 h, 4 h, 6 h) sont lues comme des maximums ; le signe « > » du support est probablement une coquille, à confirmer.
+- Une décision peut ne pas créer d'alerte (déduplication ou erreur) : le script les compte à part, sans les mesurer.
