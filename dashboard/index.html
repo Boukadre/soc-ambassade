@@ -131,7 +131,7 @@ body.intro .grid .card:nth-child(2){animation-delay:.12s}body.intro .grid .card:
 #tab-arch .leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}
 #tab-arch .leg i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 #tab-arch .tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(251,113,133,.16);color:#fb7185;margin-left:8px}
-#kpis{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}#kpis .big{font-size:clamp(26px,2.7vw,40px)}@media (max-width:1040px){#kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -258,8 +258,8 @@ function render(d){
   const k=$('#kpis');k.replaceChildren(
     kpi('Alertes mal qualifiées',C?String(pct(bad,n)).replace('.',',')+' %':'—',C?bad+' sur '+n+' cas (production) · banc A/B/C du '+String(ab.run).slice(0,10):'évaluation absente','Cible du cours : < 10 %',C?pct(bad,n)<10:null),
     kpi('Faux positifs',(function(){const f=d.regression&&d.regression.fp;if(!f)return '—';return (100*(f.alerts+f.blocked)/f.requests).toFixed(1).replace('.',',')+' %'})(),(d.regression&&d.regression.fp)?(d.regression.fp.alerts+d.regression.fp.blocked)+' sur '+d.regression.fp.requests+' requêtes légitimes (benign-traffic, passage '+d.regression.run+')':'mesure absente : relancer run-all',(d.regression&&d.regression.fp)?'Cible du cours : < 20 % · 0 sur '+d.regression.fp.requests+' est compatible avec un vrai taux jusqu\'à ~'+Math.round(300/d.regression.fp.requests)+' %':'Cible du cours : < 20 %',(d.regression&&d.regression.fp)?((d.regression.fp.alerts+d.regression.fp.blocked)/d.regression.fp.requests)<0.2:null),
-    kpi('Tests de régression',d.regression?d.regression.pass+' / '+(d.regression.pass+d.regression.fail+d.regression.skip):'—',d.regression?'dernier passage '+d.regression.run:'','13 scénarios d\'attaque + 2 contrôles',d.regression?d.regression.fail===0:null),
-    kpi('Réponse automatique',d.regression&&d.regression.resp?d.regression&&d.regression.resp.min+' – '+d.regression&&d.regression.resp.max+' s':'—',d.regression&&d.regression.resp?'médiane '+d.regression&&d.regression.resp.median+' s sur '+d.regression&&d.regression.resp.n+' scénarios (run '+d.regression.run+')':'mesure absente : relancer run-all','Cible du cours : < 15 min',d.regression&&d.regression.resp?d.regression&&d.regression.resp.max<900:null));
+    kpi('Tests de régression',d.regression?d.regression.pass+' / '+(d.regression.pass+d.regression.fail+d.regression.skip):'—',d.regression?'dernier passage '+d.regression.run:'',(d.regression?(d.regression.pass+d.regression.fail+d.regression.skip)+' tests : scénarios d\'attaque, contrôles et mesures':''),d.regression?d.regression.fail===0:null),
+    kpi('Réponse automatique',(function(){const r=d.regression&&d.regression.resp;return r?String(r.median).replace('.',',')+' s':'—'})(),(function(){const r=d.regression&&d.regression.resp;return r?'médiane sur '+r.n+' scénarios · de '+r.min+' à '+r.max+' s (passage '+d.regression.run+')':'mesure absente : relancer run-all'})(),'Cible du cours : < 15 min',(function(){const r=d.regression&&d.regression.resp;return r?r.max<900:null})()));
   (function(){const L=d.regression&&d.regression.logs;
     k.append(kpi('Logs collectés',L?String(pct(L.siem,L.sent)).replace('.',',')+' %':'—',L?L.siem+' sur '+L.sent+' événements témoins arrivés au SIEM (passage '+d.regression.run+')':'mesure absente : relancer run-all','Cible du cours : 100 % · témoin à ~4 req/s, un seul chemin d\'URL, pas de rafale',L?(L.siem===L.sent&&L.nginx===L.sent):null))})();
   (function(){const N=d.regression&&d.regression.notify;
