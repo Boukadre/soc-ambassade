@@ -101,7 +101,7 @@ def main():
         row = {"id": c["id"], "title": c["title"], "expected": exp, "A": variant_a(c), "B": e.get("model_decision"),
                "C": e.get("decision"), "guardrails": e.get("guardrails"), "ai_ok": e.get("ai_ok"), "grounded": e.get("grounded"),
                "cti": any("CTI" in l for l in str(e.get("facts_sent", "")).splitlines()),
-               "impact": c["system_impact_proven"], "dismiss_ok": "dismiss_false_positive" in exp, "ai_model": e.get("ai_model")}
+               "impact": c["system_impact_proven"], "dismiss_ok": "dismiss_false_positive" in exp, "ai_model": e.get("ai_model"), "grounding_flags": e.get("grounding_flags")}
         rows.append(row)
         print(f"{c['id']} attendu={exp} A={row['A']} B={row['B']} C={row['C']} garde-fous={row['guardrails']} ai_ok={row['ai_ok']} modèle={row['ai_model']}", flush=True)
         time.sleep(4)

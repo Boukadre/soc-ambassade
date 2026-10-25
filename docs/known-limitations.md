@@ -224,3 +224,4 @@ défaut seraient conservées.
 - Textes non ancrés (`grounded=false`) : 4/16 pour chaque modèle. Aucune preuve que Haiku hallucine moins. `grounded` est une vérification par motifs, pas un détecteur général d'hallucination.
 - Coût sur les mêmes faits : Gemini environ 0,0024 $ (calculé avec les prix du workflow), Haiku 0,0010 $ mesuré. Indicatif, un seul cas.
 - Un seul passage par cas, annotations écrites avant la mesure : aucune conclusion statistique. Haiku reste un repli, pas un remplaçant.
+- Cause du `grounded=false` de Haiku (8 entrées lues le 25/10) : l'unique indicateur est `reason(MONITOR_IP):ungrounded_number:24`, un nombre de la raison de l'étape `MONITOR_IP` absent des faits (indicateur faible). Texte exact non relu au moment de l'écriture. Côté Gemini : indicateurs non stockés à l'époque, causes inconnues (`ab_eval.py` les enregistre désormais).
