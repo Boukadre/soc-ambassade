@@ -421,6 +421,8 @@ function build(){
   const st=g('arSteps');st.replaceChildren();const rows={};
   stages.forEach((s,i)=>{const d=document.createElement('div');d.textContent=(i+1)+'. '+S.edges.filter(e=>e.stage===s).map(e=>P.nodes[e.from].label+' → '+P.nodes[e.to].label+' ('+e.label+')').join('  ·  ');st.append(d);rows[s]=d});
   const r=(D.regression&&D.regression.tests||[]).find(x=>x.id===S.id),ms=r&&r.metrics&&r.metrics.resp_s;
+  (function(){let m=g('arMeas');if(!m){m=document.createElement('div');m.id='arMeas';m.className='note';g('arSteps').before(m)}
+    m.textContent=S.measured?'Mesuré ('+S.measured.source+') : '+S.measured.text:'Non mesuré : durées d\'étape estimées uniquement.'})();
   g('arInfo').textContent='Durées d\'étape estimées · '+stages.length+' étapes, '+(acc/1000).toFixed(1)+' s simulées'+(ms!=null?' · mesuré au dernier run-all (bout en bout) : '+ms+' s':'');
   cur={S,edges,nodes,stages,dur,start,total:acc,origin:S.origin,rows};
 }
