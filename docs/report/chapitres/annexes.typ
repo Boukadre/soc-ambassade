@@ -188,6 +188,8 @@ Les deux tableaux sont générés à partir des fichiers exportés du dépôt (`
 
 #limite[Une décision « faux positif » n'exécute pas le déblocage : elle est seulement marquée au journal ; l'adresse se libère à l'expiration du blocage (15 minutes) ou par une action manuelle. Le journal vit dans les données internes de n8n (200 entrées).]
 
+#include "annexe-config.typ"
+
 // ---------------------------------------------------------------------------
 = Inventaire des preuves <ann-preuves>
 

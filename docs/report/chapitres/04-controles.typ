@@ -51,7 +51,7 @@ La segmentation a été vérifiée dès la mise en place : depuis le réseau de 
 
 La note technique rendue le 2 octobre décrivait une cible ; la @fig-cible montre ce qui a été construit à la place, ligne par ligne.
 
-#capture("/docs/diagrams/06-cible-vers-realise.jpeg", flottant: true,
+#capture("/docs/diagrams/06-cible-vers-realise.jpeg", largeur: 85%,
   [De la cible (note du 02/10) au réalisé],
   detail: [Chaque ligne relie un élément de la note technique à ce qui tourne dans la maquette. « Adapté » : même fonction, autre moyen ; « Remplacé » : autre solution ; « Conservé » : réalisé comme prévu.]) <fig-cible>
 
@@ -74,7 +74,7 @@ La détection repose sur deux capteurs indépendants. CrowdSec lit les journaux 
 
 === Règles Wazuh
 
-Le @tab-regles liste les règles personnalisées, lues dans le fichier de règles du dépôt. Les quatre règles d'impact système (100200, 100201, 100203, 100204) déclenchent l'isolation du serveur.
+Le @tab-regles liste les règles personnalisées, lues dans le fichier de règles du dépôt. Les quatre règles d'impact système (100200, 100201, 100203, 100204) déclenchent l'isolation du serveur. Le texte des règles, des scénarios CrowdSec et de la configuration du proxy figure en @ann-config.
 
 #figure(caption: [Règles Wazuh écrites pour le projet (lues dans `facts.json` ; descriptions recopiées telles qu'écrites dans la configuration).],
   table(columns: (auto, auto, 1fr, auto),
@@ -192,7 +192,7 @@ Le @tab-playbook est le playbook appliqué par la maquette : il dit, pour chaque
 
 Le cours exige une alerte critique quand une détection du WAF et l'exécution d'une commande système sur le serveur surviennent à moins de trois minutes d'écart. Ce contrôle est réalisé dans n8n (ADR 0002) : n8n retient l'heure de la dernière détection CrowdSec et, à l'arrivée d'un impact système, ajoute un fait de corrélation ; un garde-fou fait alors passer la gravité à « critique », sans changer la décision (@fig-correlation).
 
-#capture("/docs/diagrams/05-correlation-waf-impact.jpeg", flottant: true,
+#capture("/docs/diagrams/05-correlation-waf-impact.jpeg", largeur: 78%,
   [Corrélation critique : détection WAF puis impact système],
   detail: [La fenêtre de trois minutes part de la dernière détection du WAF. Un impact arrivé dans la fenêtre devient critique ; un impact hors fenêtre reste de gravité élevée.]) <fig-correlation>
 

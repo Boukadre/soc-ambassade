@@ -44,13 +44,35 @@
 #let legende(titre, detail) = context {
   if dans-index.get() or detail == none { titre } else [#strong(titre). #detail]
 }
+// Extrait de configuration lu directement dans le dépôt : le texte affiché est celui du fichier,
+// numéroté comme dans le fichier. `contient` vérifie qu'on cite toujours le bon passage.
+#let decalage-lignes = state("decalage-lignes", 0)
+#let extrait(fichier, de, a, titre, detail: none, lang: none, contient: none) = {
+  let lignes = read(fichier).split("\n")
+  assert(a <= lignes.len(), message: fichier + " : moins de " + str(a) + " lignes")
+  let sel = lignes.slice(de - 1, a)
+  // Une ligne longue sans espace déborderait de la page : point de coupure invisible après , ; et "
+  let affiche = sel.map(l => if l.len() > 90 { l.replace(",", ",\u{200B}").replace(";", ";\u{200B}") } else { l })
+  if contient != none {
+    assert(sel.join("\n").contains(contient), message: fichier + " : « " + contient + " » absent des lignes citées")
+  }
+  figure(kind: raw, supplement: [Extrait],
+    caption: legende([#titre (#raw(fichier.trim("/", at: start)), lignes #de à #a)], detail),
+    {
+      decalage-lignes.update(de - 1)
+      raw(affiche.join("\n"), block: true, lang: lang)
+      decalage-lignes.update(0)
+    })
+}
+
 // flottant : la figure peut monter en haut ou descendre en bas de page (ou passer à la suivante)
 // pendant que le texte continue ; évite les pages à moitié vides derrière une grande image.
+// flottant: bottom : la figure reste en bas de page, jamais au-dessus du titre de sa section.
 #let capture(chemin, titre, detail: none, largeur: 100%, flottant: false) = figure(
   image(chemin, width: largeur),
   caption: legende(titre, detail),
   kind: image,
-  placement: if flottant { auto } else { none },
+  placement: if flottant == true { auto } else if flottant == false { none } else { flottant },
 )
 
 // Badge de lot
@@ -109,11 +131,11 @@
   show raw.where(block: false): it => box(fill: fond, inset: (x: 3pt), outset: (y: 2pt), radius: 2pt, it)
   show raw.where(block: true): it => block(
     width: 100%, fill: fond, stroke: (left: 2pt + navy3), inset: 8pt, radius: (right: 3pt),
-    breakable: it.lines.len() > 25,
+    breakable: it.lines.len() > 32,
   )[
     #set par(justify: false)
     #grid(columns: (auto, 1fr), column-gutter: 8pt, row-gutter: 0.45em,
-      ..it.lines.map(l => (text(fill: gris, size: 7pt)[#l.number], l)).flatten())
+      ..it.lines.map(l => (text(fill: gris, size: 7pt)[#context (l.number + decalage-lignes.get())], l)).flatten())
   ]
 
   // Titres : chaque chapitre commence sur une nouvelle page ; un titre n'est jamais seul en bas de page
@@ -140,6 +162,13 @@
   set figure(gap: 6pt)
   show figure: set block(breakable: false, above: 1.2em, below: 1.2em)
   show figure.where(kind: table): set figure.caption(position: top)
+  show figure.where(kind: raw): set figure.caption(position: top)
+  show figure.where(kind: raw): set block(breakable: true)
+  show figure.where(kind: raw): set align(left)
+  show figure.where(kind: raw): it => {
+    show figure.caption: c => block(sticky: true, below: 6pt, width: 100%, align(left, c))
+    it
+  }
   show figure.where(kind: table): set block(breakable: true)
   show figure.where(kind: table): it => {
     // la légende (en haut) reste collée à la première ligne du tableau
@@ -204,4 +233,6 @@
   outline(title: none, target: figure.where(kind: image))
   heading(level: 1, numbering: none)[Index des tableaux]
   outline(title: none, target: figure.where(kind: table))
+  heading(level: 1, numbering: none)[Index des extraits de configuration]
+  outline(title: none, target: figure.where(kind: raw))
 }

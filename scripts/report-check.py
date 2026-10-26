@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "docs" / "report"
-CHAPITRES = sorted((REPORT / "chapitres").glob("*.typ"))
+CHAPITRES = sorted((REPORT / "chapitres").glob("*.typ"))  # annexe-config.typ inclus
 SOURCES = [REPORT / "rapport-soc-ambassade.typ", *CHAPITRES]
 
 # Valeurs écrites en dur mais sourcées (cibles du cours, paramètres de configuration, mesures datées des docs).
@@ -28,7 +28,7 @@ LISTE_BLANCHE = {
     "8 s", "7,6 s",  # valeurs lues sur la capture 116 (passage du 25/10), légende datée
 }
 MARQUEURS = re.compile(r"\b(TODO|FIXME|XXX)\b|À FAIRE|\[à faire\]")
-CHEMIN = re.compile(r'(?:capture|image|json)\(\s*"(/[^"]+)"')
+CHEMIN = re.compile(r'(?:capture|image|json|extrait|read)\(\s*"(/[^"]+)"')
 NOMBRE_UNITE = re.compile(r"(?<![\w#.])(\d+(?:[,.]\d+)?)\s?(%|s|min|minutes|h|heures|ms)\b")
 CHAPITRES_GRILLE = ["ch-besoins", "ch-strategie", "ch-controles", "ch-suivi", "ch-legal"]
 
