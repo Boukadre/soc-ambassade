@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-10-26T01:27:42+00:00",
+ "generated_at": "2026-10-26T18:08:44+00:00",
  "git": {
-  "head": "c7b6d80",
-  "commits": 180,
+  "head": "6983c0e",
+  "commits": 187,
   "tags": [
    {
     "tag": "v0.1.0",
@@ -156,7 +156,7 @@
    }
   ],
   "authors": [
-   "180\tBoukadre"
+   "187\tBoukadre"
   ]
  },
  "regression": {
@@ -809,8 +809,8 @@
   }
  ],
  "screenshots": {
-  "count": 127,
-  "last": 120,
+  "count": 130,
+  "last": 123,
   "missing_numbers": [
    45
   ],
@@ -1576,6 +1576,24 @@
     "bytes": 88973,
     "added": "2026-10-26",
     "commit": "docs: capture de la corrélation critique dans le fil d'incidents (WAF puis impact)"
+   },
+   {
+    "file": "docs/screenshots/121-n8n-soc-ai-triage-final.png",
+    "bytes": 131413,
+    "added": "2026-10-26",
+    "commit": "docs: captures finales des workflows n8n et d'une alerte TheHive avec ses trois étapes"
+   },
+   {
+    "file": "docs/screenshots/122-n8n-blacklist-ip-final.png",
+    "bytes": 51028,
+    "added": "2026-10-26",
+    "commit": "docs: captures finales des workflows n8n et d'une alerte TheHive avec ses trois étapes"
+   },
+   {
+    "file": "docs/screenshots/123-thehive-trois-etapes.png",
+    "bytes": 117524,
+    "added": "2026-10-26",
+    "commit": "docs: captures finales des workflows n8n et d'une alerte TheHive avec ses trois étapes"
    }
   ]
  },
@@ -1776,7 +1794,31 @@
    "0001-waf-scenarios-crowdsec-sans-appsec.md",
    "0002-correlation-waf-impact-dans-n8n.md"
   ],
-  "docs/diagrams": [],
+  "docs/diagrams": [
+   "01-architecture-ensemble.jpeg",
+   "02-chaine-reponse.jpeg",
+   "03-pipeline-ia.jpeg",
+   "04-isolation-serveur.jpeg",
+   "05-correlation-waf-impact.jpeg",
+   "06-cible-vers-realise.jpeg",
+   "07-frise-projet.jpeg",
+   "08-incidents-resolus.jpeg",
+   "09-parcours-ia.jpeg",
+   "prompts"
+  ],
+  "docs/diagrams/prompts": [
+   "00-charte-graphique.md",
+   "00-gabarit-prompt.md",
+   "01-architecture-ensemble.md",
+   "02-chaine-reponse.md",
+   "03-pipeline-ia.md",
+   "04-isolation-serveur.md",
+   "05-correlation-waf-impact.md",
+   "06-cible-vers-realise.md",
+   "07-frise-projet.md",
+   "08-incidents-resolus.md",
+   "09-parcours-ia.md"
+  ],
   "dashboard": [
    "__pycache__",
    "collect.py",
@@ -1845,7 +1887,9 @@
    "gen-tls.sh",
    "gen-webhook-token.sh",
    "journey-sources.py",
+   "report-build.sh",
    "report-bundle.py",
+   "report-check.py",
    "report-facts.py",
    "scan-images.sh",
    "scan_report.py",

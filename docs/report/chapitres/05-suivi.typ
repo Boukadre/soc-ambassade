@@ -53,11 +53,39 @@ Une console en lecture seule (dossier `dashboard/`) affiche ces indicateurs avec
   [Console SOC : couverture MITRE ATT&CK (24/10/2026)],
   detail: [Chaque technique liste les tests qui la couvrent, avec leur statut et leur durée au passage affiché.], largeur: 80%) <fig-dashboard-mitre>
 
+Deux vues servent surtout à l'analyste et à la démonstration. La fiche d'un attaquant regroupe tout ce que le SOC sait d'une adresse (@fig-dashboard-attaquant) ; l'architecture animée rejoue le trajet d'une attaque dans les composants, et met en évidence le trajet réel quand une vraie alerte arrive (@fig-dashboard-anime).
+
+#capture("/docs/screenshots/118-dashboard-attacker.png",
+  [Console SOC : fil d'incidents et fiche attaquant (24/10/2026)],
+  detail: [À gauche, le fil des décisions (heure, adresse, méthode, MITRE, décision, gravité, garde-fous). À droite, la fiche de `172.19.0.3` : état du blocage au proxy et du bannissement CrowdSec, nombre de requêtes, codes HTTP, agents utilisateurs, chemins visités, puis les résumés de l'IA, dont celui d'un slowloris et celui d'une dégradation de service où « le modèle proposait : Blocage » et la décision finale est l'isolation.], largeur: 95%) <fig-dashboard-attaquant>
+
+#capture("/docs/screenshots/119-architecture-animee.png",
+  [Console SOC : architecture animée (25/10/2026)],
+  detail: [Trajet du scénario « DoS avec impact (5xx) » déclenché par une alerte réelle : entrée, détection, réponse. La console précise que les durées d'étape sont estimées (15 étapes, 14,6 s simulées) et que seul le délai de bout en bout est mesuré (12 s au dernier passage de l'époque).], largeur: 90%) <fig-dashboard-anime>
+
 == Plan et dossier de test
 
 === Méthode
 
 La suite `tests/run-all.sh` rejoue chaque scénario sur la chaîne réelle, depuis le conteneur de l'attaquant, et attend un verdict observable : un refus 403 au proxy, le serveur dans le réseau de quarantaine, une alerte au SIEM. Entre deux scénarios, elle remet le laboratoire à zéro (déblocage, restauration du serveur). Elle produit un rapport JSON et Markdown versionné dans `docs/test-runs/`. Elle refuse de démarrer moins de dix minutes après un passage précédent, pour ne pas être faussée par la déduplication des alertes.
+
+La @fig-chaine-preuve montre le chemin d'un chiffre, du test au rapport : aucun intermédiaire n'est manuel.
+
+#let boite(titre, sous, couleur) = box(width: 100%, inset: 6pt, radius: 3pt, fill: couleur.lighten(85%), stroke: 0.6pt + couleur)[
+  #align(center)[#text(size: 8pt, weight: "bold", fill: navy)[#titre] \ #text(size: 7pt, fill: gris)[#sous]]]
+#let fleche = align(center + horizon, text(size: 14pt, fill: accent)[→])
+#figure(caption: [Chaîne de preuve : du test automatique au rapport et au tableau de bord.], kind: image,
+  grid(columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr, auto, 1fr), column-gutter: 3pt, align: horizon,
+    boite([Scripts de test], [`tests/attacks/`, `tests/security/`], c-red),
+    fleche,
+    boite([Régression], [`run-all.sh` : verdicts et mesures], accent),
+    fleche,
+    boite([Rapports versionnés], [`docs/test-runs/`], navy3),
+    fleche,
+    boite([Faits], [`report-facts.py` → `facts.json`], c-ia),
+    fleche,
+    stack(dir: ttb, spacing: 6pt, boite([Rapport PDF], [Typst + `report-check`], c-mesure), boite([Console SOC], [`collect.py`], c-mesure)),
+  )) <fig-chaine-preuve>
 
 La @fig-regression montre la croissance de la suite : chaque nouvelle exigence a ajouté son test, et chaque passage versionné est resté sans échec.
 
@@ -177,4 +205,5 @@ Les limites sont tenues à jour dans `docs/known-limitations.md`. Les plus impor
 - une charge d'injection envoyée dans le corps d'une requête POST n'est pas journalisée par le proxy, donc pas vue par CrowdSec ;
 - la création d'alerte TheHive n'a pas de reprise sur échec : une clé d'API périmée a fait échouer toutes les créations pendant un passage où 20 tests sur 21 restaient verts ; seul le test du délai de notification l'a détectée ;
 - un second fournisseur d'IA externe reçoit les faits (adresses remplacées) quand Gemini échoue ;
+- une décision « faux positif » n'exécute pas le déblocage : l'adresse reste bloquée jusqu'à l'expiration (15 minutes) ou une action manuelle ;
 - les durées d'étape de l'architecture animée du tableau de bord sont estimées ; seuls les délais de bout en bout sont mesurés.

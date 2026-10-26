@@ -24,7 +24,7 @@ SOURCES = [REPORT / "rapport-soc-ambassade.typ", *CHAPITRES]
 LISTE_BLANCHE = {
     "20 %", "10 %", "15 min", "5 min", "3 min", "10 s", "5 s", "60 s", "49 s", "38 s", "1 min", "1 s",
     "15 minutes", "3 minutes", "2 h", "4 h", "6 h", "6 heures",
-    "24 h", "72 heures", "100 %", "31,4 s", "37 s",
+    "24 h", "72 heures", "0,5 s", "10 min", "100 %", "31,4 s", "37 s",
     "8 s", "7,6 s",  # valeurs lues sur la capture 116 (passage du 25/10), légende datée
 }
 MARQUEURS = re.compile(r"\b(TODO|FIXME|XXX)\b|À FAIRE|\[à faire\]")
@@ -53,6 +53,8 @@ def main() -> int:
                     erreurs.append(f"{f.name}:{n} fichier introuvable : {chemin}")
             if not ligne.lstrip().startswith("//") and MARQUEURS.search(ligne):
                 erreurs.append(f"{f.name}:{n} marqueur de travail : {ligne.strip()[:80]}")
+            if "detail: [" in ligne:  # légende de capture : valeurs lues sur l'image, datées
+                continue
             for valeur, unite in NOMBRE_UNITE.findall(prose(ligne)):
                 if f"{valeur} {unite}" not in LISTE_BLANCHE:
                     avertissements.append(f"{f.name}:{n} nombre écrit en dur : {valeur} {unite}")

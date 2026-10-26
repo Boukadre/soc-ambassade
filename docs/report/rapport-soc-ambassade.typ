@@ -4,7 +4,7 @@
 #import "lib/faits.typ": *
 
 #let version-rapport = "brouillon"
-#let date-rapport = "decembre 2026"
+#let date-rapport = "novembre 2026"
 
 #garde("SOC & Surveillance", "Scénario 3", "Rapport PoC",
   (

@@ -23,6 +23,24 @@ La stratégie répond aux exigences B1 à B13 du chapitre précédent. Elle tien
     [P8], [*Le SOC est lui-même une cible.*], [Ses actions (bloquer, isoler) exigent un jeton ; les composants qui agissent ont le minimum de droits.],
   )) <tab-principes>
 
+La @fig-couches montre comment ces principes se traduisent en couches successives : chaque couche voit ce que la précédente ne voit pas.
+
+#let couche(nom, quoi, exig, couleur) = (
+  table.cell(fill: couleur.lighten(80%))[#text(weight: "bold", fill: navy)[#nom]],
+  table.cell(fill: couleur.lighten(92%))[#quoi],
+  table.cell(fill: couleur.lighten(92%))[#text(size: 8pt, fill: gris)[#exig]],
+)
+#figure(caption: [Défense en profondeur : les couches de la maquette et les exigences qu'elles portent.], kind: image,
+  table(columns: (auto, 1fr, auto), stroke: (x, y) => (bottom: 2pt + white), inset: 7pt, align: left + horizon,
+    table.header[Couche][Ce qu'elle voit ou fait][Exigences],
+    ..couche([1. Point d'entrée], [Reverse proxy : déchiffrement TLS, journal JSON avec l'adresse réelle, liste de blocage], [B1, B3, B11], c-blue),
+    ..couche([2. Détection applicative], [CrowdSec : comportements dans les journaux du proxy (injections, XSS, inondation)], [B2, B6], accent),
+    ..couche([3. Détection sur l'hôte], [Agent Wazuh : contrôle d'intégrité, connexions sortantes, antivirus, erreurs serveur, connexions lentes], [B2, B4, B13], navy3),
+    ..couche([4. Orchestration], [n8n : blocage immédiat, corrélation des trois minutes, isolation sur preuve], [B3, B4, B5], c-ia),
+    ..couche([5. Qualification], [IA sous garde-fous : gravité, résumé, trois étapes, CTI, journal], [B7, B9, B10, B12], c-ia),
+    ..couche([6. Suivi], [TheHive, console SOC, régression automatique et indicateurs mesurés], [B7, B8, B10], c-mesure),
+  )) <fig-couches>
+
 === Le WAF « en détection » et le blocage de l'adresse
 
 Le cours demande que le WAF reste en mode détection pour éviter les faux positifs qui gêneraient le trafic. La maquette respecte cette consigne au sens strict : CrowdSec n'est pas placé sur le chemin des requêtes et n'en refuse aucune (ADR 0001). Elle va cependant plus loin que la simple alerte, puisque l'adresse de l'attaquant est bloquée au proxy dès la détection, comme l'exige l'attendu « couper l'IP incriminée ».
