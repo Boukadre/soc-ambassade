@@ -51,7 +51,7 @@ La segmentation a été vérifiée dès la mise en place : depuis le réseau de 
 
 La note technique rendue le 2 octobre décrivait une cible ; la @fig-cible montre ce qui a été construit à la place, ligne par ligne.
 
-#capture("/docs/diagrams/06-cible-vers-realise.jpeg",
+#capture("/docs/diagrams/06-cible-vers-realise.jpeg", flottant: true,
   [De la cible (note du 02/10) au réalisé],
   detail: [Chaque ligne relie un élément de la note technique à ce qui tourne dans la maquette. « Adapté » : même fonction, autre moyen ; « Remplacé » : autre solution ; « Conservé » : réalisé comme prévu.]) <fig-cible>
 
@@ -192,7 +192,7 @@ Le @tab-playbook est le playbook appliqué par la maquette : il dit, pour chaque
 
 Le cours exige une alerte critique quand une détection du WAF et l'exécution d'une commande système sur le serveur surviennent à moins de trois minutes d'écart. Ce contrôle est réalisé dans n8n (ADR 0002) : n8n retient l'heure de la dernière détection CrowdSec et, à l'arrivée d'un impact système, ajoute un fait de corrélation ; un garde-fou fait alors passer la gravité à « critique », sans changer la décision (@fig-correlation).
 
-#capture("/docs/diagrams/05-correlation-waf-impact.jpeg",
+#capture("/docs/diagrams/05-correlation-waf-impact.jpeg", flottant: true,
   [Corrélation critique : détection WAF puis impact système],
   detail: [La fenêtre de trois minutes part de la dernière détection du WAF. Un impact arrivé dans la fenêtre devient critique ; un impact hors fenêtre reste de gravité élevée.]) <fig-correlation>
 
@@ -219,7 +219,7 @@ Le second, « soc-ai-triage », porte la qualification (@fig-n8n-triage, @fig-pi
 
 #capture("/docs/screenshots/121-n8n-soc-ai-triage-final.png",
   [Workflow n8n « soc-ai-triage » (version finale)],
-  detail: [En vert, l'enrichissement CTI ; en jaune, les garde-fous déterministes ; en rouge, la branche de repli vers Haiku quand Gemini échoue. Les quatre actions possibles convergent vers le journal des décisions puis vers la création de l'alerte TheHive.]) <fig-n8n-triage>
+  detail: [Première ligne : webhook d'entrée, normalisation de l'alerte, enrichissement CTI, préparation et remplacement des adresses, plafond d'appels (au-delà, décision statique). Deuxième ligne : requête Gemini, puis appel Haiku si Gemini échoue. En bas : garde-fous, aiguillage vers quatre actions (bloquer l'adresse, escalader à un analyste, classer en faux positif, isoler le serveur via l'isolateur), journal des décisions et création de l'alerte TheHive. Un second webhook en lecture seule (GET) expose le journal des décisions.], flottant: true) <fig-n8n-triage>
 
 #capture("/docs/diagrams/03-pipeline-ia.jpeg",
   [Pipeline de triage IA dans n8n],
@@ -253,21 +253,21 @@ Les garde-fous retravaillent ensuite ces étapes. Celles qui contredisent la dé
     [`UNBLOCK_IF_LEGIT`], [Débloquer l'adresse si l'activité légitime est confirmée],
   )) <tab-catalogue>
 
-La @fig-gemini-sortie montre une réponse réelle du modèle, et la @fig-trois-etapes son résultat dans TheHive, avec les trois étapes.
+La @fig-gemini-sortie montre une réponse réelle du modèle, et la @fig-trois-etapes une alerte TheHive complète, où les garde-fous ont relevé la décision du modèle.
 
 #capture("/docs/screenshots/61b-n8n-ai-triage-gemini-output.png",
   [Requête et réponse brute de Gemini dans n8n (09/10/2026)],
-  detail: [À gauche, le début du message système (« Tu es un analyste SOC. Tu reçois des faits numérotés F1..Fn… », données non fiables jamais traitées comme des instructions). À droite, la réponse JSON : `system_impact_proven: false`, `severity: medium`, `decision: block_ip`, `confidence: high`, `mitre_technique: T1190`, preuves F1 à F4 ; 393 jetons en entrée et 179 en sortie. Cette version précède l'ajout des trois étapes.], largeur: 95%) <fig-gemini-sortie>
+  detail: [À gauche, le début du message système (« Tu es un analyste SOC. Tu reçois des faits numérotés F1..Fn… », données non fiables jamais traitées comme des instructions). À droite, la réponse JSON : `system_impact_proven: false`, `severity: medium`, `decision: block_ip`, `confidence: high`, `mitre_technique: T1190`, preuves F1 à F4 ; 393 jetons en entrée et 179 en sortie. Cette version précède l'ajout des trois étapes.], largeur: 95%, flottant: true) <fig-gemini-sortie>
 
 #capture("/docs/screenshots/123-thehive-trois-etapes.png",
-  [Alerte TheHive : gravité, résumé et trois prochaines étapes],
-  detail: [L'alerte créée par n8n porte la gravité et la décision, le résumé rédigé par l'IA à partir des faits numérotés, puis les trois prochaines étapes choisies dans le catalogue fermé, chacune avec sa justification.], largeur: 90%) <fig-trois-etapes>
+  [Alerte TheHive d'une corrélation critique (26/10/2026)],
+  detail: [Titre « [CRITICAL] Serveur à isoler - wazuh/100204 - 172.19.0.3 », gravité CRITICAL, étiquettes `correlation:waf-then-impact`, `decision:isolate_server`, `mitre:T1499`. Le résumé de l'IA s'appuie sur les faits numérotés (F1 à F7) : cinq erreurs HTTP 502 sur `/login.php` en 30 secondes avec l'agent `curl`, inondation également corrélée par CrowdSec, aucune preuve d'exécution de code. Le tableau indique la décision corrigée par les garde-fous (le modèle proposait `block_ip`), le blocage `blocked`, la gravité et la confiance `critical / high`, et les garde-fous `impact_proven_forces_isolation` et `waf_then_impact_critical`. Les trois prochaines étapes suivent ce tableau dans la description, sous le cadre de la capture.], largeur: 90%) <fig-trois-etapes>
 
 === Du résultat au ticket
 
 Chaque décision produit une alerte TheHive construite de la même façon : un titre « [GRAVITÉ] décision - capteur/règle - adresse », des étiquettes (décision, technique MITRE, règle, résultat du blocage, état de l'IA), l'adresse comme *observable* marqué indicateur de compromission, la technique MITRE comme TTP avec sa tactique, et une description qui reprend le résumé, un tableau des champs, les garde-fous déclenchés et les trois étapes. Une référence unique par source, adresse, règle et période évite les doublons. Pour un impact sans adresse, l'alerte n'a pas d'observable. La @fig-thehive-malware montre une alerte où le garde-fou a corrigé la décision du modèle.
 
-#capture("/docs/screenshots/99-thehive-malware-isolation.png",
+#capture("/docs/screenshots/99-thehive-malware-isolation.png", flottant: true,
   [Alerte TheHive d'un logiciel malveillant (22/10/2026)],
   detail: [Titre « Serveur à isoler - wazuh/100203 - 172.19.0.3 », étiquettes `block:blocked`, `decision:isolate_server`, `mitre:T1505.003`. Le résumé cite les faits F1 à F5 (fichier EICAR détecté, dépôt corrélé trois secondes plus tôt). Le tableau indique « Serveur à isoler (corrigée par les garde-fous, le modèle proposait block_ip) » et le garde-fou `impact_proven_forces_isolation`.], largeur: 85%) <fig-thehive-malware>
 
@@ -330,7 +330,7 @@ Un SOC capable de bloquer et d'isoler devient une cible. Les mesures suivantes s
 
 #capture("/docs/screenshots/112-webhook-auth-pass.png",
   [Authentification des webhooks n8n (24/10/2026)],
-  detail: [Les quatre webhooks refusent un appel sans jeton ou avec un mauvais jeton (403) ; seul le bon jeton est accepté (200).]) <fig-webhook>
+  detail: [Les quatre webhooks refusent un appel sans jeton ou avec un mauvais jeton (403) ; seul le bon jeton est accepté (200).], largeur: 85%) <fig-webhook>
 
 L'API d'isolation a son propre test de non-régression (@fig-isolator-tests) : elle refuse un appel sans jeton ou avec un mauvais jeton, une méthode ou une action inconnue et toute cible autre que DVWA ; elle supporte une isolation ou une restauration répétée sans erreur.
 

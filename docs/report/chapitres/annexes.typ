@@ -42,7 +42,6 @@ Preuves : corrélation par la règle 100101 (@fig-bf-correlation) et chaîne de 
 #resultat(("webshell",))
 Preuves : détection, isolation et restauration (@fig-webshell) ; adresse de l'uploadeur retrouvée par corrélation (@fig-correlation-upload).
 
-#pagebreak(weak: true)
 == XSS
 
 #fiche([Plusieurs charges XSS distinctes depuis une même adresse sont détectées et l'adresse est bloquée.], "tests/attacks/02b-xss-probing.sh",
@@ -67,7 +66,6 @@ Preuves : détection, isolation et restauration (@fig-webshell) ; adresse de l'u
 
 Preuve complémentaire : évasions d'encodage détectées (@fig-sqli-evasion).
 
-#pagebreak(weak: true)
 == Logiciel malveillant
 
 #fiche([Un fichier malveillant déposé sur le serveur est reconnu par signature ; l'adresse de l'uploadeur est bloquée et le serveur isolé.], "tests/attacks/08-upload-malware-eicar.sh",
@@ -98,7 +96,6 @@ Preuves complémentaires : alertes Wazuh 100203 (@fig-clamav) et alerte TheHive 
 
 #limite[Lors de l'inondation, environ 300 requêtes passent avant le blocage : la détection est réactive. Une inondation distribuée (nombreuses adresses sous le seuil) n'est pas testée.]
 
-#pagebreak(weak: true)
 == Slowloris
 
 #fiche([Des connexions lentes et nombreuses depuis une adresse sont détectées ; l'adresse est bloquée et les connexions coupées.], "tests/attacks/05b-slowloris.sh",

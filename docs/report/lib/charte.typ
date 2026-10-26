@@ -44,10 +44,13 @@
 #let legende(titre, detail) = context {
   if dans-index.get() or detail == none { titre } else [#strong(titre). #detail]
 }
-#let capture(chemin, titre, detail: none, largeur: 100%) = figure(
+// flottant : la figure peut monter en haut ou descendre en bas de page (ou passer à la suivante)
+// pendant que le texte continue ; évite les pages à moitié vides derrière une grande image.
+#let capture(chemin, titre, detail: none, largeur: 100%, flottant: false) = figure(
   image(chemin, width: largeur),
   caption: legende(titre, detail),
   kind: image,
+  placement: if flottant { auto } else { none },
 )
 
 // Badge de lot
