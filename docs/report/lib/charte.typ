@@ -38,10 +38,15 @@
 #let principe(corps) = encadre("Principe", accent, corps)
 
 // ---------- Capture d'écran : légende collée sous l'image ----------
+// Titre court (repris dans l'index des figures) + détail (seulement sous l'image).
 // chemin : depuis la racine du dépôt (compilation avec --root .), ex. "/docs/screenshots/116-dashboard-overview.png"
-#let capture(chemin, legende, largeur: 100%) = figure(
+#let dans-index = state("dans-index", false)
+#let legende(titre, detail) = context {
+  if dans-index.get() or detail == none { titre } else [#strong(titre). #detail]
+}
+#let capture(chemin, titre, detail: none, largeur: 100%) = figure(
   image(chemin, width: largeur),
-  caption: legende,
+  caption: legende(titre, detail),
   kind: image,
 )
 
@@ -124,7 +129,7 @@
     ]
   }
   show heading.where(level: 2): it => block(above: 1.4em, below: 0.7em, sticky: true,
-    text(fill: navy, size: 12.5pt, weight: "bold")[#counter(heading).display() #h(4pt) #it.body])
+    text(fill: navy, size: 12.5pt, weight: "bold")[#if it.numbering != none [#counter(heading).display() #h(4pt)]#it.body])
   show heading.where(level: 3): it => block(above: 1.1em, below: 0.5em, sticky: true,
     text(fill: navy3, size: 10.5pt, weight: "bold")[#it.body])
 
@@ -144,11 +149,13 @@
     stroke: (x, y) => (bottom: 0.5pt + trait),
     fill: (x, y) => if y == 0 { navy } else if calc.even(y) { fond } else { white },
     inset: (x: 6pt, y: 5pt),
+    align: left + horizon,
   )
   show table.cell: set text(size: 8.6pt)
   show table.cell.where(y: 0): set text(fill: white, weight: "bold")
   show table.cell: set par(justify: false)
 
+  show outline: it => { dans-index.update(true); it; dans-index.update(false) }
   show link: set text(fill: accent)
   show outline.entry.where(level: 1): set text(weight: "bold", fill: navy)
 
@@ -182,14 +189,12 @@
   corps
 }
 
-// Listes des figures et des tableaux sur une même page (titres hors numérotation, sans saut de page)
+// Index des figures et des tableaux (placé en annexe, listé dans la table des matières)
 #let listes() = {
-  pagebreak(weak: true)
-  let titre(t) = block(above: 0pt, below: 12pt, text(fill: navy, size: 19pt, weight: "bold")[#t])
+  heading(level: 1, numbering: none)[Index des figures et des tableaux]
   show outline.entry: set text(weight: "regular", fill: encre)
-  titre[Table des figures]
+  heading(level: 2, numbering: none)[Figures]
   outline(title: none, target: figure.where(kind: image))
-  v(18pt)
-  titre[Table des tableaux]
+  heading(level: 2, numbering: none)[Tableaux]
   outline(title: none, target: figure.where(kind: table))
 }
