@@ -123,7 +123,7 @@
       #grid(columns: (auto, 1fr), column-gutter: 12pt, align: horizon,
         if it.numbering != none {
           box(fill: navy, width: 26pt, height: 26pt, radius: 3pt,
-            align(center + horizon, text(fill: white, size: 13pt, weight: "bold")[#counter(heading).display("1")]))
+            align(center + horizon, text(fill: white, size: 13pt, weight: "bold")[#counter(heading).display(it.numbering)]))
         },
         text(fill: navy, size: 19pt, weight: "bold")[#it.body])
     ]

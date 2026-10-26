@@ -20,9 +20,17 @@
 
 #outline(title: "Table des matières", depth: 2)
 
+#include "chapitres/01-synthese.typ"
 #include "chapitres/02-besoins.typ"
+#include "chapitres/03-strategie.typ"
+#include "chapitres/04-controles.typ"
+#include "chapitres/05-suivi.typ"
+#include "chapitres/06-cadre-legal.typ"
+#include "chapitres/07-organisation.typ"
+#include "chapitres/08-exploitation.typ"
 
 // ---------- Annexes ----------
 #counter(heading).update(0)
-#set heading(numbering: "A.1")
+#set heading(numbering: "A.1", supplement: [Annexe])
+#include "chapitres/annexes.typ"
 #listes()
