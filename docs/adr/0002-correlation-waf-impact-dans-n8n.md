@@ -15,5 +15,7 @@ Les règles composites de Wazuh comptent des occurrences d'une règle ; exprimer
 - La fenêtre de 3 minutes se mesure à l'arrivée dans n8n : quelques secondes de latence s'ajoutent à l'heure de détection.
 - La corrélation est temporelle : l'impact du reverse shell (100201) n'a pas d'IP, il n'y a donc pas de lien d'adresse avec la sonde WAF.
 - L'état est en mémoire du workflow : un redémarrage de n8n efface les détections récentes.
-- Les alertes injectées à la main (`force`) sont exclues, pour ne pas fausser le banc de mesure de l'IA.
+- Un impact reçu avec `force` est corrélé : le script d'Active Response envoie `force: true` pour les impacts sans IP, et une première version qui excluait `force` a manqué ce cas (révélé par le test de bout en bout, alors que 14 tests unitaires passaient). Seules les détections WAF injectées à la main ne sont pas mémorisées, ce qui protège le banc de mesure de l'IA.
+- Deux exécutions quasi simultanées peuvent s'écraser l'état enregistré à leur fin (hypothèse non prouvée, voir l'anomalie du doublon perdu du brute force) ; les deux événements du test sont espacés de plus de 10 s.
+- Pendant la régression, les tests d'attaque s'enchaînent en moins de 3 minutes : les impacts qui suivent une détection WAF y sont donc aussi `critical`. Comportement voulu, mais la corrélation étant temporelle et non liée à l'IP, elle peut aussi escalader un impact sans rapport avec la détection WAF.
 - Preuve : test `tests/attacks/09-waf-impact-correlation.sh` (bout en bout) et tests unitaires du nœud (cas positifs et négatifs) ; l'alerte critique est visible dans le journal et dans TheHive, pas comme règle du SIEM.

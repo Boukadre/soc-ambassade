@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-10-26T00:46:41+00:00",
+ "generated_at": "2026-10-26T00:51:37+00:00",
  "git": {
-  "head": "cb17545",
-  "commits": 177,
+  "head": "3720315",
+  "commits": 178,
   "tags": [
    {
     "tag": "v0.1.0",
@@ -148,14 +148,19 @@
     "tag": "v0.27.0",
     "date": "2026-10-26",
     "message": "v0.27.0 : gravité sur impact prouvé, credentials versionnés, tableau de bord final"
+   },
+   {
+    "tag": "v0.28.0",
+    "date": "2026-10-26",
+    "message": "v0.28.0 : corrélation WAF puis impact, 22 tests"
    }
   ],
   "authors": [
-   "177\tBoukadre"
+   "178\tBoukadre"
   ]
  },
  "regression": {
-  "runs_in_repo": 15,
+  "runs_in_repo": 14,
   "last": {
    "file": "docs/test-runs/run-20261026-013304.json",
    "run": "20261026-013304",
@@ -1832,6 +1837,7 @@
    "gen-cti-bouncer.sh",
    "gen-tls.sh",
    "gen-webhook-token.sh",
+   "report-bundle.py",
    "report-facts.py",
    "scan-images.sh",
    "scan_report.py",

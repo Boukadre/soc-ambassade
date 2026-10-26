@@ -4,7 +4,7 @@ Lecture dans cet ordre : ce fichier (il prime), puis `claude/handoff-etat-projet
 
 ## 1. Mission et calendrier
 - Ayoub BOUKADRE, M2 Cybersécurité & IA, EFREI, groupe de 3 (Abdelhak chef de projet, Hassan). Projet 3 « protection applicative » du cours « SOC pour une ambassade » (M. Fries) + complément IA.
-- **Technique terminé** (tag v0.27.0, régression de 21 tests verte). Reste : documents, diagrammes, README, démo, vidéo.
+- **Technique terminé** (tag v0.28.0, régression de 22 tests verte, 26/10/2026). Reste : documents, diagrammes, README, démo, vidéo.
 - Dates : maquette 1/12, documents + soutenance 4/12. Gel technique visé 20/11.
 - La note technique v1.0 (cible) a été rendue le 02/10 ; il n'y aura pas de v2. Le rapport décrit le **réalisé** et reprend le tableau « cible → réalisé » avec les ADR.
 - Livrable école : **un PDF Typst** (captures, diagrammes, tableaux). Il doit contenir les données des captures déjà prises et tous les emplacements (chemins) utiles.
@@ -35,7 +35,7 @@ Lecture dans cet ordre : ce fichier (il prime), puis `claude/handoff-etat-projet
 - Réponse : blocage de l'IP immédiat, triage IA ensuite ; l'impact système prouvé impose l'isolation (règles 100200, 100201, 100203, 100204).
 - Dashboard HTML en lecture seule (`dashboard/`, port 8090 local), architecture animée pilotée par `dashboard/paths.json` (11 scénarios, 4 catégories) et contrôlée par `dashboard/verify_paths.py`.
 
-## 5. Scénarios, règles et mesures (passage run-all 21/21 du 25/10/2026 ; dernier rapport vert dans `docs/test-runs/` et `docs/report/facts.json`)
+## 5. Scénarios, règles et mesures (passage run-all 22/22 du 26/10/2026 ; dernier rapport vert dans `docs/test-runs/` et `docs/report/facts.json`)
 | Scénario | Détection | Réponse | MITRE | Mesure |
 |---|---|---|---|---|
 | Brute force | Wazuh 100100/100101 | blocage IP | T1110.001 | bloquée après 6 tentatives, 3 s |
@@ -48,7 +48,7 @@ Lecture dans cet ordre : ce fichier (il prime), puis `claude/handoff-etat-projet
 | Flood HTTP | CrowdSec `soc/http-flood` (+ 100112) | blocage IP | T1499.002 | 3 s |
 | DoS avec impact 5xx | Wazuh 100103 puis 100204 | blocage + isolation | T1499 | 12 s |
 | Slowloris | `conn-count.sh`, Wazuh 100205 | blocage IP | T1499.002 | 6 s, connexions sous le seuil en 11 s |
-Autres tests de la régression de 21 : API de blocage, API d'isolation, TTL des blocages, complétude des journaux, trafic légitime, authentification des webhooks, TLS, lien WAF vers SIEM, cohérence des trajets, délai de notification.
+Autres tests de la régression de 22 : API de blocage, API d'isolation, TTL des blocages, complétude des journaux, trafic légitime, authentification des webhooks, TLS, lien WAF vers SIEM, cohérence des trajets, délai de notification, corrélation WAF puis impact (waf-impact).
 
 ## 6. KPI (slide 15) et valeurs mesurées
 - Alertes mal qualifiées (production) : 0 sur 16 cas (banc A/B/C), cible < 10 %.
@@ -56,7 +56,7 @@ Autres tests de la régression de 21 : API de blocage, API d'isolation, TTL des 
 - Réponse automatique : 2 à 14 s (médiane 6 s sur 7 scénarios mesurables), cible < 15 min.
 - Logs collectés : 101 sur 101 événements témoins (règle 100300), un chemin d'URL, environ 4 requêtes par seconde.
 - Délai de notification : de l'ordre de 6 à 10 s sur 9 alertes (détection → alerte TheHive) ; valeurs exactes du dernier passage vert dans `facts.json` (`measures.metrics_by_test.notify-delay`). **Aucune notification sortante vers le RSSI.**
-- Tests de régression : 21 sur 21 au dernier passage vert (voir `facts.json`).
+- Tests de régression : 22 sur 22 au dernier passage vert (voir `facts.json`).
 - Mesurés par script et affichés sur le dashboard avec source et date ; les cibles du cours sont des exigences, pas des mesures.
 
 ## 7. IA
@@ -114,7 +114,7 @@ Premier message : « Lis `claude/handoff-docs-v0.26.md`, son annexe, puis `claud
 - **Capture 116** : à refaire avec les 6 cartes (alertes mal qualifiées, faux positifs, tests de régression, réponse automatique, logs collectés, délai de notification).
 
 - **v0.27.0 (26/10/2026)** : garde-fou `impact_proven_raises_severity` (impact système prouvé : gravité au moins high, décision inchangée) ; références de credentials n8n versionnées dans `response/n8n/*.json` (id et nom, aucun secret), un import depuis le dépôt conserve les credentials (vérifié par un test TheHive et par run-all 21/21) ; tableau de bord final (pastille de santé des alertes TheHive sur les 10 dernières décisions réelles, barre Haiku, garde-fous lisibles) ; capture 116 finale du 25/10.
-- **v0.28.0 (26/10/2026)** : corrélation WAF puis impact système en moins de 3 minutes implémentée dans n8n (ADR 0002 : dans le SOAR, pas dans une règle Wazuh ; limites dans l'ADR), test de bout en bout `waf-impact`, régression de 22 tests. Dans la section 16.4, la mention « statut non vérifié » de cette règle est périmée.
+- **v0.28.0 (26/10/2026)** : corrélation WAF puis impact système en moins de 3 minutes dans n8n (ADR 0002, test `waf-impact`), régression de 22 tests ; le test de bout en bout a révélé un défaut que 14 tests unitaires ne voyaient pas (les impacts sans IP arrivent avec `force: true`). Pendant une régression, les impacts qui suivent une détection WAF sont aussi critiques (limite dans l'ADR).
 - **Écarts encore ouverts** : aucun EDR ; efficacité de la CTI non mesurée ; PDF de la note v1 à ajouter au Projet ; rôles des coéquipiers à confirmer.
 
 ## 16. Grille de notation, exigences du projet 3 et plan du rapport (lu dans le PDF du cours le 25/10/2026)
@@ -137,7 +137,7 @@ Note solution cible le 2/10 (faite) ; mise en oeuvre de la maquette jusqu'au 30/
 - 7 événements redoutés, attendu : détecter, couper l'IP, isoler le serveur si impact système.
 - Composants : WAF open source du type CrowdSec AppSec, reverse proxy avec déchiffrement à la volée (HTTP d'abord, HTTPS ensuite), DVWA.
 - Le WAF reste en détection (pas de blocage). Une alerte critique est montée si une détection WAF et l'exécution d'une commande système sur le serveur ont lieu dans les 3 minutes.
-- STATUT NON VÉRIFIÉ : la corrélation connue est upload vu par le proxy (100102) puis FIM dans 180 s (règles 100200 et 100203). L'existence d'une règle générale WAF + commande système dans 3 minutes n'est pas vérifiée : lire `infra/wazuh/custom/local_rules.xml` (frequency, timeframe, if_matched). C'est l'idée centrale de la note v1 rendue : écart à traiter ou à justifier par un ADR en priorité.
+- IMPLÉMENTÉE le 26/10/2026 dans n8n (ADR 0002, test de bout en bout `waf-impact`) : détection CrowdSec puis impact système (100200, 100201, 100203, 100204) en moins de 3 minutes, gravité critique ; corrélation temporelle sans lien d'IP pour le reverse shell ; ce n'est PAS une règle composite Wazuh (choix justifié dans l'ADR).
 - La réponse réelle bloque l'IP dès la détection (réversible, expiration à 15 minutes) et n'isole que sur impact prouvé : à expliquer par rapport à « WAF en détection » (ADR 0001 et playbook).
 - Maquette attendue sur VMware, VirtualBox ou Proxmox avec des OVA ; la maquette réalisée est en Docker : écrire l'ADR. La validation du choix Docker par l'enseignant n'est pas documentée dans le dépôt (à confirmer).
 

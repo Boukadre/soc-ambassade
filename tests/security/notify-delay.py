@@ -78,6 +78,8 @@ for r, s, t, c in rows:
     print(f'| {r} | {s} | {datetime.fromtimestamp(t, timezone.utc):%H:%M:%S} | {c - t:.1f} s |')
 print(f'Sans alerte TheHive créée (dédoublonnée ou erreur) : {skipped or "aucune"}')
 if not rows: fail(f"aucune alerte mesurable : {len(ents)} décisions, non créées {skipped or 'aucune'}, jointures impossibles {bad or 'aucune'}")
+errs = [x for x in skipped if not x.endswith(':duplicate')]
+if errs: fail('création d\'alerte TheHive en échec : ' + ', '.join(errs))
 dl = [c - t for _, _, t, c in rows]
 print(f'METRIC notify_n={len(dl)}'); print(f'METRIC notify_median_s={statistics.median(dl):.1f}'); print(f'METRIC notify_max_s={max(dl):.1f}'); print(f'METRIC notify_skipped={len(skipped)}')
 if bad: fail('jointure impossible : ' + ' ; '.join(bad))
