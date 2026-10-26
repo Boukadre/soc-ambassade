@@ -1,6 +1,12 @@
 # Changelog
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) — versions : [SemVer](https://semver.org/lang/fr/).
 
+## [0.28.0] - 2026-10-26
+### Added
+- Corrélation critique « détection WAF puis impact système en moins de 3 minutes » (exigence du cours) dans le workflow de triage : champ `waf_impact`, garde-fou `waf_then_impact_critical`, étiquette TheHive, test de bout en bout `waf-impact` dans `run-all` (22 tests), ADR 0002.
+### Changed
+- Repli statique du triage : gravité « high » si l'impact est prouvé, « critical » si la corrélation WAF est présente.
+
 ## [0.27.0] - 2026-10-26
 ### Added
 - Tableau de bord : pastille de santé des alertes TheHive (10 dernières décisions réelles), barre Haiku (variante D), garde-fous lisibles, grille MITRE à six colonnes.

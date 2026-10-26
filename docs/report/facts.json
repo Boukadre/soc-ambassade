@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-10-25T23:26:59+00:00",
+ "generated_at": "2026-10-26T00:46:41+00:00",
  "git": {
-  "head": "c87c9e0",
-  "commits": 176,
+  "head": "cb17545",
+  "commits": 177,
   "tags": [
    {
     "tag": "v0.1.0",
@@ -143,25 +143,30 @@
     "tag": "v0.26.0",
     "date": "2026-10-25",
     "message": "v0.26.0 : technique terminé, 21 tests, faits du rapport"
+   },
+   {
+    "tag": "v0.27.0",
+    "date": "2026-10-26",
+    "message": "v0.27.0 : gravité sur impact prouvé, credentials versionnés, tableau de bord final"
    }
   ],
   "authors": [
-   "176\tBoukadre"
+   "177\tBoukadre"
   ]
  },
  "regression": {
-  "runs_in_repo": 13,
+  "runs_in_repo": 15,
   "last": {
-   "file": "docs/test-runs/run-20261026-001218.json",
-   "run": "20261026-001218",
-   "pass": 21,
+   "file": "docs/test-runs/run-20261026-013304.json",
+   "run": "20261026-013304",
+   "pass": 22,
    "fail": 0,
    "skip": 0
   },
   "last_green": {
-   "file": "docs/test-runs/run-20261026-001218.json",
-   "run": "20261026-001218",
-   "pass": 21,
+   "file": "docs/test-runs/run-20261026-013304.json",
+   "run": "20261026-013304",
+   "pass": 22,
    "fail": 0,
    "skip": 0,
    "results": [
@@ -179,7 +184,7 @@
      "id": "isolator-api",
      "status": "PASS",
      "code": "0",
-     "duration": 13,
+     "duration": 14,
      "mitre": "-",
      "scenario": "API d'isolation",
      "verdict": "PASS restauration repetee",
@@ -199,7 +204,7 @@
      "id": "block-ttl",
      "status": "PASS",
      "code": "0",
-     "duration": 6,
+     "duration": 5,
      "mitre": "T1562",
      "scenario": "Expiration automatique des blocages (TTL)",
      "verdict": "PASS : TTL des blocages (expiration, conservation, nginx valide)",
@@ -209,7 +214,7 @@
      "id": "log-completeness",
      "status": "PASS",
      "code": "0",
-     "duration": 38,
+     "duration": 36,
      "mitre": "-",
      "scenario": "Complétude des journaux (règle témoin 100300)",
      "verdict": "PASS : 101/101 événements arrivés au SIEM (100 %)",
@@ -223,7 +228,7 @@
      "id": "benign-traffic",
      "status": "PASS",
      "code": "0",
-     "duration": 42,
+     "duration": 41,
      "mitre": "-",
      "scenario": "Trafic légitime : aucun faux positif",
      "verdict": "PASS : 22 requêtes légitimes, 0 alerte, 0 blocage (faux positifs : 0/22)",
@@ -237,7 +242,7 @@
      "id": "webhook-auth",
      "status": "PASS",
      "code": "0",
-     "duration": 0,
+     "duration": 1,
      "mitre": "T1190",
      "scenario": "Authentification des webhooks n8n",
      "verdict": "PASS ai-decisions bon jeton -> 200",
@@ -269,10 +274,10 @@
      "id": "bruteforce",
      "status": "PASS",
      "code": "0",
-     "duration": 9,
+     "duration": 10,
      "mitre": "T1110.001",
      "scenario": "Brute force",
-     "verdict": "PASS : brute force détecté (100101), IP bloquée au bout de 6 tentatives (3 s)",
+     "verdict": "PASS : brute force détecté (100101), IP bloquée au bout de 7 tentatives (3 s)",
      "metrics": {}
     },
     {
@@ -289,12 +294,12 @@
      "id": "sqli",
      "status": "PASS",
      "code": "0",
-     "duration": 6,
+     "duration": 5,
      "mitre": "T1190",
      "scenario": "Injection SQL (évasions d'encodage)",
-     "verdict": "PASS : évasions SQLi détectées et IP 172.19.0.3 bloquée (403) en 3 s",
+     "verdict": "PASS : évasions SQLi détectées et IP 172.19.0.3 bloquée (403) en 2 s",
      "metrics": {
-      "resp_s": 3
+      "resp_s": 2
      }
     },
     {
@@ -323,48 +328,48 @@
      "id": "webshell",
      "status": "PASS",
      "code": "0",
-     "duration": 35,
+     "duration": 34,
      "mitre": "T1190,T1505.003",
      "scenario": "Upload frauduleux + webshell",
-     "verdict": "PASS : IP 172.19.0.3 bloquée et dvwa isolé en 8 s",
+     "verdict": "PASS : IP 172.19.0.3 bloquée et dvwa isolé en 7 s",
      "metrics": {
-      "resp_s": 8
+      "resp_s": 7
      }
     },
     {
      "id": "malware",
      "status": "PASS",
      "code": "0",
-     "duration": 37,
+     "duration": 38,
      "mitre": "T1105,T1505.003",
      "scenario": "Malware (EICAR)",
-     "verdict": "PASS : malware détecté, IP 172.19.0.3 bloquée et dvwa isolé en 10 s",
+     "verdict": "PASS : malware détecté, IP 172.19.0.3 bloquée et dvwa isolé en 12 s",
      "metrics": {
-      "resp_s": 10
+      "resp_s": 12
      }
     },
     {
      "id": "outbound",
      "status": "PASS",
      "code": "0",
-     "duration": 10,
+     "duration": 7,
      "mitre": "T1059.004",
      "scenario": "Commande système (connexion sortante)",
-     "verdict": "PASS : dvwa isolé en 8 s",
+     "verdict": "PASS : dvwa isolé en 6 s",
      "metrics": {
-      "resp_s": 8
+      "resp_s": 6
      }
     },
     {
      "id": "flood",
      "status": "PASS",
      "code": "0",
-     "duration": 12,
+     "duration": 11,
      "mitre": "T1499.002",
      "scenario": "DDoS (flood HTTP)",
-     "verdict": "PASS : flood détecté (soc/http-flood), IP 172.19.0.3 bloquée (403) en 4 s",
+     "verdict": "PASS : flood détecté (soc/http-flood), IP 172.19.0.3 bloquée (403) en 3 s",
      "metrics": {
-      "resp_s": 4
+      "resp_s": 3
      }
     },
     {
@@ -374,9 +379,9 @@
      "duration": 39,
      "mitre": "T1499",
      "scenario": "DDoS avec impact (5xx)",
-     "verdict": "PASS : dégradation de service détectée (5xx), IP 172.19.0.3 bloquée et dvwa isolé en 13 s",
+     "verdict": "PASS : dégradation de service détectée (5xx), IP 172.19.0.3 bloquée et dvwa isolé en 14 s",
      "metrics": {
-      "resp_s": 13
+      "resp_s": 14
      }
     },
     {
@@ -386,9 +391,21 @@
      "duration": 15,
      "mitre": "T1499.002",
      "scenario": "Slowloris",
-     "verdict": "PASS : slowloris détecté (100205) et IP bloquée en 2 s ; connexions sous le seuil après 11 s",
+     "verdict": "PASS : slowloris détecté (100205) et IP bloquée en 3 s ; connexions sous le seuil après 11 s",
      "metrics": {
-      "resp_s": 2
+      "resp_s": 3
+     }
+    },
+    {
+     "id": "waf-impact",
+     "status": "PASS",
+     "code": "0",
+     "duration": 87,
+     "mitre": "T1190,T1059.004",
+     "scenario": "Corrélation critique : détection WAF puis impact système en moins de 3 minutes",
+     "verdict": "PASS : détection WAF (soc/http-cmdi-probing) puis impact système (100201) à 13 s d'intervalle : gravité critique, isolation inchangée",
+     "metrics": {
+      "waf_impact_age_s": 13
      }
     },
     {
@@ -398,19 +415,19 @@
      "duration": 1,
      "mitre": "-",
      "scenario": "Délai de notification (détection vers alerte TheHive)",
-     "verdict": "PASS : 9 notifications, délai médian 7.4 s, maximum 8.7 s (cibles : 2 h critique, 4 h élevée, 6 h sinon, lues comme des maximums)",
+     "verdict": "PASS : 11 notifications, délai médian 6.5 s, maximum 7.8 s (cibles : 2 h critique, 4 h élevée, 6 h sinon, lues comme des maximums)",
      "metrics": {
-      "notify_n": 9,
-      "notify_median_s": 7.4,
-      "notify_max_s": 8.7,
-      "notify_skipped": 1
+      "notify_n": 11,
+      "notify_median_s": 6.5,
+      "notify_max_s": 7.8,
+      "notify_skipped": 2
      }
     }
    ]
   }
  },
  "measures": {
-  "run": "20261026-001218",
+  "run": "20261026-013304",
   "metrics_by_test": {
    "log-completeness": {
     "logs_sent": 101,
@@ -426,34 +443,37 @@
     "resp_s": 8
    },
    "sqli": {
-    "resp_s": 3
+    "resp_s": 2
    },
    "sqli-https": {
     "resp_s": 2
    },
    "webshell": {
-    "resp_s": 8
+    "resp_s": 7
    },
    "malware": {
-    "resp_s": 10
+    "resp_s": 12
    },
    "outbound": {
-    "resp_s": 8
+    "resp_s": 6
    },
    "flood": {
-    "resp_s": 4
+    "resp_s": 3
    },
    "dos-5xx": {
-    "resp_s": 13
+    "resp_s": 14
    },
    "slowloris": {
-    "resp_s": 2
+    "resp_s": 3
+   },
+   "waf-impact": {
+    "waf_impact_age_s": 13
    },
    "notify-delay": {
-    "notify_n": 9,
-    "notify_median_s": 7.4,
-    "notify_max_s": 8.7,
-    "notify_skipped": 1
+    "notify_n": 11,
+    "notify_median_s": 6.5,
+    "notify_max_s": 7.8,
+    "notify_skipped": 2
    }
   }
  },
@@ -1557,6 +1577,14 @@
  },
  "changelog": [
   {
+   "version": "0.28.0",
+   "date": "2026-10-26"
+  },
+  {
+   "version": "0.27.0",
+   "date": "2026-10-26"
+  },
+  {
    "version": "0.26.0",
    "date": "2026-10-25"
   },
@@ -1665,6 +1693,10 @@
   {
    "file": "docs/adr/0001-waf-scenarios-crowdsec-sans-appsec.md",
    "title": "# ADR : WAF par scénarios CrowdSec sur les journaux nginx, sans AppSec"
+  },
+  {
+   "file": "docs/adr/0002-correlation-waf-impact-dans-n8n.md",
+   "title": "# ADR 0002 : corrélation « détection WAF puis impact système » réalisée dans n8n"
   }
  ],
  "limitations": {
@@ -1706,7 +1738,8 @@
    "Comparaison Gemini / Haiku (banc de mesure, 25/10)",
    "Complétude des journaux (KPI « logs 100 % »)",
    "Délai de notification (slide 15)",
-   "Création des alertes TheHive : pas de reprise sur échec"
+   "Création des alertes TheHive : pas de reprise sur échec",
+   "Import des workflows n8n et credentials"
   ]
  },
  "inventory": {
@@ -1729,7 +1762,8 @@
    "vulnerability-report.md"
   ],
   "docs/adr": [
-   "0001-waf-scenarios-crowdsec-sans-appsec.md"
+   "0001-waf-scenarios-crowdsec-sans-appsec.md",
+   "0002-correlation-waf-impact-dans-n8n.md"
   ],
   "docs/diagrams": [],
   "dashboard": [
@@ -1757,7 +1791,8 @@
    "05b-slowloris.sh",
    "06-outbound-tcp-isolation.sh",
    "07-upload-webshell-correlation.sh",
-   "08-upload-malware-eicar.sh"
+   "08-upload-malware-eicar.sh",
+   "09-waf-impact-correlation.sh"
   ],
   "tests/security": [
    "__pycache__",

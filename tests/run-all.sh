@@ -28,6 +28,7 @@ TESTS=(
   "flood|host|tests/attacks/04b-ddos-flood.sh|T1499.002|DDoS (flood HTTP)"
   "dos-5xx|host|tests/attacks/04c-ddos-impact-5xx.sh|T1499|DDoS avec impact (5xx)"
   "slowloris|host|tests/attacks/05b-slowloris.sh|T1499.002|Slowloris"
+  "waf-impact|host|tests/attacks/09-waf-impact-correlation.sh|T1190,T1059.004|Corrélation critique : détection WAF puis impact système en moins de 3 minutes"
   "notify-delay|host|tests/security/notify-delay.py|-|Délai de notification (détection vers alerte TheHive)"
 )
 

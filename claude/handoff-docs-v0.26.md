@@ -114,7 +114,8 @@ Premier message : « Lis `claude/handoff-docs-v0.26.md`, son annexe, puis `claud
 - **Capture 116** : à refaire avec les 6 cartes (alertes mal qualifiées, faux positifs, tests de régression, réponse automatique, logs collectés, délai de notification).
 
 - **v0.27.0 (26/10/2026)** : garde-fou `impact_proven_raises_severity` (impact système prouvé : gravité au moins high, décision inchangée) ; références de credentials n8n versionnées dans `response/n8n/*.json` (id et nom, aucun secret), un import depuis le dépôt conserve les credentials (vérifié par un test TheHive et par run-all 21/21) ; tableau de bord final (pastille de santé des alertes TheHive sur les 10 dernières décisions réelles, barre Haiku, garde-fous lisibles) ; capture 116 finale du 25/10.
-- **Écarts encore ouverts** : règle de corrélation WAF + commande système en 3 minutes non implémentée (voir 16.4) ; aucun EDR ; efficacité de la CTI non mesurée ; PDF de la note v1 à ajouter au Projet ; rôles des coéquipiers à confirmer.
+- **v0.28.0 (26/10/2026)** : corrélation WAF puis impact système en moins de 3 minutes implémentée dans n8n (ADR 0002 : dans le SOAR, pas dans une règle Wazuh ; limites dans l'ADR), test de bout en bout `waf-impact`, régression de 22 tests. Dans la section 16.4, la mention « statut non vérifié » de cette règle est périmée.
+- **Écarts encore ouverts** : aucun EDR ; efficacité de la CTI non mesurée ; PDF de la note v1 à ajouter au Projet ; rôles des coéquipiers à confirmer.
 
 ## 16. Grille de notation, exigences du projet 3 et plan du rapport (lu dans le PDF du cours le 25/10/2026)
 Source : `Cours_Efrei_SOC_M2.pdf`. Citer les slides par leur titre, pas par leur numéro.
