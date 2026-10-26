@@ -138,6 +138,11 @@
   show figure: set block(breakable: false, above: 1.2em, below: 1.2em)
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.where(kind: table): set block(breakable: true)
+  show figure.where(kind: table): it => {
+    // la légende (en haut) reste collée à la première ligne du tableau
+    show figure.caption: c => block(sticky: true, below: 6pt, c)
+    it
+  }
   show figure.caption: it => {
     set text(size: 8.5pt, fill: gris)
     set par(justify: false)
@@ -191,10 +196,9 @@
 
 // Index des figures et des tableaux (placé en annexe, listé dans la table des matières)
 #let listes() = {
-  heading(level: 1, numbering: none)[Index des figures et des tableaux]
   show outline.entry: set text(weight: "regular", fill: encre)
-  heading(level: 2, numbering: none)[Figures]
+  heading(level: 1, numbering: none)[Index des figures]
   outline(title: none, target: figure.where(kind: image))
-  heading(level: 2, numbering: none)[Tableaux]
+  heading(level: 1, numbering: none)[Index des tableaux]
   outline(title: none, target: figure.where(kind: table))
 }

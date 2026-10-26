@@ -125,7 +125,7 @@ Pour mesurer ce que l'IA apporte, le même jeu de #facts.ai.cases cas est trait�
 #let marque(v, attendu) = if v in attendu [#court(v)] else [#text(fill: c-red, weight: "bold")[#court(v) ✗]]
 
 #figure(caption: [Banc de mesure de l'IA, cas par cas (Gemini : A, B, C ; Haiku : B, C). En rouge : décision non conforme.],
-  text(size: 8pt, table(columns: (auto, 3.2fr, 1.3fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+  text(size: 7.8pt, hyphenate: false, table(columns: (auto, 2.6fr, 1.2fr, 1fr, 1fr, 1fr, 1fr, 1fr),
     table.header[Cas][Situation][Attendu][A][B][C][D brut][D prod.],
     ..ab.rows.map(r => {
       let h = hk.rows.find(x => x.id == r.id)

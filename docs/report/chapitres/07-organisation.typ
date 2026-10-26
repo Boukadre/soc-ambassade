@@ -17,7 +17,7 @@ Le cours propose une organisation en quatre rôles : un chef de projet, des int�
   table.cell(fill: couleur.lighten(85%))[#livrables],
 )
 #figure(caption: [Lots de travail, responsables et livrables.],
-  table(columns: (auto, auto, 1.6fr, 1.2fr),
+  table(columns: (auto, 1fr, 1.6fr, 1.3fr),
     table.header[Lot][Responsable][Tâches][Livrables dans le dépôt],
     ..ligne-lot("Pilotage", navy3, [M. Abdelhak BOULADJERAF], [Planification, suivi des jalons, arbitrages, consolidation des livrables], [Note technique, rapport]),
     ..ligne-lot("Red Team", c-red, [M. Hassan TAHA], [Scénarios d'attaque des sept évènements, exécution depuis l'attaquant, preuves de détection], [`tests/attacks/`, captures d'attaque]),
@@ -41,9 +41,15 @@ Le projet a avancé par versions courtes, chacune terminée par un test et une �
     table.header[Version][Date][Objet],
     ..tags.map(t => ([#raw(t.tag)], [#t.date.slice(8, 10)/#t.date.slice(5, 7)],
       [#{
+        // Message du tag annoté, sans le numéro de version ni le préfixe de commit (« feat(x): »)
         let m = t.message
         if m.starts-with(t.tag) { m = m.slice(t.tag.len()).trim(" ").trim(":").trim("-").trim(" ") }
-        m
+        let pre = m.match(regex("^[a-z]+(\\([^)]*\\))?: "))
+        if pre != none { m = m.slice(pre.end) }
+        if m.starts-with("Phase 0: ") { m = m.slice(9) }
+        // seul message de tag rédigé en anglais : traduit fidèlement
+        if t.tag == "v0.3.0" { m = "intégration de TheHive et validation de bout en bout" }
+        upper(m.first()) + m.slice(m.first().len()).replace(" -> ", " → ")
       }])).flatten()
   )) <tab-versions>
 

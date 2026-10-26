@@ -70,7 +70,7 @@ La détection repose sur deux capteurs indépendants. CrowdSec lit les journaux 
 
 Le @tab-regles liste les règles personnalisées, lues dans le fichier de règles du dépôt. Les quatre règles d'impact système (100200, 100201, 100203, 100204) déclenchent l'isolation du serveur.
 
-#figure(caption: [Règles Wazuh écrites pour le projet (lues dans `facts.json`).],
+#figure(caption: [Règles Wazuh écrites pour le projet (lues dans `facts.json` ; descriptions recopiées telles qu'écrites dans la configuration).],
   table(columns: (auto, auto, 1fr, auto),
     table.header[Règle][Niveau][Description][MITRE],
     ..facts.detection.wazuh_rules.map(r => (
@@ -104,7 +104,8 @@ Trois scénarios ont été écrits pour le projet ; le scénario XSS vient du hu
   table(columns: (auto, auto, auto, auto, 1fr),
     table.header[Scénario][Capacité][Vidage][Silence][Détecte],
     ..facts.detection.crowdsec_scenarios.map(s => (
-      [#raw(s.name)], [#s.capacity], [#s.leakspeed], [#s.blackhole],
+      [#raw(s.name)], [#s.capacity], [#s.leakspeed.replace("ms", " ms").replace(regex("(\\d)s$"), m => m.captures.first() + " s")],
+      [#s.blackhole.replace(regex("(\\d)m$"), m => m.captures.first() + " min")],
       [#if s.name.contains("sqli") [Injection SQL, y compris les évasions d'encodage] else if s.name.contains("cmdi") [Injection de commande système] else [Débit anormal depuis une adresse]],
     )).flatten(),
     [`crowdsecurity/http-xss-probbing` (hub)], [5], [1 s], [5 min], [Charges XSS distinctes],

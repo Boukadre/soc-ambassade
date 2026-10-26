@@ -30,7 +30,7 @@
 #figure(caption: [Résultats principaux (dernier passage de régression).],
   table(columns: (1.2fr, 1fr, 1fr),
     table.header[Question du décideur][Résultat][Engagement du cours],
-    [Les sept attaques sont-elles traitées ?], [Oui : #run.pass tests réussis sur #run.results.len(), aucun échec], [—],
+    [Les sept attaques sont-elles traitées ?], [Oui, toutes les sept : #run.pass tests réussis sur #run.results.len() (attaques et contrôles), aucun échec], [—],
     [En combien de temps l'attaque est-elle contenue ?], [#resp.at(int(resp.len() / 2)) s (médiane), au plus #resp.last() s], [Moins de 15 min],
     [Le trafic légitime est-il gêné ?], [#fp.fp_blocked blocage sur #fp.requests requêtes légitimes], [Moins de 20 % de faux positifs],
     [L'IA qualifie-t-elle correctement ?], [#ia-c décisions conformes sur #facts.ai.cases, contre #ia-a avec des règles seules], [Moins de 10 % d'erreurs],
