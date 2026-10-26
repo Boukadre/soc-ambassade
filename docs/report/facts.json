@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-10-26T00:51:37+00:00",
+ "generated_at": "2026-10-26T01:27:42+00:00",
  "git": {
-  "head": "3720315",
-  "commits": 178,
+  "head": "c7b6d80",
+  "commits": 180,
   "tags": [
    {
     "tag": "v0.1.0",
@@ -156,7 +156,7 @@
    }
   ],
   "authors": [
-   "178\tBoukadre"
+   "180\tBoukadre"
   ]
  },
  "regression": {
@@ -809,8 +809,8 @@
   }
  ],
  "screenshots": {
-  "count": 126,
-  "last": 119,
+  "count": 127,
+  "last": 120,
   "missing_numbers": [
    45
   ],
@@ -1570,6 +1570,12 @@
     "bytes": 143028,
     "added": "2026-10-25",
     "commit": "feat(dashboard): ligne « Mesuré » sous les étapes de l'architecture animée, capture"
+   },
+   {
+    "file": "docs/screenshots/120-dashboard-correlation-critique.png",
+    "bytes": 88973,
+    "added": "2026-10-26",
+    "commit": "docs: capture de la corrélation critique dans le fil d'incidents (WAF puis impact)"
    }
   ]
  },
@@ -1834,9 +1840,11 @@
   "scripts": [
    "bootstrap.sh",
    "create-networks.sh",
+   "diagram-sources.py",
    "gen-cti-bouncer.sh",
    "gen-tls.sh",
    "gen-webhook-token.sh",
+   "journey-sources.py",
    "report-bundle.py",
    "report-facts.py",
    "scan-images.sh",

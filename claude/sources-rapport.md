@@ -1,4 +1,4 @@
-# Sources du rapport, générées le 2026-10-26 00:51 UTC par scripts/report-bundle.py
+# Sources du rapport, générées le 2026-10-26 01:27 UTC par scripts/report-bundle.py
 
 Chaque section reprend un fichier du dépôt tel quel. Aucun secret.
 
