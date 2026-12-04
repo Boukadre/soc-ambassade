@@ -15,9 +15,13 @@ for p in "${PAYLOADS[@]}"; do
 done
 for i in $(seq 1 30); do
   if docker exec proxy grep -qxF "$KALI_IP 1;" /etc/nginx/blocklist.conf 2>/dev/null; then
-    CODE=$(docker exec kali curl -sk -o /dev/null -m 5 -w '%{http_code}' https://proxy/)
-    [ "$CODE" = 403 ] && { echo "PASS : évasions SQLi en HTTPS détectées et IP $KALI_IP bloquée (403) en $i s"; exit 0; }
-    echo "FAIL : IP dans la blocklist mais code $CODE (attendu 403)"; exit 1
+    sleep 2   # laisse le temps au reload nginx de s'appliquer
+    for j in 1 2 3; do
+      CODE=$(docker exec kali curl -sk -o /dev/null -m 5 -w '%{http_code}' https://proxy/)
+      [ "$CODE" = 403 ] && { echo "PASS : évasions SQLi en HTTPS détectées et IP $KALI_IP bloquée (403) en $i s"; exit 0; }
+      sleep 1
+    done
+    echo "FAIL : IP dans la blocklist mais code $CODE (attendu 403) après 3 tentatives"; exit 1
   fi
   sleep 1
 done
