@@ -28,3 +28,4 @@ docs/report/**/*.pdf
 # Fichiers locaux
 claude/
 docker-compose.override.yml
+docs/report/rendus/
