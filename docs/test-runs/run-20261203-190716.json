@@ -1,0 +1,258 @@
+{
+  "run": "20261203-190716",
+  "results": [
+    {
+      "id": "block-api",
+      "status": "PASS",
+      "code": "0",
+      "duration": 1,
+      "mitre": "-",
+      "scenario": "API de blocage",
+      "verdict": "PASS blocklist vide",
+      "metrics": {}
+    },
+    {
+      "id": "isolator-api",
+      "status": "PASS",
+      "code": "0",
+      "duration": 14,
+      "mitre": "-",
+      "scenario": "API d'isolation",
+      "verdict": "PASS restauration repetee",
+      "metrics": {}
+    },
+    {
+      "id": "paths",
+      "status": "PASS",
+      "code": "0",
+      "duration": 0,
+      "mitre": "-",
+      "scenario": "Trajets de l'architecture animée (cohérence avec les configurations)",
+      "verdict": "PASS : tous les contrôles de cohérence sont OK",
+      "metrics": {}
+    },
+    {
+      "id": "block-ttl",
+      "status": "PASS",
+      "code": "0",
+      "duration": 5,
+      "mitre": "T1562",
+      "scenario": "Expiration automatique des blocages (TTL)",
+      "verdict": "PASS : TTL des blocages (expiration, conservation, nginx valide)",
+      "metrics": {}
+    },
+    {
+      "id": "log-completeness",
+      "status": "PASS",
+      "code": "0",
+      "duration": 36,
+      "mitre": "-",
+      "scenario": "Complétude des journaux (règle témoin 100300)",
+      "verdict": "PASS : 101/101 événements arrivés au SIEM (100 %)",
+      "metrics": {
+        "logs_sent": 101,
+        "logs_nginx": 101,
+        "logs_siem": 101
+      }
+    },
+    {
+      "id": "benign-traffic",
+      "status": "PASS",
+      "code": "0",
+      "duration": 41,
+      "mitre": "-",
+      "scenario": "Trafic légitime : aucun faux positif",
+      "verdict": "PASS : 22 requêtes légitimes, 0 alerte, 0 blocage (faux positifs : 0/22)",
+      "metrics": {
+        "requests": 22,
+        "fp_alerts": 0,
+        "fp_blocked": 0
+      }
+    },
+    {
+      "id": "webhook-auth",
+      "status": "PASS",
+      "code": "0",
+      "duration": 0,
+      "mitre": "T1190",
+      "scenario": "Authentification des webhooks n8n",
+      "verdict": "PASS ai-decisions bon jeton -> 200",
+      "metrics": {}
+    },
+    {
+      "id": "https-proxy",
+      "status": "PASS",
+      "code": "0",
+      "duration": 1,
+      "mitre": "T1040",
+      "scenario": "Proxy TLS et en-têtes de sécurité",
+      "verdict": "PASS requête HTTPS dans le log",
+      "metrics": {}
+    },
+    {
+      "id": "crowdsec-link",
+      "status": "PASS",
+      "code": "0",
+      "duration": 9,
+      "mitre": "T1190",
+      "scenario": "Lien WAF (CrowdSec) vers SIEM (Wazuh)",
+      "verdict": "PASS : alerte CrowdSec visible dans Wazuh (règle 100111) en 9 s",
+      "metrics": {
+        "resp_s": 9
+      }
+    },
+    {
+      "id": "bruteforce",
+      "status": "PASS",
+      "code": "0",
+      "duration": 8,
+      "mitre": "T1110.001",
+      "scenario": "Brute force",
+      "verdict": "PASS : brute force détecté (100101), IP bloquée au bout de 5 tentatives (3 s)",
+      "metrics": {}
+    },
+    {
+      "id": "xss",
+      "status": "PASS",
+      "code": "0",
+      "duration": 8,
+      "mitre": "T1190",
+      "scenario": "XSS",
+      "verdict": "PASS : IP bloquée par le proxy (403)",
+      "metrics": {}
+    },
+    {
+      "id": "sqli",
+      "status": "PASS",
+      "code": "0",
+      "duration": 6,
+      "mitre": "T1190",
+      "scenario": "Injection SQL (évasions d'encodage)",
+      "verdict": "PASS : évasions SQLi détectées et IP 172.19.0.3 bloquée (403) en 3 s",
+      "metrics": {
+        "resp_s": 3
+      }
+    },
+    {
+      "id": "sqli-https",
+      "status": "PASS",
+      "code": "0",
+      "duration": 71,
+      "mitre": "T1190",
+      "scenario": "Injection SQL via HTTPS (terminaison TLS au proxy)",
+      "verdict": "PASS : évasions SQLi en HTTPS détectées et IP 172.19.0.3 bloquée (403) en 3 s",
+      "metrics": {
+        "resp_s": 3
+      }
+    },
+    {
+      "id": "cmdi",
+      "status": "PASS",
+      "code": "0",
+      "duration": 8,
+      "mitre": "T1190",
+      "scenario": "Injection de commande",
+      "verdict": "PASS : IP bloquée par le proxy (403)",
+      "metrics": {}
+    },
+    {
+      "id": "webshell",
+      "status": "PASS",
+      "code": "0",
+      "duration": 37,
+      "mitre": "T1190,T1505.003",
+      "scenario": "Upload frauduleux + webshell",
+      "verdict": "PASS : IP 172.19.0.3 bloquée et dvwa isolé en 11 s",
+      "metrics": {
+        "resp_s": 11
+      }
+    },
+    {
+      "id": "malware",
+      "status": "PASS",
+      "code": "0",
+      "duration": 39,
+      "mitre": "T1105,T1505.003",
+      "scenario": "Malware (EICAR)",
+      "verdict": "PASS : malware détecté, IP 172.19.0.3 bloquée et dvwa isolé en 13 s",
+      "metrics": {
+        "resp_s": 13
+      }
+    },
+    {
+      "id": "outbound",
+      "status": "PASS",
+      "code": "0",
+      "duration": 27,
+      "mitre": "T1059.004",
+      "scenario": "Commande système (connexion sortante)",
+      "verdict": "PASS : dvwa isolé en 26 s",
+      "metrics": {
+        "resp_s": 26
+      }
+    },
+    {
+      "id": "flood",
+      "status": "PASS",
+      "code": "0",
+      "duration": 11,
+      "mitre": "T1499.002",
+      "scenario": "DDoS (flood HTTP)",
+      "verdict": "PASS : flood détecté (soc/http-flood), IP 172.19.0.3 bloquée (403) en 2 s",
+      "metrics": {
+        "resp_s": 2
+      }
+    },
+    {
+      "id": "dos-5xx",
+      "status": "PASS",
+      "code": "0",
+      "duration": 40,
+      "mitre": "T1499",
+      "scenario": "DDoS avec impact (5xx)",
+      "verdict": "PASS : dégradation de service détectée (5xx), IP 172.19.0.3 bloquée et dvwa isolé en 15 s",
+      "metrics": {
+        "resp_s": 15
+      }
+    },
+    {
+      "id": "slowloris",
+      "status": "PASS",
+      "code": "0",
+      "duration": 15,
+      "mitre": "T1499.002",
+      "scenario": "Slowloris",
+      "verdict": "PASS : slowloris détecté (100205) et IP bloquée en 4 s ; connexions sous le seuil après 11 s",
+      "metrics": {
+        "resp_s": 4
+      }
+    },
+    {
+      "id": "waf-impact",
+      "status": "PASS",
+      "code": "0",
+      "duration": 99,
+      "mitre": "T1190,T1059.004",
+      "scenario": "Corrélation critique : détection WAF puis impact système en moins de 3 minutes",
+      "verdict": "PASS : détection WAF (soc/http-cmdi-probing) puis impact système (100201) à 13 s d'intervalle : gravité critique, isolation inchangée",
+      "metrics": {
+        "waf_impact_age_s": 13
+      }
+    },
+    {
+      "id": "notify-delay",
+      "status": "PASS",
+      "code": "0",
+      "duration": 1,
+      "mitre": "-",
+      "scenario": "Délai de notification (détection vers alerte TheHive)",
+      "verdict": "PASS : 7 notifications, délai médian 14.9 s, maximum 58.2 s (cibles : 2 h critique, 4 h élevée, 6 h sinon, lues comme des maximums)",
+      "metrics": {
+        "notify_n": 7,
+        "notify_median_s": 14.9,
+        "notify_max_s": 58.2,
+        "notify_skipped": 3
+      }
+    }
+  ]
+}
