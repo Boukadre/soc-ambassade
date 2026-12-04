@@ -1,0 +1,8 @@
+# Optionnel : exposer le proxy HTTPS sur l'adresse Tailscale de l'hôte,
+# pour un attaquant distant dans le labo (jamais sur Internet).
+# cp docker-compose.override.yml.example docker-compose.override.yml, puis remplacer l'adresse.
+# Chargement : docker compose -f infra/docker-compose.yml -f docker-compose.override.yml up -d proxy
+services:
+  proxy:
+    ports:
+      - "100.x.y.z:9443:443"
