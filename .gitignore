@@ -24,3 +24,7 @@ infra/wazuh/n8n-token
 infra/crowdsec/http-n8n.yaml
 dashboard/data.json
 docs/report/**/*.pdf
+
+# Fichiers locaux
+claude/
+docker-compose.override.yml
